@@ -1,0 +1,49 @@
+name: Assemble RX application
+description: Synthesizes an RX application and assembles stage-owned resources with its modeled configuration.
+
+inputs:
+  setup-dependency:
+    description: Setup dependency in group:artifact#version form.
+    required: true
+  application-dir:
+    description: Directory in which the synthetic RX application is assembled.
+    required: true
+  overlay-dir:
+    description: Optional stage-owned application resources.
+    required: true
+  base-image:
+    description: Runtime base image for the generated application.
+    required: true
+  customization:
+    description: Customization name embedded in the image environment.
+    required: true
+  stage:
+    description: Stage name embedded in the image environment.
+    required: true
+
+outputs:
+  group_id:
+    value: ${{ steps.assembly.outputs.group_id }}
+  artifact_id:
+    value: ${{ steps.assembly.outputs.artifact_id }}
+  artifact_version:
+    value: ${{ steps.assembly.outputs.artifact_version }}
+  timestamp:
+    value: ${{ steps.assembly.outputs.timestamp }}
+
+runs:
+  using: composite
+  steps:
+    - name: Synthesize and assemble RX application
+      id: assembly
+      shell: bash
+      working-directory: ${{ env.GIT_REPO_DIR }}
+      env:
+        INPUT_SETUP_DEPENDENCY: ${{ inputs.setup-dependency }}
+        INPUT_APPLICATION_DIR: ${{ inputs.application-dir }}
+        INPUT_OVERLAY_DIR: ${{ inputs.overlay-dir }}
+        INPUT_BASE_IMAGE: ${{ inputs.base-image }}
+        INPUT_CUSTOMIZATION: ${{ inputs.customization }}
+        INPUT_STAGE: ${{ inputs.stage }}
+      run: |
+        bash "$GITHUB_ACTION_PATH/assemble-rx-application.sh" "$INPUT_SETUP_DEPENDENCY" "$INPUT_APPLICATION_DIR" "$INPUT_OVERLAY_DIR" "$INPUT_BASE_IMAGE" "$INPUT_CUSTOMIZATION" "$INPUT_STAGE"

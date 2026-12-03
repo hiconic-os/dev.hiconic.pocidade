@@ -717,3 +717,8 @@ also requires the matching Platform changes for live-only unicast, application
 incarnation IDs and canonical-path configuration. Those Platform extensions are
 not part of the MC/SDK release; build the matching development sources until
 their separate release is available.
+
+## AWS production setup
+
+See [pocidade-prod-setup](pocidade-prod-setup/README.md) for the PostgreSQL/S3
+configuration contract, EKS runtime properties and co-located image/rollout callers.

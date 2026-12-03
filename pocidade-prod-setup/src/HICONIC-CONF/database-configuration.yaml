@@ -1,0 +1,30 @@
+# Separate pools preserve metadata capacity during payload/cluster activity.
+databases:
+- name: pocidade-db
+  driver: org.postgresql.Driver
+  url: ${DB_DEFAULT_URL}
+  user: ${DB_DEFAULT_USER}
+  password: ${DB_DEFAULT_PASSWORD}
+  minPoolSize: 0
+  maxPoolSize: 20
+- name: user-sessions
+  driver: org.postgresql.Driver
+  url: ${DB_DEFAULT_URL}
+  user: ${DB_DEFAULT_USER}
+  password: ${DB_DEFAULT_PASSWORD}
+  minPoolSize: 0
+  maxPoolSize: 5
+- name: locking-db
+  driver: org.postgresql.Driver
+  url: ${DB_DEFAULT_URL}
+  user: ${DB_DEFAULT_USER}
+  password: ${DB_DEFAULT_PASSWORD}
+  minPoolSize: 0
+  maxPoolSize: 5
+- name: messaging-db
+  driver: org.postgresql.Driver
+  url: ${DB_DEFAULT_URL}
+  user: ${DB_DEFAULT_USER}
+  password: ${DB_DEFAULT_PASSWORD}
+  minPoolSize: 0
+  maxPoolSize: 5

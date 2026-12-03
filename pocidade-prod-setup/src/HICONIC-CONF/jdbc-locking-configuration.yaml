@@ -1,0 +1,5 @@
+databaseId: locking-db
+autoUpdateSchema: true
+pollIntervalInMillis: 100
+lockExpirationInSecs: 60
+topicExpirationInMillis: 5000

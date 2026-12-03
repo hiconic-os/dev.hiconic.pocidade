@@ -1,0 +1,18 @@
+name: Build Pocidade production image
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push image to GHCR after assembly
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    uses: ./.github/workflows/rx-image.yaml
+    with:
+      setup-dependency: dev.hiconic.pocidade:pocidade-prod-setup#[1.0,1.1)
+      publish: ${{ inputs.publish }}
+    secrets: inherit

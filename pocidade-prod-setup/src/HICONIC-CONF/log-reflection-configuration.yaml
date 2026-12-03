@@ -1,0 +1,5 @@
+readerRoles:
+- log-reflection-reader
+- admin
+managerRoles:
+- admin

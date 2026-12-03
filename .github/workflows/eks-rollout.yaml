@@ -1,0 +1,43 @@
+name: Roll out an existing Pocidade EKS deployment
+on:
+  workflow_call:
+    inputs:
+      image:
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: pocidade-prod-rollout
+  cancel-in-progress: false
+jobs:
+  rollout:
+    runs-on: ubuntu-24.04
+    environment: prod
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME }}
+      KUBE_NAMESPACE: ${{ vars.KUBE_NAMESPACE }}
+      KUBE_DEPLOYMENT: ${{ vars.KUBE_DEPLOYMENT }}
+      KUBE_CONTAINER: ${{ vars.KUBE_CONTAINER }}
+      IMAGE: ${{ inputs.image }}
+    steps:
+      - name: Validate deployment coordinates
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          for name in AWS_REGION AWS_ROLE_ARN EKS_CLUSTER_NAME KUBE_NAMESPACE KUBE_DEPLOYMENT KUBE_CONTAINER IMAGE; do
+            test -n "${!name}" || { echo "Missing production variable: $name" >&2; exit 1; }
+          done
+          [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9._/-]+(:[a-zA-Z0-9._-]+|@sha256:[a-f0-9]{64})$ ]] || { echo 'Invalid GHCR image reference' >&2; exit 1; }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Connect to EKS
+        run: aws eks update-kubeconfig --name "$EKS_CLUSTER_NAME" --region "$AWS_REGION"
+      - name: Update existing deployment and wait
+        run: |
+          kubectl set image "deployment/$KUBE_DEPLOYMENT" "$KUBE_CONTAINER=$IMAGE" --namespace "$KUBE_NAMESPACE"
+          kubectl rollout status "deployment/$KUBE_DEPLOYMENT" --namespace "$KUBE_NAMESPACE" --timeout=1200s

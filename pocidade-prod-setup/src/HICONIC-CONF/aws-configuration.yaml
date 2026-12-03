@@ -1,0 +1,5 @@
+connections:
+- connectionId: pocidade-aws
+  awsAccessKeyId: ${S3_ACCESS_KEY}
+  awsSecretAccessKey: ${S3_SECRET_ACCESS_KEY}
+  region: ${S3_REGION}

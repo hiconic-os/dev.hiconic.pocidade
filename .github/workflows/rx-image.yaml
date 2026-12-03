@@ -1,0 +1,82 @@
+name: Assemble and publish RX image
+on:
+  workflow_call:
+    inputs:
+      setup-dependency:
+        required: true
+        type: string
+      publish:
+        type: boolean
+        default: false
+    secrets:
+      DEVROCK_PIPELINE_UPLOAD_USER:
+        required: true
+      DEVROCK_PIPELINE_UPLOAD_PASSWORD:
+        required: true
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: pocidade-prod-image
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    container: ghcr.io/hiconic-os/ci-hiconic-sdk/main:latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GIT_REPO_DIR: ${{ github.workspace }}/git-repo
+      DEVROCK_REPOSITORY_CONFIGURATION: ${{ github.workspace }}/git-repo/stages/prod/repository-configuration.yaml
+      DEVROCK_PIPELINE_UPLOAD_USER: ${{ secrets.DEVROCK_PIPELINE_UPLOAD_USER }}
+      DEVROCK_PIPELINE_UPLOAD_PASSWORD: ${{ secrets.DEVROCK_PIPELINE_UPLOAD_PASSWORD }}
+      DEVROCK_RESOLUTION_SCOPE: ${{ github.repository }}:${{ github.run_id }}:${{ github.run_attempt }}:prod-image
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: git-repo
+      - name: Prepare artifact directories
+        run: mkdir -p "$GITHUB_WORKSPACE/repo" "$GITHUB_WORKSPACE/inst"
+      - name: Assemble production application
+        id: assembly
+        uses: ./git-repo/.github/actions/assemble-rx-application
+        with:
+          setup-dependency: ${{ inputs.setup-dependency }}
+          application-dir: rx-prod-app
+          overlay-dir: stages/prod/server-app
+          base-image: ${{ vars.SERVER_BASE_IMAGE || 'ghcr.io/hiconic-os/runtime-base:latest' }}
+          customization: pocidade
+          stage: prod
+      - name: Export image coordinates
+        id: image
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RESOLVED_VERSION: ${{ steps.assembly.outputs.artifact_version }}
+        run: |
+          image="ghcr.io/${REPOSITORY,,}/pocidade"
+          echo "latest=$image:latest" >> "$GITHUB_OUTPUT"
+          echo "versioned=$image:$RESOLVED_VERSION-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        if: inputs.publish
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish image
+        if: inputs.publish
+        uses: ./git-repo/.github/actions/publish-rx-image
+        with:
+          application-dir: rx-prod-app
+          source-repository-url: https://github.com/${{ github.repository }}
+          latest-image: ${{ steps.image.outputs.latest }}
+          versioned-image: ${{ steps.image.outputs.versioned }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pocidade-prod-assembly-report
+          path: |
+            git-repo/rx-prod-app/dist/application/packaged-solutions.txt
+            git-repo/rx-prod-app/dist/application/configuration-merge-report.yaml
+            git-repo/rx-prod-app/dist/application/configuration-compilation.yaml
+          if-no-files-found: warn

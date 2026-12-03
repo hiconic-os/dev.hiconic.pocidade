@@ -1,0 +1,17 @@
+name: Deploy Pocidade production image
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Fully qualified image tag or digest produced by Build Pocidade production image
+        type: string
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    uses: ./.github/workflows/eks-rollout.yaml
+    with:
+      image: ${{ inputs.image }}
+    secrets: inherit

@@ -1,0 +1,30 @@
+name: Publish RX image
+description: Adds package source metadata to an assembled RX image and publishes its tags.
+
+inputs:
+  application-dir:
+    description: Directory containing the assembled RX application.
+    required: true
+  source-repository-url:
+    description: GitHub repository to associate with the published GHCR package.
+    required: true
+  latest-image:
+    description: Fully qualified latest image tag.
+    required: true
+  versioned-image:
+    description: Fully qualified versioned image tag.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Label and publish RX image
+      shell: bash
+      working-directory: ${{ env.GIT_REPO_DIR }}
+      env:
+        INPUT_APPLICATION_DIR: ${{ inputs.application-dir }}
+        INPUT_SOURCE_REPOSITORY_URL: ${{ inputs.source-repository-url }}
+        INPUT_LATEST_IMAGE: ${{ inputs.latest-image }}
+        INPUT_VERSIONED_IMAGE: ${{ inputs.versioned-image }}
+      run: |
+        bash "$GITHUB_ACTION_PATH/publish-rx-image.sh" "$INPUT_APPLICATION_DIR" "$INPUT_SOURCE_REPOSITORY_URL" "$INPUT_LATEST_IMAGE" "$INPUT_VERSIONED_IMAGE"

@@ -1,0 +1,6 @@
+storages:
+- !tribefire.extension.aws.model.configuration.S3ResourceStorage
+  storageId: pocidade-parts
+  awsConnectionId: pocidade-aws
+  bucketName: ${S3_STORAGE_BUCKETNAME}
+  keyPrefix: ${S3_STORAGE_KEY_PREFIX}

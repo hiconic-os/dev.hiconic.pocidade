@@ -1,0 +1,16 @@
+# Provision an operator-supplied account; no local demo accounts/passwords.
+roles:
+- &platform-admin
+  name: admin
+- &repository-admin
+  name: repo-admin
+- &log-reader
+  name: log-reflection-reader
+users:
+- id: pocidade-admin
+  name: ${POCIDADE_ADMIN_USER}
+  password: ${POCIDADE_ADMIN_PASSWORD}
+  roles:
+  - *platform-admin
+  - *repository-admin
+  - *log-reader

@@ -1,0 +1,4 @@
+# Stable, shared AES-256 operation-token key; never generate one per pod.
+activeKeyId: current
+tokenKeys:
+  current: ${POCIDADE_RESOLUTION_TOKEN_KEY}

@@ -711,6 +711,9 @@ operations and application-specific resolution views. Devrock has no dependency
 on the Pocidade application group. Java identities of the moved protocol types
 remain unchanged. The local example accounts are development fixtures only.
 
-Initial publication is a development preview. It requires the Devrock resolving
-Maven repository artifacts being released alongside it. Build the matching
-Devrock sources first when those artifacts are not yet present in the registry.
+Initial publication is a development preview. The shared Devrock protocol and MC
+client are published independently of this application. A complete server build
+also requires the matching Platform changes for live-only unicast, application
+incarnation IDs and canonical-path configuration. Those Platform extensions are
+not part of the MC/SDK release; build the matching development sources until
+their separate release is available.

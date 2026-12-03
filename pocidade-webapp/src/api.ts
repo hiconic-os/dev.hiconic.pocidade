@@ -188,8 +188,8 @@ export class PocidadeApi implements RepositoryClient {
     return { items:Array.from(result.parts ?? []).map((p: any) => ({fileName:p.fileName,literal:p.literal,metadata:p.metadata,potential:p.potential,canPreview:p.canPreview,classifier:p.classifier,type:p.type,resolvedVersion:p.resolvedVersion,size:p.size,createdAt:p.createdAt,revision:p.revision,canDownload:p.canDownload,canDelete:p.canDelete,checksums:Array.from(p.checksums?.entries() ?? []) as [string,string][]})),hasMore:result.hasMore };
   }
   private partAddress(address: ArtifactAddressItem, part: ArtifactPartItem) {
-    const a=ArtifactAddress.create(); a.groupId=address.groupId; a.artifactId=address.artifactId; a.version=address.version; a.repositoryName=address.repositoryName;
-    const selector=ArtifactPartAddress.create(); selector.artifact=a; selector.fileName=part.literal?part.fileName:null; selector.classifier=part.classifier; selector.type=part.type; selector.resolvedVersion=part.resolvedVersion; return selector;
+    const a=ArtifactAddress.create(); a.groupId=address.groupId; a.artifactId=address.artifactId; a.version=address.version??null; a.repositoryName=address.repositoryName;
+    const selector=ArtifactPartAddress.create(); selector.artifact=a; selector.fileName=part.literal?(part.fileName??null):null; selector.classifier=part.classifier; selector.type=part.type; selector.resolvedVersion=part.resolvedVersion; return selector;
   }
   async downloadArtifactPart(address: ArtifactAddressItem, repository: string, part: ArtifactPartItem) {
     const request=DownloadArtifactPart.create(); request.part=this.partAddress(address,part); request.repositoryName=repository || null;

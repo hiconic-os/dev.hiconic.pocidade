@@ -477,9 +477,9 @@ locked temporary files, verifies the final result and commits atomically. A live
 HTTP smoke test succeeded with client StreamPipe creation forbidden. No custom
 servlet or decoder was needed. See [the transfer contract and repeatable smoke command](design-sketch/bulk-download.md).
 
-This does not yet connect remote resolution to mc's production local cache; the
-prototype receiver runs in a temporary directory. The first request contract uses
-Web-RPC capture semantics and has no generic JSON/Web-API mapping.
+Bulk transfer uses Web-RPC captures and writes verified content through the normal
+MC cache/locking path. Its streaming captures are not a generic JSON file-download
+endpoint.
 
 ### Resolution preparation and typed mc protocol client
 
@@ -489,10 +489,10 @@ per-entry Reasons. It is distinct from `ResolveArtifacts` and is mapped at
 `POST /api/v1/pocidade/prepare`. Parent/BOM/metadata inputs are collected from actual
 resolver reads; descriptors carry revisions and SHA-256 for the subsequent Bulk call.
 
-The optional `pocidade-mc-client` Java library is configured by the new mc
-`ResolvingMavenHttpRepository` type. Its Prepare -> Bulk flow is executable and tested over
-real Web-RPC. Automatic integration with the normal mc walk, cache invalidation and
-bulk scheduling is integrated into the normal MC PartEnricher. See [the precise contract and implementation
+Devrock's built-in `pocidade-mc-client` is selected by the
+`ResolvingMavenHttpRepository` type. Its Prepare -> Bulk flow is tested over real
+Web-RPC and integrates with the normal MC walk, cache invalidation and PartEnricher.
+Ordinary Maven repositories retain their existing behavior. See [the precise contract and implementation
 status](design-sketch/resolution-prepare.md), including build order and smoke command.
 
 Repository configuration now uses a stable `Repository` identity with an owned
@@ -702,7 +702,9 @@ snapshot of the entire mutable filesystem cache or all external Maven servers.
 ### Shared resolver protocol ownership
 
 `com.braintribe.devrock:extended-maven-api-model` contains only the MC-facing
-repository protocol; `com.braintribe.devrock:pocidade-mc-client` implements the MC
+repository protocol. Its minimal common reasons live separately in
+`com.braintribe.devrock:extended-maven-reason-model`, so persistence models do not
+inherit service requests through their reason dependency. The artifact `com.braintribe.devrock:pocidade-mc-client` implements the MC
 integration. The repository type is `ResolvingMavenHttpRepository`.
 The Pocidade API model depends on that protocol and adds administration, rules,
 operations and application-specific resolution views. Devrock has no dependency

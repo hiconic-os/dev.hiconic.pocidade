@@ -1,0 +1,3 @@
+userSessionDb: user-sessions
+adminRoles:
+- admin

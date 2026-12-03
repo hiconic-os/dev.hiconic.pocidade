@@ -1,0 +1,6 @@
+databases:
+- name: pocidade-db
+  driver: org.h2.Driver
+  url: "jdbc:h2:mem:pocidade-tests;DB_CLOSE_DELAY=-1"
+  user: sa
+  password: ""

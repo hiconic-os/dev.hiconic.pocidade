@@ -1,0 +1,408 @@
+[
+  {
+    "id": "start",
+    "title": "Getting started",
+    "revision": 5,
+    "sections": [
+      [
+        "workspace",
+        "Workspace"
+      ],
+      [
+        "access",
+        "Sign in"
+      ],
+      [
+        "packages",
+        "Packages"
+      ],
+      [
+        "help",
+        "Help"
+      ]
+    ],
+    "related": [
+      "repositories",
+      "search",
+      "diagnostics"
+    ]
+  },
+  {
+    "id": "repositories",
+    "title": "Repositories",
+    "revision": 4,
+    "sections": [
+      [
+        "types",
+        "Repository types"
+      ],
+      [
+        "configure",
+        "Configuration"
+      ],
+      [
+        "delete",
+        "Delete"
+      ],
+      [
+        "caches",
+        "Memory caches"
+      ]
+    ],
+    "related": [
+      "proxy",
+      "composite",
+      "security"
+    ]
+  },
+  {
+    "id": "proxy",
+    "title": "Proxy repositories",
+    "revision": 4,
+    "sections": [
+      [
+        "upstream",
+        "Upstream URL"
+      ],
+      [
+        "credentials",
+        "Upstream credentials"
+      ],
+      [
+        "freshness",
+        "Change source"
+      ]
+    ],
+    "related": [
+      "operations",
+      "filters",
+      "maven"
+    ]
+  },
+  {
+    "id": "composite",
+    "title": "Composite repositories",
+    "revision": 4,
+    "sections": [
+      [
+        "delegates",
+        "Ordered delegates"
+      ],
+      [
+        "filters",
+        "Artifact filter"
+      ],
+      [
+        "metadata",
+        "Maven metadata"
+      ]
+    ],
+    "related": [
+      "proxy",
+      "filters",
+      "views"
+    ]
+  },
+  {
+    "id": "filters",
+    "title": "Artifact filter",
+    "revision": 2,
+    "sections": [
+      [
+        "coordinates",
+        "Coordinate match"
+      ],
+      [
+        "groups",
+        "Filter groups"
+      ],
+      [
+        "examples",
+        "Examples"
+      ]
+    ],
+    "related": [
+      "composite",
+      "security"
+    ]
+  },
+  {
+    "id": "security",
+    "title": "Access rules",
+    "revision": 1,
+    "sections": [
+      [
+        "evaluation",
+        "Rule evaluation"
+      ],
+      [
+        "audience",
+        "Audience"
+      ],
+      [
+        "actions",
+        "Actions"
+      ]
+    ],
+    "related": [
+      "filters",
+      "repositories",
+      "diagnostics"
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Artifact search",
+    "revision": 5,
+    "sections": [
+      [
+        "query",
+        "Search"
+      ],
+      [
+        "repositories",
+        "Repository selection"
+      ],
+      [
+        "rules",
+        "Saved search rules"
+      ],
+      [
+        "results",
+        "Results"
+      ],
+      [
+        "tabs",
+        "Workspace tabs"
+      ]
+    ],
+    "related": [
+      "parts",
+      "resolver"
+    ]
+  },
+  {
+    "id": "parts",
+    "title": "Files and metadata",
+    "revision": 1,
+    "sections": [
+      [
+        "files",
+        "Files"
+      ],
+      [
+        "preview",
+        "Preview"
+      ],
+      [
+        "checksums",
+        "Checksums"
+      ],
+      [
+        "metadata",
+        "Maven metadata"
+      ]
+    ],
+    "related": [
+      "search",
+      "maven",
+      "resolver"
+    ]
+  },
+  {
+    "id": "resolver",
+    "title": "Dependency resolution",
+    "revision": 13,
+    "sections": [
+      [
+        "inputs",
+        "Inputs"
+      ],
+      [
+        "graph",
+        "Graph Options"
+      ],
+      [
+        "display",
+        "Display Options"
+      ],
+      [
+        "filter",
+        "Resolution filtering"
+      ]
+    ],
+    "related": [
+      "search",
+      "parts",
+      "diagnostics"
+    ]
+  },
+  {
+    "id": "operations",
+    "title": "Repository operations",
+    "revision": 12,
+    "sections": [
+      [
+        "sync",
+        "Synchronization"
+      ],
+      [
+        "takeover",
+        "Takeover"
+      ],
+      [
+        "control",
+        "Operation control"
+      ],
+      [
+        "delete",
+        "Rule-based deletion"
+      ],
+      [
+        "workspace",
+        "Workspace organization"
+      ],
+      [
+        "schedule",
+        "Time plans and history"
+      ],
+      [
+        "dependency-import",
+        "Dependency import"
+      ]
+    ],
+    "related": [
+      "proxy",
+      "parts",
+      "diagnostics"
+    ]
+  },
+  {
+    "id": "maven",
+    "title": "Maven HTTP access",
+    "revision": 1,
+    "sections": [
+      [
+        "urls",
+        "Repository URLs"
+      ],
+      [
+        "browsing",
+        "Directory browsing"
+      ],
+      [
+        "downloads",
+        "Downloads and publication"
+      ]
+    ],
+    "related": [
+      "repositories",
+      "parts",
+      "security"
+    ]
+  },
+  {
+    "id": "views",
+    "title": "Repository views",
+    "revision": 1,
+    "sections": [
+      [
+        "definition",
+        "View dependencies"
+      ],
+      [
+        "refresh",
+        "Refresh"
+      ],
+      [
+        "status",
+        "Current scope"
+      ]
+    ],
+    "related": [
+      "composite",
+      "resolver",
+      "operations"
+    ]
+  },
+  {
+    "id": "diagnostics",
+    "title": "Troubleshooting",
+    "revision": 2,
+    "sections": [
+      [
+        "reasons",
+        "Notifications and reasons"
+      ],
+      [
+        "recovery",
+        "Recovery"
+      ],
+      [
+        "inspection",
+        "Inspection"
+      ]
+    ],
+    "related": [
+      "operations",
+      "security",
+      "parts"
+    ]
+  },
+  {
+    "id": "cleanup",
+    "title": "Cleanup preview",
+    "revision": 1,
+    "sections": [
+      [
+        "rules",
+        "Cleanup policies"
+      ],
+      [
+        "sources",
+        "Protection sources"
+      ],
+      [
+        "results",
+        "Results"
+      ]
+    ],
+    "related": [
+      "views",
+      "repositories",
+      "operations"
+    ]
+  },
+  {
+    "id": "selection-rules",
+    "title": "Selection rules",
+    "revision": 2,
+    "sections": [
+      [
+        "manage",
+        "Rule management"
+      ],
+      [
+        "scope",
+        "Rule scope"
+      ],
+      [
+        "expressions",
+        "Expression"
+      ],
+      [
+        "references",
+        "Rule references"
+      ],
+      [
+        "preview",
+        "Preview"
+      ]
+    ],
+    "related": [
+      "filters",
+      "cleanup",
+      "views"
+    ]
+  }
+]

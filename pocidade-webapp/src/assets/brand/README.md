@@ -1,0 +1,7 @@
+# Pocidade wordmark
+
+Approved by the user on 2026-11-21. Generated with the built-in imagegen tool; the original transparent PNG is preserved without edits in `pocidade-bossa-wordmark-v1.png`.
+
+## Final prompt
+
+Use case: logo-brand. Asset type: production wordmark for Pocidade, a thoughtful Brazilian-inspired artifact repository web app. Primary request: an exceptionally beautiful, distinctive original logo recalling 1960s–1970s Brazilian bossa nova record-sleeve typography and restrained warm hippie/psychedelic lettering. Text (verbatim): "Pocidade" — P o c i d a d e, exactly eight letters, capital P, no other text or tagline. Design a compact horizontal wordmark, about 3:1, filling the canvas with only a small clear margin. Fluid sculptural hand-lettering, softly rounded confident curves and a subtle rhythmic wave through the baseline; genuinely art-directed vintage typography, still highly readable when reduced to 210px wide in a white web-app sidebar. Deep forest green lettering with restrained golden ochre and warm coral accents; the i dot may be a tiny sun. Clean vector-like edges, a small flat screen-print color palette, no distressed tiny noise. Mature, joyful, refined, musically rhythmic. Actual transparent background with alpha, no cream rectangle or mockup. Avoid generic SaaS symbols, boxes, package icons, flags, obvious musical notes, extra illustrations, shadows, 3D effects, or gradients. One cohesive finished wordmark, not a presentation sheet, no variations or additional symbols floating elsewhere.

@@ -1,0 +1,13 @@
+databases:
+- name: pocidade-db
+  # Resource access budget is 10; preserve headroom for metadata and worker state.
+  maxPoolSize: 20
+  driver: org.h2.Driver
+  url: "jdbc:h2:${canonicalPath('../../../../../runtime/pocidade-local/db/repository')};DB_CLOSE_ON_EXIT=FALSE"
+  user: sa
+  password: ""
+- name: user-sessions
+  driver: org.h2.Driver
+  url: "jdbc:h2:${canonicalPath('../../../../../runtime/pocidade-local/db/sessions')};DB_CLOSE_ON_EXIT=FALSE"
+  user: sa
+  password: ""

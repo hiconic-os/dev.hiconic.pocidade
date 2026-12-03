@@ -1,0 +1,21 @@
+# Local development account.
+roles:
+- &reflex-admin
+  name: admin
+- &repository-admin
+  name: repo-admin
+users:
+- id: cortex
+  name: cortex
+  password: cortex
+  firstName: Cortex
+  roles:
+  - *reflex-admin
+  - *repository-admin
+
+# Restricted local test account: no administration role.
+- id: viewer
+  name: viewer
+  password: viewer
+  firstName: Viewer
+  roles: []

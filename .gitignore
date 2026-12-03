@@ -1,0 +1,15 @@
+**/.DS_Store
+**/.container.cfg.xml
+
+# Local operational notes and generated/runtime state are not project sources.
+/POCIDADE-LISTING-HANDOVER.md
+**/reflex.app.dir_IS_UNDEFINED/
+**/node_modules/
+**/dist/
+**/build/
+**/classes/
+**/logs/
+**/.env
+**/.env.local
+
+/pocidade-rx-module-test/data/

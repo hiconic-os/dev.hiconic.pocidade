@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+import {test,expect} from '@playwright/test';
+test('repository chooser pages a bounded list, filters existing names and applies only an explicit selection',async({page})=>{
+ await page.setViewportSize({width:1400,height:900});await page.goto('/e2e.html?picker=1#/maven/artifacts');const input=page.getByRole('combobox',{name:'Repository filter',exact:true});await input.fill('keep-this-draft');await page.getByRole('button',{name:'Choose repository',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Choose repository',exact:true});await expect(dialog.getByRole('status')).toHaveText('50 repositories loaded');await expect(dialog.getByRole('button',{name:'Use selected repository',exact:true})).toBeDisabled();
+ expect((await dialog.locator('tbody tr').first().boundingBox())!.height).toBeLessThan(45);const height=await dialog.boundingBox();const list=dialog.locator('.repository-picker-list');expect((await list.boundingBox())!.height).toBeLessThan(height!.height);await dialog.getByRole('button',{name:'Load more',exact:true}).click();await expect.poll(()=>page.evaluate(()=>((window as any).repositoryQueries??[]).some((r:any)=>r.offset===50))).toBe(true);await dialog.getByRole('searchbox',{name:'Filter repositories',exact:true}).fill('release-09?');await expect(dialog.getByRole('status')).toHaveText('10 repositories loaded');await dialog.getByRole('button',{name:'release-095',exact:true}).click();await dialog.getByRole('button',{name:'Use selected repository',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(input).toHaveValue('release-095');await expect(page).not.toHaveURL(/repo=release/);
+ await page.getByRole('button',{name:'Choose repository',exact:true}).click();await expect(dialog).toBeVisible();await dialog.getByRole('searchbox',{name:'Filter repositories',exact:true}).fill('does-not-exist');await expect(dialog.getByText('No matching repositories',{exact:true})).toBeVisible();await expect(dialog.getByRole('button',{name:'Use selected repository',exact:true})).toBeDisabled();await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(input).toHaveValue('release-095');await expect(page.getByRole('button',{name:'Choose repository',exact:true})).toBeFocused();
+ await input.fill('demo-*');await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page).toHaveURL(/repo=demo-\*/);await expect(page.getByRole('link',{name:'artifact-000',exact:true})).toBeVisible();await page.screenshot({path:'/tmp/pocidade-repository-picker-search.png',fullPage:true});await page.getByRole('link',{name:'Resolve dev.hiconic.demo:artifact-000#1.0',exact:true}).first().click();await expect(page.getByLabel('Resolve repository').filter({visible:true})).toHaveValue('demo-releases');
+});
+test('repository chooser ignores stale filters and keeps its footer in place while scrolling',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/e2e.html?picker=1#/maven/artifacts');await page.getByRole('button',{name:'Choose repository',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Choose repository',exact:true}),filter=dialog.getByRole('searchbox',{name:'Filter repositories',exact:true});await filter.fill('slow');await expect.poll(()=>page.evaluate(()=>((window as any).repositoryQueries??[]).some((r:any)=>r.query==='slow'))).toBe(true);await filter.fill('release-11?');await expect(dialog.getByRole('status')).toHaveText('10 repositories loaded');await page.waitForTimeout(500);await expect(dialog.getByRole('button',{name:'release-119',exact:true})).toBeVisible();await expect(dialog.getByText('No matching repositories',{exact:true})).toHaveCount(0);const a=await dialog.locator('footer').boundingBox();await dialog.locator('.repository-picker-list').evaluate(el=>el.scrollTop=el.scrollHeight);const b=await dialog.locator('footer').boundingBox();expect(a!.y).toBe(b!.y);await page.screenshot({path:'/tmp/pocidade-repository-picker.png',fullPage:true});await dialog.getByRole('button',{name:'Cancel',exact:true}).click();expect(errors).toEqual([]);
+});

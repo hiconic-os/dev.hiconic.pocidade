@@ -1,0 +1,10 @@
+{
+ "de":{"name":"Deutsch","locale":"de-DE"},
+ "pt":{"name":"Português","locale":"pt-BR"},
+ "en":{"name":"English","locale":"en-GB"},
+ "ru":{"name":"Русский","locale":"ru-RU"},
+ "it":{"name":"Italiano","locale":"it-IT"},
+ "fr":{"name":"Français","locale":"fr-FR"},
+ "sk":{"name":"Slovenčina","locale":"sk-SK"},
+ "es":{"name":"Español","locale":"es-ES"}
+}

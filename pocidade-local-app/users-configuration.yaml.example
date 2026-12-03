@@ -1,0 +1,11 @@
+# Copy to dist/application/conf/users-configuration.yaml for local development.
+# Set POCIDADE_LOCAL_ADMIN_PASSWORD in the launch environment.
+roles:
+- &repo-admin
+  name: repo-admin
+users:
+- id: local-repo-admin
+  name: repo-admin
+  password: ${env.POCIDADE_LOCAL_ADMIN_PASSWORD}
+  roles:
+  - *repo-admin

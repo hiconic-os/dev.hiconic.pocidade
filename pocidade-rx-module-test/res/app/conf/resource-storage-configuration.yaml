@@ -1,0 +1,7 @@
+storages:
+- !hiconic.rx.resource.jdbc.model.configuration.JdbcResourceStorage
+  storageId: pocidade-parts
+  dataSourceId: pocidade-db
+  tableName: pocidade_test_payloads
+  idColumnName: id
+  blobColumnName: data

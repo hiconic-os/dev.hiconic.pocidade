@@ -1,0 +1,11 @@
+import {test,expect} from '@playwright/test';
+const languages=['de','pt','en','ru','it','fr','sk','es'];
+for(const lang of languages)test(`import labels stay single-line and aligned in ${lang}`,async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/e2e.html?imports=1#/imports?lang='+lang);const root=page.locator('.dependency-import-workspace'),labels=root.locator('.control-label'),fields=root.locator('.import-control-fields');await expect(labels).toHaveCount(7);
+ const geometry=()=>labels.evaluateAll(els=>els.map(el=>{const box=el.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(el);return {x:box.x,right:box.right,height:box.height,lines:new Set(Array.from(range.getClientRects()).filter(r=>r.width>0).map(r=>Math.round(r.y))).size,size:getComputedStyle(el).fontSize};}));
+ await expect.poll(async()=>new Set((await geometry()).map(v=>Math.round(v.x))).size).toBe(1);for(const label of await geometry()){expect(label.lines).toBe(1);expect(label.height).toBeLessThanOrEqual(21);expect(label.size).toBe('13px');}
+ const inputs=fields.locator('input:not([type=checkbox]),select'),positions=await inputs.evaluateAll(els=>els.filter(el=>!el.closest('.import-terminal-row')).map(el=>Math.round(el.getBoundingClientRect().left)));expect(new Set(positions).size).toBe(1);
+ const input=root.getByRole('combobox').first(),before=await input.boundingBox(),labelBefore=await labels.first().boundingBox();const splitter=root.locator('.controls-split>.pane-splitter');await splitter.focus();for(let i=0;i<5;i++)await splitter.press('ArrowRight');await expect.poll(async()=>(await input.boundingBox())!.width).toBeGreaterThan(before!.width+30);const labelAfter=await labels.first().boundingBox();expect(Math.round(labelAfter!.width)).toBe(Math.round(labelBefore!.width));
+ await splitter.press('Home');expect(new Set(await root.locator('.download-scope-badges>button').evaluateAll(els=>els.map(e=>Math.round(e.getBoundingClientRect().top)))).size).toBe(1);await expect.poll(async()=>(await input.boundingBox())!.width).toBeGreaterThanOrEqual(100);expect(await root.locator('.workspace-controls-body').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+ if(lang==='de'||lang==='ru')await page.screenshot({path:'/tmp/pocidade-import-labels-'+lang+'.png'});
+});

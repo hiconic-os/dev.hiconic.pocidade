@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+import {test,expect} from '@playwright/test';
+test('known nested reasons have a useful message while their technical tree stays collapsed',async({page})=>{
+ await page.goto('/e2e.html#/maven/artifacts');await page.getByLabel('Search artifacts',{exact:true}).fill('reason-known');await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page.getByRole('alert')).toContainText('This configuration changed. Reload it before saving again.');await expect(page.getByRole('alert')).not.toContainText('InternalError');await page.getByRole('button',{name:'View log',exact:true}).click();const log=page.getByRole('dialog',{name:'Activity log'});await expect(log.getByText('backend revision mismatch',{exact:true})).not.toBeVisible();await log.getByText('Technical details',{exact:true}).click();await expect(log.getByText('backend revision mismatch',{exact:true})).toBeVisible();await expect(log.getByText('RepositoryRevisionConflict',{exact:true})).toBeVisible();
+});
+test('unknown reasons show their first message and reveal the complete cause tree on demand',async({page})=>{
+ await page.goto('/e2e.html#/maven/artifacts');await page.getByLabel('Search artifacts',{exact:true}).fill('reason-unknown');await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page.getByRole('alert')).toContainText('Artifact storage is temporarily unavailable.');await expect(page.getByRole('alert')).not.toContainText('StorageIncident');await page.getByRole('button',{name:'View log',exact:true}).click();const log=page.getByRole('dialog',{name:'Activity log'});await expect(log.getByText('A storage volume could not be read.',{exact:true})).not.toBeVisible();await log.getByText('Technical details',{exact:true}).click();await expect(log.getByText('A storage volume could not be read.',{exact:true})).toBeVisible();await expect(log.getByText('StorageIncident',{exact:true})).toBeVisible();
+});

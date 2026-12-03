@@ -1,0 +1,44 @@
+{
+  "name": "@hiconic/pocidade-webapp",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "dev": "vite --host 127.0.0.1",
+    "test": "playwright test",
+    "validate:content": "node scripts/validate-content.mjs",
+    "prebuild": "npm run validate:content"
+  },
+  "dependencies": {
+    "@dev.hiconic/devrock_analysis-artifact-model": "2.0.x",
+    "@dev.hiconic/devrock_repository-configuration-model": "2.0.x",
+    "@dev.hiconic/gm_gm-core-api": "2.0.x",
+    "@dev.hiconic/gm_resource-model": "2.0.x",
+    "@dev.hiconic/gm_security-reason-model": "2.0.x",
+    "@dev.hiconic/gm_transient-resource-model": "2.0.x",
+    "@dev.hiconic/pocidade_pocidade-api-model": "file:../pocidade-api-model/dist/npm",
+    "@dev.hiconic/pocidade_pocidade-data-model": "file:../pocidade-data-model/dist/npm",
+    "@dev.hiconic/pocidade_pocidade-reason-model": "file:../pocidade-reason-model/dist/npm",
+    "@dev.hiconic/runtime": "3.0.168",
+    "@dev.hiconic/tf.js_hc-js-api": "3.0.15",
+    "dompurify": "3.4.18",
+    "highlight.js": "^11.12.0",
+    "lucide-solid": "^1.73.0",
+    "marked": "18.2.1",
+    "solid-js": "1.9.4",
+    "@dev.hiconic/pocidade_pocidade-rule-model": "file:../pocidade-rule-model/dist/npm",
+    "@dev.hiconic/devrock_extended-maven-api-model": "2.0.x"
+  },
+  "devDependencies": {
+    "@dev.hiconic/runtime-dev": "3.0.168",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "22.13.10",
+    "typescript": "5.7.3",
+    "vite": "6.2.2",
+    "vite-plugin-solid": "2.11.6",
+    "vite-plugin-static-copy": "2.3.0"
+  },
+  "license": "Apache-2.0"
+}

@@ -150,66 +150,66 @@ final class ProxyCache {
     }
     private boolean fetch(ArtifactBrowser.Scope scope,Repository proxy,MavenPath guess,String path,Part existing,String filter,String resolutionScope) {
         try(var resolutionTrace=ResolutionTrace.phase("proxy.fetch",proxy.getName(),path)){
-        Path temp=null;long observedSequence=freshness.watermark();
+        Path temp=null;String phase="preparing upstream request";long observedSequence=freshness.watermark();
         try {
             URI base=URI.create(RepositoryNatures.proxy(proxy).getUpstreamUrl());
             if(!Set.of("http","https").contains(base.getScheme()) || base.getHost()==null || base.getUserInfo()!=null || base.getRawQuery()!=null || base.getFragment()!=null)throw new IllegalArgumentException("Invalid upstream base URL");
             if(!base.getPath().endsWith("/"))base=URI.create(base.toString()+"/");
-            URI uri=base.resolve(encode(path));String authorization=authorization(proxy);final String checksumAuthorization=authorization;
+            phase="loading proxy authentication";URI uri=base.resolve(encode(path));String authorization=authorization(proxy);final String checksumAuthorization=authorization;
             HttpResponse<InputStream> response=null;var advertised=new LinkedHashMap<String,String>();
             for(int redirects=0;redirects<=5;redirects++) {
                 var builder=HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(120)).header("User-Agent","Pocidade/1").GET();
                 if(authorization!=null)builder.header("Authorization",authorization);
                 if(existing!=null && !ContentOrigins.local(existing,proxy) && UpstreamChecksums.verified(existing)){if(existing.getUpstreamEtag()!=null)builder.header("If-None-Match",existing.getUpstreamEtag());if(existing.getUpstreamLastModified()!=null)builder.header("If-Modified-Since",java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(existing.getUpstreamLastModified().toInstant().atZone(java.time.ZoneOffset.UTC)));}
-                response=ResolutionTrace.send(client,builder.build(),HttpResponse.BodyHandlers.ofInputStream(),"upstream.part.headers",proxy.getName(),path);collectChecksums(response,advertised);
+                phase="requesting upstream content";response=ResolutionTrace.send(client,builder.build(),HttpResponse.BodyHandlers.ofInputStream(),"upstream.part.headers",proxy.getName(),path);collectChecksums(response,advertised);
                 if(!Set.of(301,302,303,307,308).contains(response.statusCode()))break;
-                try(var body=response.body()){}String location=response.headers().firstValue("Location").orElseThrow();URI next=uri.resolve(location);
+                phase="following upstream redirect";try(var body=response.body()){}String location=response.headers().firstValue("Location").orElseThrow();URI next=uri.resolve(location);
                 if(next.getUserInfo()!=null || !Set.of("http","https").contains(next.getScheme()) || uri.getScheme().equals("https") && !next.getScheme().equals("https"))throw new IllegalArgumentException("Unsafe upstream redirect");
                 if(!origin(uri).equals(origin(next)))authorization=null;uri=next;
                 if(redirects==5)throw new IllegalArgumentException("Too many upstream redirects");
             }
             int status=response.statusCode();
             if(status==404){response.body().close();if(existing instanceof RepositoryMetadata && retainLocalAfterMissingUpstream(proxy,path,guess,observedSequence)){rememberAbsence(proxy,path,true,observedSequence,resolutionScope);return true;}if(existing!=null)throw new UnsatisfiedMaybeTunneling(Reasons.build(NotFound.T).text("Upstream file no longer exists; cached bytes remain inspectable with fetch=false").toMaybe());rememberAbsence(proxy,path,guess.metadata(),observedSequence,resolutionScope);return false;}
-            if(status==304 && existing!=null){response.body().close();if(!trusted(existing,proxy,path)){var reason=dev.hiconic.pocidade.model.reason.UpstreamChecksumUnavailable.T.create();reason.setRepositoryName(proxy.getName());reason.setPath(path);reason.setText("Upstream returned 304 without an independently verified cached payload");throw new UnsatisfiedMaybeTunneling(reason.asMaybe());}mutation.lock();try{var s=sessions.get();var checked=currentProxy(s,proxy,path);var current=StoredParts.find(s,checked,path,guess);if(current!=null){current.setLastValidatedAt(new Date());if(current instanceof RepositoryMetadata metadata)metadata.setValidatedThroughSequence(observedSequence);s.commit();}}finally{mutation.unlock();}return true;}
+            if(status==304 && existing!=null){phase="revalidating stored metadata";response.body().close();if(!trusted(existing,proxy,path)){var reason=dev.hiconic.pocidade.model.reason.UpstreamChecksumUnavailable.T.create();reason.setRepositoryName(proxy.getName());reason.setPath(path);reason.setText("Upstream returned 304 without an independently verified cached payload");throw new UnsatisfiedMaybeTunneling(reason.asMaybe());}mutation.lock();try{var s=sessions.get();var checked=currentProxy(s,proxy,path);var current=StoredParts.find(s,checked,path,guess);if(current!=null){current.setLastValidatedAt(new Date());if(current instanceof RepositoryMetadata metadata)metadata.setValidatedThroughSequence(observedSequence);s.commit();}}finally{mutation.unlock();}return true;}
             if(status==200)absent.remove(absenceKey(proxy,path,resolutionScope));
             if(uri.getPath().endsWith("/")){response.body().close();return false;}
             if(status!=200){response.body().close();throw failure(proxy,path,status,"Upstream returned HTTP "+status);}
-            long limit=config.getMaxProxyPartBytes()==null?268435456L:config.getMaxProxyPartBytes();if(limit<1)throw new IllegalArgumentException("Invalid proxy size limit");
+            phase="validating upstream response";long limit=config.getMaxProxyPartBytes()==null?268435456L:config.getMaxProxyPartBytes();if(limit<1)throw new IllegalArgumentException("Invalid proxy size limit");
             if(response.headers().firstValueAsLong("Content-Length").orElse(0)>limit){response.body().close();throw new IllegalArgumentException("Upstream part exceeds the configured size limit");}
-            temp=Files.createTempFile("pocidade-proxy-",".part");var digests=new LinkedHashMap<String,MessageDigest>();for(String alg:List.of("MD5","SHA-1","SHA-256","SHA-512"))digests.put(alg,MessageDigest.getInstance(alg));long size=0;
-            try(var input=response.body();var output=new java.io.BufferedOutputStream(Files.newOutputStream(temp),65536)){byte[] bytes=new byte[65536];int read;while((read=input.read(bytes))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");size+=read;if(size>limit)throw new IllegalArgumentException("Upstream part exceeds the configured size limit");for(var digest:digests.values())digest.update(bytes,0,read);output.write(bytes,0,read);}}
+            phase="creating temporary payload file";temp=Files.createTempFile("pocidade-proxy-",".part");var digests=new LinkedHashMap<String,MessageDigest>();for(String alg:List.of("MD5","SHA-1","SHA-256","SHA-512"))digests.put(alg,MessageDigest.getInstance(alg));long size=0;
+            phase="downloading upstream payload";try(var input=response.body();var output=new java.io.BufferedOutputStream(Files.newOutputStream(temp),65536)){byte[] bytes=new byte[65536];int read;while((read=input.read(bytes))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");size+=read;if(size>limit)throw new IllegalArgumentException("Upstream part exceeds the configured size limit");for(var digest:digests.values())digest.update(bytes,0,read);output.write(bytes,0,read);}}
             Map<String,String> checksums=new HashMap<>();for(var entry:digests.entrySet()){String key=entry.getKey().toLowerCase(Locale.ROOT).replace("-","");String hash=HexFormat.of().formatHex(entry.getValue().digest());checksums.put(key,hash);}
             if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
-            var verification=UpstreamChecksums.verify(proxy,path,checksums,advertised,scope.upstreamAssertions,p->checksumPart(proxy,p,checksumAuthorization));
-            MavenPath parsed=guess.metadata(temp,path);
+            phase="verifying upstream checksum";var verification=UpstreamChecksums.verify(proxy,path,checksums,advertised,scope.upstreamAssertions,p->checksumPart(proxy,p,checksumAuthorization));
+            phase="validating Maven metadata";MavenPath parsed=guess.metadata(temp,path);
             if(!scope.allowed(parsed.candidate(proxy),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Metadata scope is not accessible").toMaybe());
             mutation.lock();
             try {
                 if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
-                var s=sessions.get();currentProxy(s,proxy,path);var currentScope=new ArtifactBrowser.Scope(s,filter,scope.roles,scope.unrestricted,scope.definition,scope.viewResults);var repository=currentScope.owners.get(proxy.getName());if(repository==null || !currentScope.allowed(parsed.candidate(repository),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Repository policy changed during fetch").toMaybe());
-                Part target=StoredParts.find(s,repository,path,parsed);
+                phase="opening repository transaction";var s=sessions.get();currentProxy(s,proxy,path);var currentScope=new ArtifactBrowser.Scope(s,filter,scope.roles,scope.unrestricted,scope.definition,scope.viewResults);var repository=currentScope.owners.get(proxy.getName());if(repository==null || !currentScope.allowed(parsed.candidate(repository),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Repository policy changed during fetch").toMaybe());
+                phase="locating stored part";Part target=StoredParts.find(s,repository,path,parsed);
                 if(target!=null && !parsed.metadata()){
                     if(trusted(target,repository,path)){if(!ContentOrigins.local(target,repository))UpstreamChecksums.assertions(repository,path,target.getChecksums(),scope.upstreamAssertions);return true;} // Concurrent verified/local writers own the immutable address.
                     String cached=target.getChecksums().get("sha256");if(cached!=null&&!cached.equals(checksums.get("sha256")))throw failure(proxy,path,null,"Previously cached immutable content differs from verified upstream; inspect the cache");
                 }
                 if(target instanceof RepositoryMetadata metadata)ContentOrigins.preserveLocal(s,metadata);
                 if(target==null || !checksums.get("sha256").equals(target.getChecksums().get("sha256")) || !UpstreamChecksums.verified(target)) {
-                    Path data=temp;var storedSource=resources.store(Resource.createTransient(()->Files.newInputStream(data)),config.getStorageId());
-                    ResourceSource source=(ResourceSource)s.create(storedSource.entityType());storedSource.entityType().getProperties().stream().filter(p->!Set.of("id","globalId","partition").contains(p.getName())).forEach(p->p.set(source,p.get(storedSource)));
-                    if(target==null)target=StoredParts.create(s,repository,parsed);
+                    phase="storing payload";Path data=temp;var storedSource=resources.store(Resource.createTransient(()->Files.newInputStream(data)),config.getStorageId());
+                    phase="attaching resource source";ResourceSource source=(ResourceSource)s.create(storedSource.entityType());storedSource.entityType().getProperties().stream().filter(p->!Set.of("id","globalId","partition").contains(p.getName())).forEach(p->p.set(source,p.get(storedSource)));
+                    phase="updating part structure";if(target==null)target=StoredParts.create(s,repository,parsed);
                     PayloadReferences.attach(s,target,source);target.setSize(size);target.setChecksums(checksums);target.setCreatedAt(new Date());
-                    if(freshness.externalSequence(repository.getName(),parsed.group(),parsed.artifact(),parsed.version())==0)RepositoryJournal.changed(s,target,false);
+                    phase="recording repository change";if(freshness.externalSequence(repository.getName(),parsed.group(),parsed.artifact(),parsed.version())==0)RepositoryJournal.changed(s,target,false);
                 }
-                if(verification!=null)verification.apply(target);
+                phase="updating part metadata";if(verification!=null)verification.apply(target);
                 target.setOrigin(ContentOrigin.upstream);if(target.getArtifact()!=null)target.getArtifact().setState(PublicationState.published);
                 if(target instanceof RepositoryMetadata metadata)metadata.setValidatedThroughSequence(observedSequence);
                 target.setOriginUrl(base.resolve(encode(path)).toString());target.setLastValidatedAt(new Date());target.setUpstreamEtag(response.headers().firstValue("ETag").orElse(null));
                 try{target.setUpstreamLastModified(response.headers().firstValue("Last-Modified").map(value->Date.from(java.time.ZonedDateTime.parse(value,java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())).orElse(null));}catch(Exception ignored){target.setUpstreamLastModified(null);}
-                s.commit();return true;
+                phase="committing repository transaction";s.commit();return true;
             }finally{mutation.unlock();}
         }catch(UnsatisfiedMaybeTunneling e){throw e;}
         catch(InterruptedException e){Thread.currentThread().interrupt();throw failure(proxy,path,null,"Upstream request interrupted");}
-        catch(Exception e){throw failure(proxy,path,null,"Upstream request failed or returned invalid content; check proxy configuration and credentials");}
+        catch(Exception e){throw ProxyFetchDiagnostics.failure(proxy,path,phase,e);}
         finally{if(temp!=null)try{Files.deleteIfExists(temp);}catch(IOException ignored){}}
 
         }

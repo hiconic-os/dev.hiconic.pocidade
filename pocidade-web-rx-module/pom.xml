@@ -18,13 +18,14 @@ limitations under the License.
     <artifactId>pocidade-web-rx-module</artifactId><version>1.0.2</version>
 
     <dependencies>
+        <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-configuration-model</artifactId><version>[1.0.2,1.1)</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-rx-module</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-server-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-security-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-security-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-rpc-server-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId><version>6.0.0</version></dependency>
-        <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-webapp</artifactId><version>${V.dev.hiconic.pocidade}</version><type>pom</type></dependency>
+        <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-webapp</artifactId><version>[1.0.2,1.1)</version><type>pom</type></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-api-server-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>explorer-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
     </dependencies>

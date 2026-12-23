@@ -40,7 +40,7 @@ import { Repository, PackageFormat, RepositorySecurity } from "@dev.hiconic/poci
 
 export interface ResolverFreshness {token:string;expiresAt:Date;openedAt:Date;repository:string;}
 export interface CoordinateSuggestions {suggestions:string[];commonPrefix:string;unique:boolean;hasMore:boolean;}
-export interface RuntimeConfig { servicesUrl: string; brandingLogoUrl?:string; brandingName?:string; loginUrl?: string; logoutUrl?: string; explorerUrl?: string; swaggerUrl?:string; mavenBaseUrl?:string; }
+export interface RuntimeConfig { servicesUrl: string; brandingLogoUrl?:string; brandingName?:string; logReflectionUrl?:string; loginUrl?: string; logoutUrl?: string; explorerUrl?: string; swaggerUrl?:string; mavenBaseUrl?:string; }
 export interface Capabilities { authenticated: boolean; canManage: boolean; securityActive: boolean; userName?: string; }
 export interface ArtifactGroupItem { groupId: string; artifactId: string; versions?: string[]; }
 export interface ArtifactAddressItem extends ArtifactGroupItem { repositoryName: string; version: string | null; }

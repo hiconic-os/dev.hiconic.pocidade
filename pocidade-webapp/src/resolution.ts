@@ -38,6 +38,15 @@ export interface ResolveResult {importSelection?:ImportSelection;inspections?:It
 export function artifactOf(node:ResolutionNode){return node.solution??node;}
 export function coordinates(node:ResolutionNode){return `${node.groupId??"?"}:${node.artifactId??"?"}${node.version?"#"+node.version:""}`;}
 export function reasonOf(node:ResolutionNode){return node.failure??node.solution?.failure??node.origin?.whyInvalid??node.solution?.origin?.whyInvalid;}
+/** MC can retain failed terminal dependencies outside its unresolved-dependency set. */
+export function unresolvedOf(graph:ResolutionGraph):ResolutionNode[]{
+ return [...new Set([...(graph.unresolvedDependencies??[]),...Array.from(graph.terminals??[]).filter(node=>!node.solution&&!node.dependencies&&!!reasonOf(node))])];
+}
+/** Surface genuine node causes even when the graph does not carry an aggregate failure. */
+export function resolutionReasons(graph:ResolutionGraph):ResolutionReason[]{
+ if(graph.failure)return [graph.failure];
+ return [...new Set([...(graph.terminals??[]),...(graph.solutions??[]),...(graph.unresolvedDependencies??[]),...(graph.incompleteArtifacts??[])].map(reasonOf).filter((value):value is ResolutionReason=>!!value))];
+}
 export function reasonText(reason:ResolutionReason|undefined|null){if(!reason)return "";return reasonMessage(reason);}
 export function childrenOf(node:ResolutionNode){const artifact=artifactOf(node);return [...(artifact.dependencies??[]),...(artifact.parent?[artifact.parent]:[]),...(artifact.imports??[])];}
 

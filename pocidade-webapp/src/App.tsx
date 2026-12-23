@@ -206,9 +206,10 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
     <a href="#/rules" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("rules");}}><ListChecks size={16}/>{t("Selection rules")}</a><a href="#/cleanup" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("cleanup");}}><Trash2 size={16}/>{t("Cleanup")}</a><a href="#/operations" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("operations");}}><Activity size={16}/>{t("Operations")}</a><a href="#/caches" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("caches");}}><Database size={16}/>{t("Memory caches")}</a><a href="#/security" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("security");}}><Shield size={16}/>{t("Global access rules")}</a>
     <button class="nav-action" onClick={notifications.open}><Activity size={16}/>{t("Activity log")}</button><button class="nav-action" onClick={()=>checkAccess()}><PlugZap size={16}/>{t("Check connection")}</button>
     </NavigationSection>
-    <Show when={props.config.swaggerUrl||props.config.explorerUrl}><NavigationSection name="links" title={t("Links")} icon={<LinkIcon size={19}/>}>
+    <Show when={props.config.swaggerUrl||props.config.explorerUrl||props.config.logReflectionUrl}><NavigationSection name="links" title={t("Links")} icon={<LinkIcon size={19}/>}>
     <Show when={props.config.swaggerUrl}><a class="external" href={props.config.swaggerUrl} target="_blank" rel="noopener noreferrer">{t("API Explorer ↗")}</a></Show>
     <Show when={props.config.explorerUrl}><a class="external" href={props.config.explorerUrl} target="_blank" rel="noopener noreferrer">{t("Open Explorer ↗")}</a></Show>
+    <Show when={props.config.logReflectionUrl}><a class="external" href={props.config.logReflectionUrl} target="_blank" rel="noopener noreferrer">{t("Log Reflection ↗")}</a></Show>
     </NavigationSection></Show>
     </nav>
     <div class="sidebar-global"><LanguagePicker compact/><button class="help-entry" title={t("Help")+" (F1)"} onClick={()=>openHelp()}><CircleHelp size={16}/>{t("Help")}</button></div></aside>

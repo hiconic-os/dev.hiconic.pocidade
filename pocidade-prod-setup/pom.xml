@@ -6,7 +6,7 @@
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-server-module-api</artifactId><version>[1.0.20,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-server-rx-module</artifactId><version>[1.0.45,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-user-service-rx-module</artifactId><version>[1.0.6,1.1)</version></dependency>
-        <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-web-rx-module</artifactId><version>[1.0.2,1.1)</version></dependency>
+        <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-web-rx-module</artifactId><version>[1.0.3,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-platform</artifactId><version>[1.0.122-rc,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>explorer-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>security-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
@@ -16,7 +16,7 @@
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>topology-via-messaging-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>casting-via-messaging-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>configuration-assembly-processing</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
-        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>log-reflection-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
+        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>log-reflection-web-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>tribefire.extension.aws</groupId><artifactId>aws-rx-module</artifactId><version>[3.0,3.1)</version></dependency>
         <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>42.7.5</version></dependency>
         <dependency><groupId>net.logstash.logback</groupId><artifactId>logstash-logback-encoder</artifactId><version>7.3</version></dependency>

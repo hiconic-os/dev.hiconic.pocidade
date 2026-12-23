@@ -22,7 +22,7 @@ import {resolverRoute} from "./ResolveArtifactLink";
 import type {NodeSelection} from "./ResolutionNodeDetails";
 import {ArtifactCoordinate} from "./ArtifactCoordinate";
 import type {ResolutionNode,ResolutionClash} from "./resolution";
-import {artifactOf,coordinates,reasonOf,dependersOf,dependencyRelation,uniqueStructuralEdges} from "./resolution";
+import {artifactOf,coordinates,reasonOf,reasonText,dependersOf,dependencyRelation,uniqueStructuralEdges} from "./resolution";
 export type BrowseDirection="dependencies"|"dependers"|"both";
 export interface ViewOptions {groups:boolean;scope:boolean;nature:boolean;dependencies:boolean;dependers:boolean;parents:boolean;imports:boolean;dependency:boolean;licenses?:boolean;parts?:boolean;}
 interface Row {node:ResolutionNode;key:string;depth:number;cycle:boolean;kind:"artifact"|"dependency"|"merged";via?:ResolutionNode;relation?:string;terminal?:boolean;}
@@ -96,13 +96,14 @@ export function ResolutionBrowser(props:{included?:(node:ResolutionNode)=>boolea
  const sameIdentity=(row:Row)=>!!row.via&&row.via.groupId===artifactOf(row.node).groupId&&row.via.artifactId===artifactOf(row.node).artifactId;
  const reverse=(row:Row)=>!!row.relation?.includes("depender");
  const hasSolution=(row:Row)=>!!row.node.solution||!!row.node.dependencies;
+ function showDetails(row:Row){setSelected(row);props.onDetails?.({node:row.node,via:row.via,relation:row.relation,clash:props.clashes?.[Number(row.key.split(".")[0])]});}
  function actions(row:Row):RowAction[]{
   const artifact=artifactOf(row.node),identity=coordinates(artifact);
   if(row.node.facet)return [{id:'users',label:t('Open artifact users tab'),ariaLabel:t('Open users tab for {0}',row.node.facet.label),icon:GitBranch,run:()=>props.openFacet?.(row.node)}];
   const items:RowAction[]=[{id:'browse',label:t('Browse artifact and parts'),ariaLabel:t('Browse artifact {0}',identity),icon:ExternalLink,disabled:!artifact.version||!hasSolution(row),run:()=>props.openArtifact(row.node)},
    {id:'analysis',label:t('Open node tab'),ariaLabel:t('Open node tab for {0}',identity),icon:GitBranch,run:()=>props.openAnalysis(artifact,options().dependers&&!options().dependencies?'dependers':'dependencies',{...options()})}];
   if(artifact.version&&hasSolution(row)){const href=resolverRoute(artifact.groupId!,artifact.artifactId!,artifact.version,props.repository);items.push({id:'resolve',label:t('Resolve'),ariaLabel:t('Resolve {0}',identity),icon:Workflow,href,run:()=>props.openTarget(href)});}
-  if(props.onDetails)items.push({id:'details',label:t('Selected node details'),ariaLabel:t('Show details for {0}',identity),icon:Info,run:()=>{setSelected(row);props.onDetails?.({node:row.node,via:row.via,relation:row.relation,clash:props.clashes?.[Number(row.key.split('.')[0])]});}});
+  if(props.onDetails)items.push({id:'details',label:t('Selected node details'),ariaLabel:t('Show details for {0}',identity),icon:Info,run:()=>showDetails(row)});
   if(props.included?.(row.node)!==undefined)items.push({id:'exclude',label:t('Exclude subtree'),ariaLabel:t('Exclude subtree {0}',identity),icon:FolderMinus,disabled:props.selectionDisabled,run:()=>props.excludeSubtree?.(row.node)});
   return items;
  }
@@ -119,7 +120,7 @@ export function ResolutionBrowser(props:{included?:(node:ResolutionNode)=>boolea
     <span class="resolution-artifact-cell" style={`padding-left:${8+row.depth*18}px`}>
      <Show when={props.included?.(row.node)!==undefined}><input class="import-inclusion" type="checkbox" aria-label={t("Include {0}",row.node.facet?.label??coordinates(artifactOf(row.node)))} checked={props.included?.(row.node)} disabled={props.selectionDisabled||row.node.facet?.key===":pom"} onClick={e=>e.stopPropagation()} onChange={e=>props.toggleIncluded?.(row.node,e.currentTarget.checked)}/></Show>
      <button class="tree-toggle" aria-label={t("Toggle {0}", coordinates(row.node))} disabled={row.cycle||!rowChildren(row).length} onClick={e=>{e.stopPropagation();toggle(row.key);}}>{expanded().has(row.key)?<ChevronDown size={14}/>:<ChevronRight size={14}/>}</button>
-     <Show when={!row.node.facet}>{reasonOf(row.node)||props.warningOf?.(artifactOf(row.node))?<AlertCircle size={15}><title>{props.warningOf?.(artifactOf(row.node))}</title></AlertCircle>:<Package size={15}/>}</Show>
+     <Show when={!row.node.facet}><Show when={reasonOf(row.node)&&props.onDetails} fallback={reasonOf(row.node)||props.warningOf?.(artifactOf(row.node))?<AlertCircle size={15}><title>{reasonText(reasonOf(row.node))||props.warningOf?.(artifactOf(row.node))}</title></AlertCircle>:<Package size={15}/>}><button type="button" class="resolution-reason-button" aria-label={t("Show details for {0}",coordinates(artifactOf(row.node)))} title={reasonText(reasonOf(row.node))} onClick={event=>{event.stopPropagation();showDetails(row);}}><AlertCircle size={15}/></button></Show></Show>
      <Show when={terminalArtifact(row)}><span class="badge" title={t("Terminal dependencies")}>{t("terminal")}</span></Show>
      <Show when={row.node.facet} fallback={<ArtifactCoordinate node={displayed(row)} showGroup={showArtifactGroup(row)}/>}>{facet=><FacetLabel facet={facet()}/>}</Show>
      <Show when={!row.node.facet&&(props.targetExisting?.(row.node)??0)>0}><span class="badge target-existing" title={t("Files already present in target at preparation")}>{t("{0}/{1} present",props.targetExisting?.(row.node)??0,props.targetTotal?.(row.node)??0)}</span></Show>

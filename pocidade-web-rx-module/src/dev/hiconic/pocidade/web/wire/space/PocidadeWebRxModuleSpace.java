@@ -103,6 +103,8 @@ public class PocidadeWebRxModuleSpace implements RxModuleContract {
                 if (configuration().getBrandingName() != null)
                     runtime.put("brandingName", configuration().getBrandingName());
             }
+            if (web.isWebAppRegistered("log-reflection"))
+                runtime.put("logReflectionUrl", "/log-reflection/");
             return runtime;
         });
         Set<String> adminRoles = new HashSet<>(platform.auth().roleAuthorization().adminRoles());

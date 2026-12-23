@@ -418,3 +418,19 @@ test('new graph views default to compact identities and no dependency column',as
  await terminal.fill('legacy.vendor:old-library#1.0');await page.getByRole('button',{name:'Resolve',exact:true}).click();await expect(p().locator('.resolution-artifact-cell').first()).toContainText('dev.hiconic.demo:library#1.0');await expect(p().locator('.resolution-dependency-cell')).toHaveCount(0);
  await flag(p(),'Dependency',true);await expect(p().locator('.resolution-dependency-cell').first()).toContainText('legacy.vendor:old-library#1.0');
 });
+
+
+test('terminal failures remain visible without aggregate failure or unresolved set entries',async({page})=>{
+ await setup(page,'?terminalFailure=1');
+ await page.getByLabel('Terminal dependency 1').fill('dev.hiconic.demo:library#1.0');
+ await page.getByRole('button',{name:'Resolve',exact:true}).click();
+ const failure=page.locator('.resolver-failure');
+ await expect(failure).toBeVisible();await expect(failure.locator('.reason-message')).toContainText('The terminal POM could not be loaded');
+ await expect(page.getByRole('tab',{name:/Unresolved/})).toBeVisible();
+ await expect(page.locator('.resolver-summary')).toContainText('1 unresolved');
+ await page.getByRole('tree').getByRole('button',{name:'Show details for dev.hiconic.demo:library#1.0',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Selected node details',exact:true});
+ await expect(dialog.locator('.reason-message')).toContainText('The terminal POM could not be loaded');
+ await dialog.getByText('Technical details',{exact:true}).click();
+ await expect(dialog.getByText('The upstream rejected the request',{exact:true})).toBeVisible();
+});

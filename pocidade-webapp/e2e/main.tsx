@@ -145,6 +145,11 @@ const api: RepositoryClient = {
     app.parent={...parent,scope:"parent",dependencies:undefined,solution:parent,depender:app};parent.parentDependers=[app.parent];
     app.imports=[{...imported,scope:"import",dependencies:undefined,solution:imported,depender:app}];imported.importers=app.imports;
     if(location.search.includes('duplicateStructural=1')){app.imports[0].declarator=app;app.dependencies=[...app.dependencies!,{...app.imports[0],declarator:undefined}];imported.dependers=[{...app.imports[0],declarator:undefined}];imported.importers=[...app.imports,{...app.imports[0]}];}
+    if(location.search.includes('terminalFailure=1')){
+      terminal.solution=undefined;
+      terminal.failure={TypeSignature:()=> 'example.TerminalFailure',text:'The terminal POM could not be loaded',reasons:[{text:'The upstream rejected the request'}]};
+      return {repositoryName:options.repository,elapsedMillis:12n,resolution:{terminals:[terminal],solutions:[],clashes:[],unresolvedDependencies:[],incompleteArtifacts:[],filteredDependencies:[]}};
+    }
     return {repositoryName:options.repository,elapsedMillis:12n,resolution:{terminals:location.search.includes('multipleRoots=1')?[terminal,{...core,solution:core}]:[terminal],solutions:[app,core],clashes:[],unresolvedDependencies:[denied],incompleteArtifacts:[],filteredDependencies:[]}};
   },
 

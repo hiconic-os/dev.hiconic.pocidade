@@ -56,8 +56,10 @@ public class PocidadeCursorCheckpointTest {
   }});
   var handoff=new PocidadeBootstrapScope();try(var client=new PocidadeRepositoryClient("repo",evaluator)){
    var bootstrap=new PocidadeRepositoryBootstrap(client,"alias",locks,handoff);assertNull(bootstrap.synchronize(root.toFile()));
-   assertEquals(List.of(true),modes);assertEquals("scope-1",handoff.claim(root).getToken());assertNull("Independent operations cannot reuse the bootstrap scope",handoff.claim(root));
-   assertEquals("scope-2",new PocidadeCursorCheckpoint(client,"alias",root,locks).open(false).getToken());assertEquals(List.of(true,false),modes);
+   assertEquals(List.of(true),modes);String callerScope=com.braintribe.devrock.mc.api.context.ResolutionScopeAttribute.current();
+   assertEquals("scope-1",handoff.claimEntry(root,callerScope).scope().getToken());
+   assertNull("Bootstrap handoff is single-use, including within a pipeline scope",handoff.claimEntry(root,callerScope));
+   assertEquals("scope-2",new PocidadeCursorCheckpoint(client,"alias",root,locks).open(false,null).getToken());assertEquals(List.of(true,false),modes);
    var expired=RepositoryFreshnessScope.T.create();expired.setExpiresAt(new Date(0));handoff.publish(root,expired);assertNull(handoff.claim(root));
    var valid=RepositoryFreshnessScope.T.create();valid.setExpiresAt(new Date(System.currentTimeMillis()+60000));handoff.publish(root,valid);assertNull(handoff.claim(root.resolve("other")));
   }finally{locks.preDestroy();try(var paths=Files.walk(root)){for(Path path:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(path);}}

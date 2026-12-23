@@ -31,6 +31,10 @@ public class PocidadeRepositoryExpertTest extends AbstractRxTest {
  private dev.hiconic.pocidade.model.Part part(PersistenceGmSession s,StoredRepository repo,String name,String type,byte[] bytes){var a=fixtureArtifacts.computeIfAbsent(repo.getName()+":"+name,key->{var created=s.create(Artifact.T);created.setRepository(repo);created.setGroupId("test.expert");created.setArtifactId(name);created.setVersion("1.0");created.setState(PublicationState.published);return created;});var p=s.create(dev.hiconic.pocidade.model.Part.T);p.setArtifact(a);p.setType(type);p.setResolvedVersion("1.0");p.setSource(source(s,bytes));p.setSize((long)bytes.length);return p;}
  private static byte[] pom(String name,String extra){return ("<project><modelVersion>4.0.0</modelVersion><groupId>test.expert</groupId><artifactId>"+name+"</artifactId><version>1.0</version>"+extra+"</project>").getBytes(java.nio.charset.StandardCharsets.UTF_8);}
  private static OperationContext walk(){return OperationContext.create().derive(a->a.set(TransitiveWalkAttribute.class,TransitiveResolutionContext.build().done()));}
+ private static OperationContext independentWalk(){
+  // These walks deliberately start new freshness lifetimes, even inside a CI pipeline.
+  return walk().derive(a->a.set(com.braintribe.devrock.mc.api.context.ResolutionScopeAttribute.class,"test-walk-"+UUID.randomUUID()));
+ }
  private static CompiledArtifactIdentification id(String name){return CompiledArtifactIdentification.parse("test.expert:"+name+"#1.0");}
  private static Path file(Path root,String name,String type){return root.resolve("test/expert/"+name+"/1.0/"+name+"-1.0."+type);}
  private static void erase(Path root)throws IOException{try(var paths=Files.walk(root)){for(var p:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
@@ -170,9 +174,9 @@ public class PocidadeRepositoryExpertTest extends AbstractRxTest {
   var s=session();var repository=repo(s);var original=part(s,repository,"isolation","pom",pom("isolation","<description>old</description>"));s.commit();Path root=Files.createTempDirectory("mc-operation-isolation-");var locks=new ManagedFilesystemLockSupplier();
   try(var expert=new Expert(repository.getName())){var cache=cache(root,locks,delegate("pocidade-alias",expert.resolver));try{
    value(cache.resolvePart(id("isolation"),PartIdentification.create("pom")));assertEquals("A single artifact request must never initiate a transitive Prepare",0,expert.prepares.get());assertFalse(expert.observedScopes.isEmpty());assertTrue("Single-request inventory and download must carry a scope",expert.observedScopes.stream().allMatch(Objects::nonNull));assertEquals(1,new HashSet<>(expert.observedScopes).size());
-   value(cache.resolvePart(id("isolation"),PartIdentification.create("pom"),null,walk()));assertEquals(1,expert.prepares.get());
+   value(cache.resolvePart(id("isolation"),PartIdentification.create("pom"),null,independentWalk()));assertEquals(1,expert.prepares.get());
    byte[] updated=pom("isolation","<description>new</description>");original.setSource(source(s,updated));original.setSize((long)updated.length);dev.hiconic.pocidade.processing.RepositoryTestWrites.changed(s,original);s.commit();
-   value(cache.resolvePart(id("isolation"),PartIdentification.create("pom"),null,walk()));assertEquals(2,expert.prepares.get());assertTrue(Files.readString(file(root,"isolation","pom")).contains("new"));
+   value(cache.resolvePart(id("isolation"),PartIdentification.create("pom"),null,independentWalk()));assertEquals(2,expert.prepares.get());assertTrue(Files.readString(file(root,"isolation","pom")).contains("new"));
   }finally{cache.preDestroy();}}finally{locks.preDestroy();erase(root);}
  }
  @Test public void rangePreparationPrecedesVersionSelectionAndPlainMetadataStillRefreshes()throws Exception{

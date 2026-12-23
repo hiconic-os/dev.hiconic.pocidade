@@ -4,10 +4,8 @@
     <parent><groupId>dev.hiconic.pocidade</groupId><artifactId>parent</artifactId><version>[1.0,1.1)</version><relativePath>../parent/pom.xml</relativePath></parent>
     <artifactId>pocidade-prod-setup</artifactId><version>1.0.1</version>
     <dependencies>
-        <!-- Align with the currently tested peer-enabled Platform draft; remove when its compatible release is published. -->
-        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-security-rx-module</artifactId><version>[1.0.30]</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-web-rx-module</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
-        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-platform</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
+        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-platform</artifactId><version>[1.0.122-rc,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>explorer-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>security-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>cluster-singleton-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>

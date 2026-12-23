@@ -98,8 +98,8 @@ the target environment before admitting production data.
 
 The bootstrap user's entity ID is stable (`pocidade-admin`); its login name and
 password remain environment inputs. This avoids unresolved generic ID values
-during configuration assembly. The current Platform draft also needs the same
-web-security 1.0.30 compatibility pin used by the local app.
+during configuration assembly. The application uses the published Web-Security
+API; no local peer-transport draft or compatibility pin is required.
 
 Start the baseline with **one replica**. Durable worker coordination and cache
 notifications use shared DB locks/messaging, but replica-to-replica live resolution

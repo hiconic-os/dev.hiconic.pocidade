@@ -714,9 +714,9 @@ remain unchanged. The local example accounts are development fixtures only.
 Initial publication is a development preview. The shared Devrock protocol and MC
 client are published independently of this application. A complete server build
 also requires the matching Platform changes for live-only unicast, application
-incarnation IDs and canonical-path configuration. Those Platform extensions are
-not part of the MC/SDK release; build the matching development sources until
-their separate release is available.
+incarnation IDs and canonical-path configuration. The application declares minimum versions for these Platform and GM extensions.
+Publish those prerequisites before publishing this application; the MC/SDK release
+is independent of the Pocidade server release.
 
 ## AWS production setup
 

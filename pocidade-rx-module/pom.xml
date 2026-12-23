@@ -19,6 +19,8 @@ limitations under the License.
     <artifactId>pocidade-rx-module</artifactId><version>1.0.1</version>
 
     <dependencies>
+        <dependency><groupId>com.braintribe.gm</groupId><artifactId>graph-fetching</artifactId><version>[2.0.21-rc,2.1)</version></dependency>
+        <dependency><groupId>com.braintribe.gm</groupId><artifactId>service-api-model</artifactId><version>[2.0.31-rc,2.1)</version></dependency>
         <dependency><groupId>com.braintribe.devrock</groupId><artifactId>effective-artifact-codec</artifactId><version>[2.0,2.1)</version></dependency>
         <dependency><groupId>tribefire.extension.hibernate</groupId><artifactId>hibernate-graph-fetching</artifactId><version>[3.0,3.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>hibernate-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
@@ -28,7 +30,7 @@ limitations under the License.
         <dependency><groupId>com.braintribe.gm</groupId><artifactId>version-model</artifactId><version>${V.com.braintribe.gm}</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-api-model</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-configuration-model</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
-        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
+        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-module-api</artifactId><version>[1.0.68-rc,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>hibernate-access-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>

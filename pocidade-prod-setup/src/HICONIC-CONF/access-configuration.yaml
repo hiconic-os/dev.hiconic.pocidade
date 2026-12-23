@@ -1,0 +1,7 @@
+# The user-service module protects this access for platform administrators.
+accesses:
+- !hiconic.rx.access.hibernate.model.configuration.HibernateAccess
+  accessId: auth
+  dataModelNames:
+  - com.braintribe.gm:user-model
+  databaseName: pocidade-db

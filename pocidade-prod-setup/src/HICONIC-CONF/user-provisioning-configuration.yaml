@@ -1,0 +1,10 @@
+# Ensure the bootstrap account without resetting operator-managed passwords on restart.
+provisioningGroup: pocidade.bootstrap
+users:
+- id: pocidade-admin
+  name: ${POCIDADE_ADMIN_USER}
+  password: ${POCIDADE_ADMIN_PASSWORD}
+  roles:
+  - name: admin
+  - name: repo-admin
+  - name: log-reflection-reader

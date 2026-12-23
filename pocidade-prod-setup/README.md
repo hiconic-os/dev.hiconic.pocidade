@@ -57,8 +57,12 @@ Public endpoints stay at `/maven`, `/api/v1/pocidade`, `/rpc`, `/pocidade/` and
 `/tribefire-explorer/`. The web server binds port 80 on all interfaces. Terminate
 public TLS at the ingress. `/livez` and `/readyz` are RX liveness/readiness probes;
 allow enough startup and shutdown time for DB initialization and worker draining.
-The initial administrator has `admin`, `repo-admin`, and log-reader roles. Provision
-other users and policies deliberately; this setup has no default password.
+The initial administrator has `admin`, `repo-admin`, and log-reader roles. The
+persistent user service stores users/roles in the `auth` Hibernate access in the
+same PostgreSQL database. The access is protected for platform administrators.
+Startup provisioning ensures the bootstrap user and its roles without resetting
+its password on every restart; other users can be maintained through Explorer.
+This setup has no default password.
 
 ## Build and rollout in this repository
 

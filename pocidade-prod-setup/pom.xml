@@ -4,6 +4,7 @@
     <parent><groupId>dev.hiconic.pocidade</groupId><artifactId>parent</artifactId><version>[1.0,1.1)</version><relativePath>../parent/pom.xml</relativePath></parent>
     <artifactId>pocidade-prod-setup</artifactId><version>1.0.1</version>
     <dependencies>
+        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-user-service-rx-module</artifactId><version>[1.0.6,1.1)</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-web-rx-module</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-platform</artifactId><version>[1.0.122-rc,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>explorer-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>

@@ -70,7 +70,9 @@ The normal artifact pipeline publishes `pocidade-prod-setup` together with its
 application dependencies. `Build Pocidade production image` is a manual caller of
 `rx-image.yaml`. Its default only assembles; `publish=true` additionally builds and
 pushes a GHCR image. Both actions are repository-local adaptations of the existing
-Proventem RX assembly/publish scripts. Runtime DB/S3 values remain unresolved.
+Proventem RX assembly/publish scripts. Runtime DB/S3 values remain unresolved. The setup combines JDBC locking and
+messaging with leadership-via-locking; the local singleton cluster module is
+intentionally absent to avoid duplicate provider registrations.
 Image names are `ghcr.io/<owner>/<repository>/pocidade:latest` and
 `:<resolved-setup-version>-<run-id>-<attempt>`; prefer the latter or a digest.
 
@@ -116,7 +118,7 @@ already avoids accidental per-pod ephemeral keys; it alone does not enable routi
 ## Local verification
 
 The setup was installed and assembled through the same local composite-action
-script used by CI. The resulting application compiled 13 modeled configurations
+script used by CI. The resulting application compiled 16 modeled configurations
 with no undeclared variables; all deployment imports remain symbolic. A local
 `hc build-image` succeeded as `pocidade-prod-setup:verification`. No runtime secrets
 were supplied, no container was started against AWS, and no image was pushed.

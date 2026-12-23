@@ -15,4 +15,22 @@ limitations under the License.
 -->
 <project name="pocidade-webapp" default="install" xmlns:bt="antlib:com.braintribe.build.ant.tasks">
     <bt:import artifact="com.braintribe.devrock.ant:npm-web-app-ant-script#1.0"/>
+    <!-- Unchanged models are not rebuilt by a selective CI build. Materialize
+         their local NPM packages before npm ci follows package.json's file links. -->
+    <target name="prepare-model-packages">
+        <macrodef name="ensure-model-package">
+            <attribute name="artifact"/>
+            <sequential>
+                <if>
+                    <not><available file="../@{artifact}/dist/npm/package.json"/></not>
+                    <then><ant antfile="../@{artifact}/build.xml" target="make-npm-package" inheritAll="false"/></then>
+                </if>
+            </sequential>
+        </macrodef>
+        <ensure-model-package artifact="pocidade-reason-model"/>
+        <ensure-model-package artifact="pocidade-rule-model"/>
+        <ensure-model-package artifact="pocidade-data-model"/>
+        <ensure-model-package artifact="pocidade-api-model"/>
+    </target>
+    <target name="prepare" depends="prepare-model-packages,npm-web-app-ant-script.prepare"/>
 </project>

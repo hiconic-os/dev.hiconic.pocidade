@@ -11,7 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-import {ReasonDisclosure} from "./ReasonTree";
+import {ReasonDisclosure,TracebackReferences} from "./ReasonTree";
 import {t,localeTag} from "./i18n";
 import { createSignal, For, Show, onCleanup } from "solid-js";
 export function createNotifications() {
@@ -36,7 +36,7 @@ export function createNotifications() {
   const View = () => <>
     <div class="toast-stack" aria-label={t("Notifications")}><For each={entries().filter(e => visible().includes(e.id)).slice().reverse()}>{entry =>
       <div class={`toast ${entry.level}`} role={entry.level === "error" ? "alert" : "status"}>
-        <div><strong>{entry.level === "error" ? t("Request unsuccessful") : t("Done")}</strong><p>{entry.message}</p>
+        <div><strong>{entry.level === "error" ? t("Request unsuccessful") : t("Done")}</strong><p>{entry.message}</p><Show when={entry.reason}><TracebackReferences reason={entry.reason} deep/></Show>
         <button class="text-button" onClick={() => { openLog(); dismiss(entry.id); }}>{t("View log")}</button></div>
         <button class="icon-button" aria-label={t("Dismiss notification")} onClick={() => dismiss(entry.id)}>×</button>
       </div>}</For></div>
@@ -44,7 +44,7 @@ export function createNotifications() {
       <section class="activity-log" role="dialog" aria-modal="true" data-help="diagnostics#reasons" aria-label={t("Activity log")} tabindex="-1" ref={element => queueMicrotask(() => element.focus())} onKeyDown={e => {
           if (e.key === "Escape") { e.preventDefault(); closeLog(); }
           if (e.key === "Tab") {
-            const controls = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled),summary,a[href],[tabindex='0']"));
+            const controls = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled),input:not(:disabled),summary,a[href],[tabindex='0']"));
             const first = controls[0], last = controls[controls.length - 1];
             if (e.shiftKey && (document.activeElement === first || document.activeElement === e.currentTarget)) { e.preventDefault(); last?.focus(); }
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
@@ -53,7 +53,7 @@ export function createNotifications() {
         <div class="section-heading"><h2>{t("Activity log")}</h2><button aria-label={t("Close activity log")} onClick={closeLog}>{t("Close")}</button></div>
         <p class="muted">{t("The latest 100 notifications from this visit.")}</p>
         <Show when={entries().length} fallback={<p>{t("No notifications yet.")}</p>}><ol class="log-list"><For each={entries()}>{entry =>
-          <li class={entry.level}><time>{entry.time}</time><strong>{entry.message}</strong><Show when={entry.reason} fallback={<Show when={entry.details}><details><summary>{t("Technical details")}</summary><pre>{entry.details}</pre></details></Show>}><ReasonDisclosure reason={entry.reason}/></Show></li>
+          <li class={entry.level}><time>{entry.time}</time><strong>{entry.message}</strong><Show when={entry.reason} fallback={<Show when={entry.details}><details><summary>{t("Technical details")}</summary><pre>{entry.details}</pre></details></Show>}><TracebackReferences reason={entry.reason} deep/><ReasonDisclosure reason={entry.reason}/></Show></li>
         }</For></ol></Show>
         <button disabled={!entries().length} onClick={() => { setEntries([]); setVisible([]); }}>{t("Clear log")}</button>
       </section></div></Show>

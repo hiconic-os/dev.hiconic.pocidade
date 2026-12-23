@@ -45,6 +45,6 @@ public class ProxyFetchDiagnosticsTest {
         assertFalse(reason.getText().contains("credentials"));
         assertEquals(1,reason.getReasons().size());
         var cause=(com.braintribe.gm.model.reason.essential.InternalError)reason.getReasons().get(0);
-        assertNotNull(cause.getTracebackId());assertTrue(reason.getText().contains(cause.getTracebackId()));
+        assertNotNull(cause.getTracebackId());assertTrue(cause.getText().contains("tracebackId="+cause.getTracebackId()));
     }
 }

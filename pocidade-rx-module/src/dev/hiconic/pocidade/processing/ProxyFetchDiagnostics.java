@@ -25,13 +25,14 @@ final class ProxyFetchDiagnostics {
     private static final Logger log=Logger.getLogger(ProxyFetchDiagnostics.class);
 
     static UnsatisfiedMaybeTunneling failure(Repository repository,String path,String phase,Exception error) {
-        String reference=UUID.randomUUID().toString();
-        log.error("Proxy processing failed while "+phase+" (tracebackId="+reference+")",sanitized(error));
+        var safe=sanitized(error);
+        var cause=InternalError.createTraceback(
+            InternalError.from(safe,error.getClass().getSimpleName()+" while "+phase),
+            "Proxy processing failed while "+phase,
+            message->log.error(message,safe));
         var reason=ProxyFetchFailed.T.create();
         reason.setRepositoryName(repository.getName());reason.setPath(path);
-        reason.setText("Proxy processing failed while "+phase+". Diagnostic reference: "+reference);
-        var cause=InternalError.T.create();cause.setTracebackId(reference);
-        cause.setText(error.getClass().getSimpleName()+" while "+phase+"; consult the server log using the diagnostic reference");
+        reason.setText("Proxy processing failed while "+phase);
         reason.getReasons().add(cause);
         return new UnsatisfiedMaybeTunneling(reason.asMaybe());
     }

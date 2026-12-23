@@ -92,7 +92,7 @@ const api: RepositoryClient = {
     const {query,repository} = options;((window as any).searchRules??=[]).push(options.selectionRuleId??null);
     ((window as any).searchOffsets ??= []).push(offset);
     if(query==='reason-known')throw ApiFailure.fromReason({TypeSignature:()=>"example.InternalError",text:"Technical evaluation wrapper",reasons:[{TypeSignature:()=>"dev.hiconic.pocidade.model.reason.RepositoryRevisionConflict",text:"backend revision mismatch"}]});
-    if(query==='reason-unknown')throw ApiFailure.fromReason({TypeSignature:()=>"example.vendor.StorageIncident",text:"Artifact storage is temporarily unavailable.",reasons:[{TypeSignature:()=>"example.vendor.DiskProblem",text:"A storage volume could not be read."}]});
+    if(query==='reason-unknown')throw ApiFailure.fromReason({TypeSignature:()=>"example.vendor.StorageIncident",text:"Artifact storage is temporarily unavailable.",tracebackId:"fixture-traceback-001",reasons:[{TypeSignature:()=>"example.vendor.DiskProblem",text:"A storage volume could not be read."}]});
     if (query === "failure") throw new Error("InternalError: search failed");
     if (query === "slow") await new Promise(resolve => setTimeout(resolve, 300));
     let matches = query === "slow" || query === "fast" ? [{groupId:"dev.hiconic.demo",artifactId:query+"-artifact",versions:["1.0","2.0"]}] : sampleGroups.filter(g => (g.groupId+" "+g.artifactId).includes(query));
@@ -134,6 +134,7 @@ const api: RepositoryClient = {
     const core:ResolutionNode={groupId:"dev.hiconic.demo",artifactId:"core",version:"2.0",dependencies:[]};
     const edge:ResolutionNode={groupId:core.groupId,artifactId:core.artifactId,version:"[1,3)",scope:"compile",solution:core};
     const denied:ResolutionNode={groupId:"dev.hiconic.demo",artifactId:"secret",version:"1.0",failure:{TypeSignature:()=>"com.braintribe.gm.model.security.reason.Forbidden",text:"Cannot read secret POM"}};
+    if(location.search.includes('cleanResolution=1'))denied.failure=undefined;
     edge.depender=app;denied.depender=app;
     const back:ResolutionNode={groupId:app.groupId,artifactId:app.artifactId,version:"1.0",solution:app,depender:core};
     const terminal:ResolutionNode={groupId:app.groupId,artifactId:app.artifactId,version:"1.0",solution:app};

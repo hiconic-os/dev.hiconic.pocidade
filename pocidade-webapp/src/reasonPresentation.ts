@@ -49,5 +49,5 @@ export function reasonMessage(reason:any):string {
  return text?text.replace(/^Reason:\s*/,''):reasonName(reason)||t('The request could not be completed.');
 }
 export function reasonDiagnosticText(reason:any):string {
- const lines:string[]=[];const visit=(node:any,depth:number,ancestors:Set<any>)=>{if(!node||depth>32)return;lines.push('  '.repeat(depth)+(reasonType(node)||'Reason')+': '+(node.text??''));if(ancestors.has(node)){lines.push('  '.repeat(depth+1)+'↩');return;}const next=new Set([...ancestors,node]);for(const cause of node.reasons??[])visit(cause,depth+1,next);};visit(reason,0,new Set());return lines.join('\n');
+ const lines:string[]=[];const visit=(node:any,depth:number,ancestors:Set<any>)=>{if(!node||depth>32)return;lines.push('  '.repeat(depth)+(reasonType(node)||'Reason')+': '+(node.text??'')+(node.tracebackId&&!node.text?.includes(node.tracebackId)?' (tracebackId='+node.tracebackId+')':''));if(ancestors.has(node)){lines.push('  '.repeat(depth+1)+'↩');return;}const next=new Set([...ancestors,node]);for(const cause of node.reasons??[])visit(cause,depth+1,next);};visit(reason,0,new Set());return lines.join('\n');
 }

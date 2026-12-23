@@ -425,12 +425,22 @@ test('terminal failures remain visible without aggregate failure or unresolved s
  await page.getByLabel('Terminal dependency 1').fill('dev.hiconic.demo:library#1.0');
  await page.getByRole('button',{name:'Resolve',exact:true}).click();
  const failure=page.locator('.resolver-failure');
- await expect(failure).toBeVisible();await expect(failure.locator('.reason-message')).toContainText('The terminal POM could not be loaded');
+ await expect(failure).toBeVisible();await expect(page.getByRole('tab',{name:/Errors/})).toHaveAttribute('aria-selected','true');await expect(panel(page).locator('.resolution-errors')).toContainText('The terminal POM could not be loaded');await expect(panel(page).locator('.resolution-errors')).toContainText('The upstream rejected the request');
  await expect(page.getByRole('tab',{name:/Unresolved/})).toBeVisible();
  await expect(page.locator('.resolver-summary')).toContainText('1 unresolved');
- await page.getByRole('tree').getByRole('button',{name:'Show details for dev.hiconic.demo:library#1.0',exact:true}).click();
+ await page.getByRole('tab',{name:/Terminals/}).click();await page.getByRole('tree').getByRole('button',{name:'Show details for dev.hiconic.demo:library#1.0',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Selected node details',exact:true});
  await expect(dialog.locator('.reason-message')).toContainText('The terminal POM could not be loaded');
  await dialog.getByText('Technical details',{exact:true}).click();
  await expect(dialog.getByText('The upstream rejected the request',{exact:true})).toBeVisible();
+});
+
+test('partial results retain the graph and provide a separate error hierarchy',async({page})=>{
+ await resolved(page);await expect(page.getByRole('tab',{name:/Terminals/})).toHaveAttribute('aria-selected','true');
+ await page.getByRole('tab',{name:/Errors/}).click();await expect(panel(page).locator('.resolution-errors')).toContainText('You do not have permission for this action.');
+ await page.getByRole('tab',{name:/Terminals/}).click();await expect(page.getByRole('tree')).toBeVisible();
+});
+test('a resolution without reasons has no error tab or warning banner',async({page})=>{
+ await setup(page,'?cleanResolution=1');await page.getByLabel('Terminal dependency 1').fill('dev.hiconic.demo:library#1.0');await page.getByRole('button',{name:'Resolve',exact:true}).click();
+ await expect(page.locator('.resolver-summary')).toBeVisible();await expect(page.getByRole('tab',{name:/Errors/})).toHaveCount(0);await expect(page.locator('.resolver-failure')).toHaveCount(0);
 });

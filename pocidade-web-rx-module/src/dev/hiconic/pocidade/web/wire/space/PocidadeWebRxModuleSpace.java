@@ -90,13 +90,21 @@ public class PocidadeWebRxModuleSpace implements RxModuleContract {
         // A configured loopback hostname is not the public origin (localhost, forwarded ports, reverse proxy).
         String endpointPath = java.util.Objects.requireNonNullElse(java.net.URI.create(web.defaultEndpointUrl()).getRawPath(), "")
                 .replaceAll("/+$", "");
-        web.addWebAppRuntimeConfiguration("pocidade", () -> Map.of(
+        web.addWebAppRuntimeConfiguration("pocidade", () -> {
+            Map<String, Object> runtime = new java.util.LinkedHashMap<>(Map.of(
                 "servicesUrl", endpointPath.isEmpty() ? "/" : endpointPath,
                 "loginUrl", endpointPath + (security.defaultLoginPath().startsWith("/") ? "" : "/") + security.defaultLoginPath(),
                 "logoutUrl", endpointPath + "/logout",
                 "explorerUrl", "/tribefire-explorer/?accessId=pocidade#default",
                 "swaggerUrl", endpointPath+"/openapi/ui/services/pocidade",
                 "mavenBaseUrl", "/maven/"));
+            if (configuration().getBrandingLogoUrl() != null && !configuration().getBrandingLogoUrl().isBlank()) {
+                runtime.put("brandingLogoUrl", configuration().getBrandingLogoUrl());
+                if (configuration().getBrandingName() != null)
+                    runtime.put("brandingName", configuration().getBrandingName());
+            }
+            return runtime;
+        });
         Set<String> adminRoles = new HashSet<>(platform.auth().roleAuthorization().adminRoles());
         adminRoles.add("repo-admin");
         web.addWebAppNavigation(new WebAppNavigationEntry("pocidade", "Pocidade",

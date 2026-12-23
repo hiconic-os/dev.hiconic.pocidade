@@ -11,8 +11,9 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+import {Show} from "solid-js";
 import wordmark from "./assets/brand/pocidade-bossa-wordmark-v1.png";
 import {t} from "./i18n";
-export function Brand(props:{tagline?:boolean}){
- return <span class="pocidade-brand"><img class="pocidade-wordmark" src={wordmark} alt="Pocidade" width="2172" height="724"/>{props.tagline&&<small>{t("hiconic repository")}</small>}</span>;
+export function Brand(props:{tagline?:boolean;logoUrl?:string;name?:string}){
+ return <span class="pocidade-brand"><img class="pocidade-wordmark" src={wordmark} alt="Pocidade" width="2172" height="724"/><Show when={props.logoUrl}><img class="pocidade-instance-logo" src={props.logoUrl} alt={props.name||""}/></Show>{props.tagline&&<small>{t("hiconic repository")}</small>}</span>;
 }

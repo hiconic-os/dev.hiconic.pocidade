@@ -22,6 +22,13 @@ import com.braintribe.model.generic.reflection.EntityTypes;
 public interface PocidadeConfiguration extends GenericEntity {
     EntityType<PocidadeConfiguration> T = EntityTypes.T(PocidadeConfiguration.class);
 
+    /** Optional instance branding shown below the Pocidade wordmark; URL may point to a locally packaged asset. */
+    String getBrandingLogoUrl();
+    void setBrandingLogoUrl(String url);
+    /** Accessible name of the organization or instance represented by the optional logo. */
+    String getBrandingName();
+    void setBrandingName(String name);
+
     /** Initial global content administrators, used only when no global policy exists. Existing policies and denies remain authoritative. */
     Set<String> getInitialRepositoryAdminRoles();
     void setInitialRepositoryAdminRoles(Set<String> roles);

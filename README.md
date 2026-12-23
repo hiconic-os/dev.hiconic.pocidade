@@ -722,3 +722,17 @@ is independent of the Pocidade server release.
 
 See [pocidade-prod-setup](pocidade-prod-setup/README.md) for the PostgreSQL/S3
 configuration contract, EKS runtime properties and co-located image/rollout callers.
+
+### Instance branding
+
+An optional organization logo can be configured in `pocidade-configuration.yaml`:
+
+```yaml
+brandingLogoUrl: /pocidade/organization-logo.png
+brandingName: Your organization
+```
+
+Package the image with the setup or stage resources. The browser receives these
+public branding settings through its runtime configuration and displays the
+organization logo below the Pocidade wordmark on the sign-in screen and in the
+navigation. Without a logo URL, the standard appearance is retained.

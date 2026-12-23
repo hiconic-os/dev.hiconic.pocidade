@@ -12,11 +12,10 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
--->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+--><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent><groupId>dev.hiconic.pocidade</groupId><artifactId>parent</artifactId><version>[1.0,1.1)</version><relativePath>../parent/pom.xml</relativePath></parent>
-    <artifactId>pocidade-web-rx-module</artifactId><version>1.0.1</version>
+    <artifactId>pocidade-web-rx-module</artifactId><version>1.0.2</version>
 
     <dependencies>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-rx-module</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>

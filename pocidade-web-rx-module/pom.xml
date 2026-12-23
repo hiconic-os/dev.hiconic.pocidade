@@ -28,6 +28,5 @@ limitations under the License.
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-webapp</artifactId><version>${V.dev.hiconic.pocidade}</version><type>pom</type></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>web-api-server-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>explorer-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
-    <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>casting-via-web-rpc-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
-</dependencies>
+    </dependencies>
 </project>

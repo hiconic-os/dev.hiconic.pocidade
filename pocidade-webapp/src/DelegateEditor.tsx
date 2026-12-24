@@ -23,8 +23,8 @@ import {RepositoryChoice} from './RepositoryChoice';
 import {Repository,NativeNature,UpstreamNature} from '@dev.hiconic/pocidade_pocidade-data-model';
 import {natureOf} from './repositoryNatures';
 import type {RepositoryClient} from './api';
-export type DelegateDraft={name:string;filter:FilterDraft|null;exclusive:boolean;sealed:boolean};
-const blank=():DelegateDraft=>({name:'',filter:null,exclusive:true,sealed:false});
+export type DelegateDraft={name:string;filter:FilterDraft|null;exclusive:boolean;sealed:boolean;useDelegatedAccess?:boolean};
+const blank=():DelegateDraft=>({name:'',filter:null,exclusive:true,sealed:false,useDelegatedAccess:false});
 
 /** Keep the priority list visible; only an explicitly applied dialog changes its draft. */
 export function DelegateEditor(props:{value:DelegateDraft[];repositories:Repository[];repository?:string;api:RepositoryClient;onChange:(value:DelegateDraft[])=>void;onFailure:(error:unknown)=>void}){
@@ -59,7 +59,7 @@ function DelegateDialog(props:{initial:DelegateDraft;adding:boolean;repositories
  <form onSubmit={e=>{e.preventDefault();props.onApply({...draft(),name:draft().name.trim()});}}>
  <header><div class="help-heading"><h2 id={uid+'-title'}>{props.adding?t('Add delegate'):t('Edit delegate')}</h2><HelpButton target="composite#delegates"/></div><button type="button" class="icon-button" aria-label={t('Close')} onClick={props.onCancel}><X size={18}/></button></header>
  <div class="delegate-basics"><label>{t('Repository name')}<RepositoryChoice api={props.api} label={t("Repository name")} value={draft().name} names={props.repositories.filter(n=>n!==props.repository)} inputRef={el=>name=el} onChange={name=>patch({name})} required onFailure={props.onFailure}/></label><label class="public-audience"><input type="checkbox" checked={draft().sealed} onChange={e=>patch({sealed:e.currentTarget.checked})}/>{t('Sealed metadata on this delegation path')}</label></div>
- <div class="delegate-detail-scroll"><label class="public-audience"><input type="checkbox" checked={draft().exclusive} onChange={e=>patch({exclusive:e.currentTarget.checked})}/>{t('Exclusive on finding')}</label><p class="muted">{t('An exclusive source supplies the artifact offer without adding versions or parts from later sources. An absent artifact permits fallback; errors do not.')}</p><Show when={draft().filter}><FilterEditor title={t('Artifact filter')} api={props.api} repository={props.repository} onFailure={props.onFailure} value={draft().filter} onChange={filter=>patch({filter})}/></Show></div>
+ <div class="delegate-detail-scroll"><div class="access-flag"><span>{t("Use delegated read access")}</span><input type="checkbox" aria-label={t("Use delegated read access")} checked={!!draft().useDelegatedAccess} onChange={event=>patch({useDelegatedAccess:event.currentTarget.checked})}/></div><p class="muted">{t("Only effective with explicit source consent. Otherwise the caller still needs source permissions.")}</p><label class="public-audience"><input type="checkbox" checked={draft().exclusive} onChange={e=>patch({exclusive:e.currentTarget.checked})}/>{t('Exclusive on finding')}</label><p class="muted">{t('An exclusive source supplies the artifact offer without adding versions or parts from later sources. An absent artifact permits fallback; errors do not.')}</p><Show when={draft().filter}><FilterEditor title={t('Artifact filter')} api={props.api} repository={props.repository} onFailure={props.onFailure} value={draft().filter} onChange={filter=>patch({filter})}/></Show></div>
  <footer><p class="muted">{t('Apply to the draft, then save the repository to persist your changes.')}</p><div class="buttons"><button type="button" onClick={props.onCancel}>{t('Cancel')}</button><button type="submit" class="primary icon-label"><Check size={16}/>{t('Apply')}</button></div></footer>
  </form>
  </dialog></Portal>;

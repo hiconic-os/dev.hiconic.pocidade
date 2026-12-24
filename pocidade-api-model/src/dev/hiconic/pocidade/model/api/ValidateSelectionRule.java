@@ -24,6 +24,7 @@ public interface ValidateSelectionRule extends RepositoryAdminRequest {
  EntityType<ValidateSelectionRule> T=EntityTypes.T(ValidateSelectionRule.class);
   @Initializer("false")
   boolean getArtifactFilter(); void setArtifactFilter(boolean value);
+  boolean getAccessCondition(); void setAccessCondition(boolean value);
   String getRepositoryName(); void setRepositoryName(String value);
   String getRuleId(); void setRuleId(String value);
   String getSource(); void setSource(String value);

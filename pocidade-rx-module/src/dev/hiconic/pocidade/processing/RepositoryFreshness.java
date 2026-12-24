@@ -90,7 +90,7 @@ public final class RepositoryFreshness {
   return sources.permits(repository,address,sealed);
  };}return scope;}
  void checkReadLease(ArtifactBrowser.Scope scope,String token,String repository){if(token!=null)provenWalk(token,scope,repository);}
- private String policyBinding(String repository,Set<String> roles){return repository+":"+MetadataFingerprint.of("$scope-policy",new ArtifactBrowser.Scope(sessions.get(),repository,roles,!security.getAsBoolean(),true),List.of(),List.of());}
+ private String policyBinding(String repository,Set<String> roles){return repository+":"+MetadataFingerprint.of("$scope-policy",new ArtifactBrowser.Scope(sessions.get(),repository,roles,!security.getAsBoolean(),true,Map.of(),graphLoader),List.of(),List.of());}
  private String binding(String repository,ArtifactBrowser.Scope scope){return repository+":"+MetadataFingerprint.of("$freshness",scope,List.of(),List.of());}
  public RepositoryFreshnessScope open(OpenResolutionScope request,Set<String> roles){
         try(var resolutionTrace=ResolutionTrace.phase("scope.open",request.getRepositoryName(),"")){

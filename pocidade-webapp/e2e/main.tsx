@@ -18,6 +18,7 @@ import {copySchedule} from "../src/OperationScheduleDialog";
 import {cleanupFixture} from "./cleanup-fixture";
 import type {ResolutionNode} from "../src/resolution";
 import "@dev.hiconic/gm_gm-core-api";
+import {accessPoliciesFixture} from "./access-policies-fixture";
 import {rulesFixture} from "./rules-fixture";
 import { render } from "solid-js/web";
 import { ProxyRepository, NativeRepository, PackageFormat, ViewRepository, ViewNature, RepositorySecurity, type Repository } from "@dev.hiconic/pocidade_pocidade-data-model";
@@ -68,6 +69,7 @@ const api: RepositoryClient = {
  async memoryStatus(){return {phase:"onDemand",entries:125,hits:90,misses:12,evictions:0,pendingNotices:0,warming:false};},
  async clearCaches(options){((window as any).cachePurges??=[]).push(options);return true;},
  ...rulesFixture(),
+ ...accessPoliciesFixture(),
  ...cleanupFixture(),
  async operationSchedule(repository,kind,upstream=false){const found=operationSchedules.get(repository+":"+kind+(upstream?":upstream":""));if(found){const copy=copySchedule(found);copy.nextRunAt=found.nextRunAt;return copy;}const value=RepositoryOperationSchedule.create();value.repositoryName=repository;value.upstream=upstream;value.kind=kind==="sync"?RepositoryOperationKind.sync:RepositoryOperationKind.deletion;value.frequency=ScheduleFrequency.daily;value.intervalMinutes=60;value.localTime="02:00";value.timeZone="Europe/Berlin";value.weekdays.add(1);value.successRetentionDays=30;value.failureRetentionDays=90;value.cancelledRetentionDays=30;if(location.search.includes("policyLoadError=1")&&kind==="deletion"&&!upstream){value.cleanupPolicyName="keep-latest";value.enabled=true;}value.selectionRuleId=kind==="sync"?(items.find(r=>r.name===repository)?.nature as any)?.syncRuleId??null:null;return value;},
  async saveOperationSchedule(value){const key=value.repositoryName+":"+value.kind.name()+(value.upstream?":upstream":""),old=operationSchedules.get(key);if((old?.revision??0n)!==value.revision)throw new Error("Schedule changed");const saved=copySchedule(value);saved.key="schedule-"+key;saved.revision=(old?.revision??0n)+1n;saved.nextRunAt=saved.enabled?new Date(Date.now()+3600000):null;operationSchedules.set(key,saved);(window as any).savedOperationSchedule={repository:value.repositoryName,kind:value.kind.name(),upstream:!!value.upstream,enabled:value.enabled,rule:value.selectionRuleId,cleanupPolicyName:value.cleanupPolicyName,frequency:value.frequency.name(),timeZone:value.timeZone,weekdays:Array.from(value.weekdays),successRetentionDays:value.successRetentionDays};const result=copySchedule(saved);result.nextRunAt=saved.nextRunAt;return result;},

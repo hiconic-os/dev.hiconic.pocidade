@@ -13,6 +13,10 @@ Pravidlo môže uvádzať viac rolí; stačí jedna. Všetci zahŕňa anonymnýc
 
 Vyberte povolené alebo zakázané operácie spolu s obsahom. Čítanie a publikovanie majú oddelené práva. Verejný Maven endpoint neotvára správu. Odmietnutia vracajú modelované dôvody.
 
+Sekvencie sa vyhodnocujú v poradí vrátane vnorených sekvencií a odkazov. Nezodpovedajúce pravidlo nerozhoduje. Rozhoduje posledné zodpovedajúce pravidlo, pokiaľ terminálne pravidlo nezastaví celé vyhodnotenie. Pomenované politiky možno odkazovať alebo kopírovať; vnútorné odkazy zostávajú odkazmi. Šablóny sú upraviteľné východiská, nie synchronizované záznamy. Podmienky používajú spoločný jazyk výberu súradníc a častí. `latest` a `requiredByViews` nie sú pre prístup dostupné. Pred uložením overte rozhodnutia.
+
+Delegované čítanie vyžaduje súhlas zdroja pre konkrétneho odberateľa a zapnutie pri delegate composite alebo základe view. Platí len pre prehliadanie a sťahovanie, nie publikovanie, mazanie alebo správu. Súhlas sa automaticky neprenáša na ďalšie delegate.
+
 ---
 
 ### Súvisiace témy

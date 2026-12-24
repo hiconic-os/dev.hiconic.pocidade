@@ -50,7 +50,7 @@ public class RepositoryAdministration {
             case name->Comparator.comparing(Repository::getName);
             case description->Comparator.comparing(r->Objects.toString(r.getDescription(),""));
             case kind->Comparator.comparing(RepositoryNatures::kind);
-            case ruleCount->Comparator.comparingInt(r->r.getRules().size());
+            case ruleCount->Comparator.comparingInt(r->r.getAccessPolicy()==null?r.getRules().size():AccessPolicyTrees.count(r.getAccessPolicy()));
         };
         if(descending)comparator=comparator.reversed();rows.sort(comparator.thenComparing(Repository::getName));
         int start=Math.min(offset,rows.size()),end=(int)Math.min(rows.size(),(long)start+limit);
@@ -68,7 +68,8 @@ public class RepositoryAdministration {
         if(credentials){require(create&&RepositoryNatures.get(incoming) instanceof UpstreamNature,"Initial credentials require a new upstream repository");validateCredentials(username,password);require(password!=null,"A password is required for initial authentication setup");}
         lock.lock();
         try {
-            if(create&&RepositoryNatures.get(incoming) instanceof RemoteNature&&(incoming.getRules()==null||incoming.getRules().isEmpty())){var boundary=RepositoryRule.T.create();boundary.setName("Internal source boundary");boundary.setEffect(RuleEffect.deny);boundary.setEveryone(true);boundary.setActions(new HashSet<>(List.of(RepositoryAction.values())));var rule=RepositoryRule.T.create();rule.setName("Internal import access");rule.setEffect(RuleEffect.allow);rule.setRoles(new HashSet<>(List.of("repo-admin","admin")));rule.setActions(new HashSet<>(List.of(RepositoryAction.values())));incoming.setRules(new ArrayList<>(List.of(boundary,rule)));}
+            if(create&&RepositoryNatures.get(incoming) instanceof RemoteNature&&(incoming.getRules()==null||incoming.getRules().isEmpty())&&(incoming.getAccessPolicy()==null||incoming.getAccessPolicy() instanceof AccessPolicySequence sequence&&sequence.getPolicies().isEmpty())){var boundary=RepositoryRule.T.create();boundary.setName("Internal source boundary");boundary.setEffect(RuleEffect.deny);boundary.setEveryone(true);boundary.setActions(new HashSet<>(List.of(RepositoryAction.values())));var rule=RepositoryRule.T.create();rule.setName("Internal import access");rule.setEffect(RuleEffect.allow);rule.setRoles(new HashSet<>(List.of("repo-admin","admin")));rule.setActions(new HashSet<>(List.of(RepositoryAction.values())));incoming.setRules(new ArrayList<>(List.of(boundary,rule)));incoming.setAccessPolicy(AccessPolicyEvaluator.legacy(incoming.getRules()));}
+            if(rules!=null)rules.prepareAccessPolicy(incoming.getAccessPolicy(),create?null:incoming.getName(),roles,!create);
             validate(incoming);var session=sessions.get();Repository current=find(session,incoming.getName(),false);
             if(create&&current!=null)UnsatisfiedMaybeTunneling.tunnel(Reasons.build(AlreadyExists.T).text("Repository already exists: "+incoming.getName()).toReason());
             if(!create&&current==null)UnsatisfiedMaybeTunneling.tunnel(notFound(incoming.getName()));
@@ -81,6 +82,7 @@ public class RepositoryAdministration {
                 if(!(requested instanceof StoredNature))notInUse(current.getName(),!hasContent(session,current),"A repository with stored content must retain a storage nature");
             }else{require(incoming.getRevision()==0,"New repository must have revision 0");current=session.create(Repository.T);current.setName(incoming.getName());current.setFormat(incoming.getFormat());}
             if(requested instanceof ProxyNature proxy&&proxy.getSyncRuleId()!=null){SelectionRule rule=session.query().entities(EntityQueryBuilder.from(SelectionRule.T).where().property("ruleId").eq(proxy.getSyncRuleId()).done()).first();require(rule!=null,"Sync selection rule does not exist");require(rule.getRepositoryName()==null||rule.getRepositoryName().equals(current.getName()),"Sync rule belongs to another repository");}
+            for(String consumer:incoming.getDelegatedReadConsumerIds()){var allowed=session.query().entities(EntityQueryBuilder.from(Repository.T).done()).<Repository>list().stream().filter(row->Objects.equals(Objects.toString(row.getId(),null),consumer)).findFirst().orElse(null);require(allowed!=null&&!allowed.getName().equals(current.getName()),"Delegated consumers must be existing other repositories");require(RepositoryNatures.composite(allowed)!=null||RepositoryNatures.view(allowed)!=null,"Delegated read consumers must be composites or views");}
             for(var child:children(requested)){
                 Repository actual=find(session,child.getName(),true);require(actual.getFormat()==incoming.getFormat(),"Related repositories must use the same package format");
                 if(reaches(actual,current.getName(),new HashSet<>())){var reason=RepositoryCycle.T.create();reason.setRepositoryName(current.getName());reason.setMemberName(actual.getName());reason.setText("Repository nature would create a cycle");UnsatisfiedMaybeTunneling.tunnel(reason);}
@@ -95,9 +97,21 @@ public class RepositoryAdministration {
             var previous=current.getNature();var replacement=copyNature(session,requested);current.setNature(replacement);RepositorySchedulingService.disableIncompatible(session,current);if(replacement instanceof ProxyNature proxy){RepositoryOperationSchedule schedule=session.query().entities(EntityQueryBuilder.from(RepositoryOperationSchedule.T).where().conjunction().property("repositoryName").eq(current.getName()).property("kind").eq(RepositoryOperationKind.sync).close().done()).first();if(schedule!=null&&!Objects.equals(schedule.getSelectionRuleId(),proxy.getSyncRuleId())){schedule.setSelectionRuleId(proxy.getSyncRuleId());schedule.setRevision(schedule.getRevision()+1);}}
             if(previous!=null)deleteNature(session,previous);
             clearLegacy(session,current);
-            current.setUseFileCache(!Boolean.FALSE.equals(incoming.getUseFileCache()));current.setDescription(incoming.getDescription());current.setRules(copyRules(session,incoming.getRules()));current.setRevision(current.getRevision()+1);
+            if(incoming.getAccessPolicy()!=null){var oldPolicy=current.getAccessPolicy();current.setAccessPolicy(AccessPolicyTrees.copy(session,incoming.getAccessPolicy()));AccessPolicyTrees.delete(session,oldPolicy);}
+            else if(current.getAccessPolicy()==null)current.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicyEvaluator.legacy(incoming.getRules())));
+            current.setDelegatedReadConsumerIds(new HashSet<>(incoming.getDelegatedReadConsumerIds()));
+            current.setUseFileCache(!Boolean.FALSE.equals(incoming.getUseFileCache()));current.setDescription(incoming.getDescription());current.setRules(new ArrayList<>());current.setRevision(current.getRevision()+1);
             if(credentials){var secret=session.create(ProxyAuthentication.T);secret.setRepositoryName(current.getName());secret.setUsername(username);secret.setPassword(password);RepositoryNatures.upstream(current).setCredentialReference(null);}
             session.commit();return detached(current);
+        }finally{lock.unlock();}
+    }
+    /** Idempotent, atomic conversion under the existing cluster-wide DB mutation lock. */
+    public int migrateAccessPolicies(){
+        lock.lock();try{var session=sessions.get();int changed=0;
+            var repositories=session.query().entities(EntityQueryBuilder.from(Repository.T).done()).<Repository>list();
+            for(var repository:repositories)if(repository.getAccessPolicy()==null){repository.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicyEvaluator.legacy(repository.getRules())));repository.setRules(new ArrayList<>());repository.setRevision(repository.getRevision()+1);changed++;}
+            var global=security(session);if(global!=null&&global.getAccessPolicy()==null){global.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicyEvaluator.legacy(global.getRules())));global.setRules(new ArrayList<>());global.setRevision(global.getRevision()+1);changed++;}
+            if(changed>0)session.commit();return changed;
         }finally{lock.unlock();}
     }
     /** One-time schema/data upgrade. Keeps every Repository id and incoming content/reference intact. */
@@ -121,8 +135,8 @@ public class RepositoryAdministration {
     private static RepositoryNature copyNature(PersistenceGmSession session,RepositoryNature source){
         RepositoryNature target=session.create(source.entityType());
         if(source instanceof UpstreamNature proxy){var copy=(UpstreamNature)target;copy.setArtifactFilter(ArtifactFilters.copy(session,proxy.getArtifactFilter()));copy.setSealed(proxy.getSealed());copy.setChangeSource(copyChangeSource(session,proxy.getChangeSource()));copy.setUpstreamUrl(proxy.getUpstreamUrl());copy.setUpstreamAccess(copyUpstreamAccess(session,RepositoryUpstreams.access(proxy)));copy.setCredentialReference(proxy.getCredentialReference());if(proxy instanceof ProxyNature p)((ProxyNature)copy).setSyncRuleId(p.getSyncRuleId());}
-        if(source instanceof CompositeNature composite){var copy=(CompositeNature)target;for(var edge:composite.getDelegates()){var d=session.create(RepositoryDelegate.T);d.setRepository(find(session,edge.getRepository().getName(),true));d.setExclusive(edge.getExclusive());d.setFilter(ArtifactFilters.copy(session,edge.getFilter()));d.setSealed(edge.getSealed());copy.getDelegates().add(d);}}
-        if(source instanceof ViewNature view){var copy=(ViewNature)target;copy.setBase(find(session,view.getBase().getName(),true));copy.setViewDependencies(new ArrayList<>(view.getViewDependencies()));copy.setQuality(view.getQuality());copy.setDevelopmentMode(view.getDevelopmentMode());copy.setRefreshSeconds(view.getRefreshSeconds());copy.setRepositoryMappings(new LinkedHashMap<>(view.getRepositoryMappings()));}
+        if(source instanceof CompositeNature composite){var copy=(CompositeNature)target;for(var edge:composite.getDelegates()){var d=session.create(RepositoryDelegate.T);d.setRepository(find(session,edge.getRepository().getName(),true));d.setExclusive(edge.getExclusive());d.setUseDelegatedAccess(edge.getUseDelegatedAccess());d.setFilter(ArtifactFilters.copy(session,edge.getFilter()));d.setSealed(edge.getSealed());copy.getDelegates().add(d);}}
+        if(source instanceof ViewNature view){var copy=(ViewNature)target;copy.setBase(find(session,view.getBase().getName(),true));copy.setUseDelegatedAccess(view.getUseDelegatedAccess());copy.setViewDependencies(new ArrayList<>(view.getViewDependencies()));copy.setQuality(view.getQuality());copy.setDevelopmentMode(view.getDevelopmentMode());copy.setRefreshSeconds(view.getRefreshSeconds());copy.setRepositoryMappings(new LinkedHashMap<>(view.getRepositoryMappings()));}
         return target;
     }
     private static RepositoryUpstreamAccess copyUpstreamAccess(PersistenceGmSession session,RepositoryUpstreamAccess source){
@@ -204,6 +218,7 @@ public class RepositoryAdministration {
             List<Repository> all=s.query().entities(EntityQueryBuilder.from(Repository.T).done()).list();
             notInUse(name,all.stream().filter(r->!r.getName().equals(name)).noneMatch(r->children(RepositoryNatures.get(r)).stream().anyMatch(child->name.equals(child.getName()))),"Repository is referenced by another repository nature");
             notInUse(name,s.query().entities(EntityQueryBuilder.from(SelectionRule.T).where().property("repositoryName").eq(name).done()).list().isEmpty(),"Repository owns selection rules");
+            notInUse(name,s.query().entities(EntityQueryBuilder.from(NamedAccessPolicy.T).where().property("repositoryName").eq(name).paging(1,0).done()).list().isEmpty(),"Repository owns access policies");
             notInUse(name,s.query().entities(EntityQueryBuilder.from(CleanupPolicy.T).where().property("targetRepositoryName").eq(name).done()).list().isEmpty(),"Repository is targeted by a saved cleanup policy");
             notInUse(name,!hasContent(s,repository),"Repository still contains artifacts or named files");
             notInUse(name,s.query().entities(EntityQueryBuilder.from(RepositorySyncJob.T).where().property("repositoryName").eq(name).done()).list().isEmpty(),"Repository owns operation history; remove its stopped operations first");
@@ -212,6 +227,7 @@ public class RepositoryAdministration {
             var credentials=authentication(s,name);if(credentials!=null)s.deleteEntity(credentials,DeleteMode.ignoreReferences);var admin=administrationAuthentication(s,name);if(admin!=null)s.deleteEntity(admin,DeleteMode.ignoreReferences);
             java.util.List<PendingChecksum> assertions=s.query().entities(EntityQueryBuilder.from(PendingChecksum.T).where().property("repository.id").eq(repository.getId()).done()).list();
             for(var assertion:assertions)s.deleteEntity(assertion,DeleteMode.ignoreReferences);
+            AccessPolicyTrees.delete(s,repository.getAccessPolicy());
             // Incoming references are checked explicitly above; avoid access-wide referee analysis.
             s.deleteEntity(repository, DeleteMode.ignoreReferences);
             s.commit();
@@ -228,16 +244,18 @@ public class RepositoryAdministration {
         if (security != null) return detached(security);
         security = RepositorySecurity.T.create(); security.setKey("global"); return security;
     }
-    public RepositorySecurity updateSecurity(RepositorySecurity input) {
+    public RepositorySecurity updateSecurity(RepositorySecurity input){return updateSecurity(input,null,Set.of());}
+    public RepositorySecurity updateSecurity(RepositorySecurity input,SelectionRuleService rules,Set<String> roles) {
         require(input != null, "Security configuration required");
         RepositoryPolicies.validate(input.getRules());
         lock.lock();
         try {
+            if(rules!=null)rules.prepareAccessPolicy(input.getAccessPolicy(),null,roles,true);
             PersistenceGmSession s = sessions.get();
             RepositorySecurity target = security(s);
             checkRevision("global-security", input.getRevision(), target == null ? 0 : target.getRevision());
             if (target == null) { target = s.create(RepositorySecurity.T); target.setKey("global"); }
-            target.setRules(copyRules(s, input.getRules())); target.setRevision(target.getRevision() + 1);
+            var previous=target.getAccessPolicy();target.setAccessPolicy(AccessPolicyTrees.copy(s,input.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(input.getRules()):input.getAccessPolicy()));AccessPolicyTrees.delete(s,previous);target.setRules(new ArrayList<>()); target.setRevision(target.getRevision() + 1);
             s.commit(); return detached(target);
         } finally { lock.unlock(); }
     }

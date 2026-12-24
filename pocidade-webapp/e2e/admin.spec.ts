@@ -221,7 +221,7 @@ test("keeps workspace rulers fixed across views and overflowing tabs", async ({p
   }
   for(let i=0;i<10;i++) {
     await page.getByRole("button",{name:"New Maven search",exact:true}).click();
-    await expect(page.getByRole("tab",{selected:true})).toHaveText("Maven search");
+    await expect(page.locator(".search-tabs").getByRole("tab",{selected:true})).toHaveText("Maven search");
   }
   await expect.poll(geometry).toEqual(initial);
   const overflow=await page.locator(".search-tabs").evaluate(e=>e.scrollWidth>e.clientWidth);
@@ -370,7 +370,7 @@ test("round-trips typed change source definitions without changing content filte
 
 
 test("preserves delete permission when saving and reopening an access rule",async({page})=>{
- await page.goto('/e2e.html#/maven');await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('delete-permission');await page.getByRole('tab',{name:'Access rules',exact:false}).click();await page.getByRole('button',{name:'Add rule',exact:true}).click();const rule=page.locator('.rule');await rule.getByLabel('Name',{exact:true}).fill('administrators');await rule.getByLabel('Roles, separated by commas').fill('repo-admin');await rule.getByRole('checkbox',{name:'delete',exact:true}).check();await saveAndShowRepositories(page);await page.getByRole('row').filter({has:page.getByRole('cell',{name:'delete-permission',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(rule.getByRole('checkbox',{name:'delete',exact:true})).toBeChecked();
+ await page.goto('/e2e.html#/maven');await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('delete-permission');await page.getByRole('tab',{name:'Access rules',exact:false}).click();await page.getByRole('button',{name:'Add rule',exact:true}).click();const rule=page.locator('.access-rule-fields');await rule.getByLabel('Name',{exact:true}).fill('administrators');await rule.getByLabel('Roles, separated by commas').fill('repo-admin');await rule.getByRole('checkbox',{name:'delete',exact:true}).check();await saveAndShowRepositories(page);await page.getByRole('row').filter({has:page.getByRole('cell',{name:'delete-permission',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(rule.getByRole('checkbox',{name:'delete',exact:true})).toBeChecked();
 });
 
 
@@ -380,21 +380,21 @@ test("separates repository settings and reorders named rules without losing the 
  await page.getByRole('tab',{name:'Access rules'}).click();
  for(const name of ['Readers','Publishers','Administrators']){
   await page.getByRole('button',{name:'Add rule',exact:true}).click();
-  await page.locator('.rule').getByLabel('Name',{exact:true}).fill(name);
+  await page.locator('.access-rule-fields').getByLabel('Name',{exact:true}).fill(name);
   await page.getByLabel('Roles, separated by commas').fill('repo-admin');
  }
- const names=page.locator('.rule-list .rule-name');
+ const names=page.locator('.access-tree-row[draggable=true] .access-tree-label > span:first-of-type');
  await page.getByRole('button',{name:'Move rule up',exact:true}).click();
- await expect(names).toHaveText(['1. Readers','2. Administrators','3. Publishers']);
- await expect(page.locator('.rule').getByLabel('Name',{exact:true})).toHaveValue('Administrators');
- await page.locator('.rule-list li').nth(1).locator('.rule-drag').dragTo(page.locator('.rule-list li').first());
- await expect(names).toHaveText(['1. Administrators','2. Readers','3. Publishers']);
- await expect(page.locator('.rule').getByLabel('Name',{exact:true})).toHaveValue('Administrators');
+ await expect(names).toHaveText(['Readers','Administrators','Publishers']);
+ await expect(page.locator('.access-rule-fields').getByLabel('Name',{exact:true})).toHaveValue('Administrators');
+ await page.locator('.access-tree-row[draggable=true]').nth(1).dragTo(page.locator('.access-tree-row[draggable=true]').first());
+ await expect(names).toHaveText(['Administrators','Readers','Publishers']);
+ await expect(page.locator('.access-rule-fields').getByLabel('Name',{exact:true})).toHaveValue('Administrators');
  await page.getByRole('tab',{name:'Configuration',exact:true}).click();await expect(page.locator('[data-repository-tab=configuration]:not([hidden])').getByLabel('Name',{exact:true})).toHaveValue('ordered-rules');
  await saveAndShowRepositories(page);
  await page.getByRole('row').filter({has:page.getByRole('cell',{name:'ordered-rules',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();
- await page.getByRole('tab',{name:'Access rules'}).click();await expect(names).toHaveText(['1. Administrators','2. Readers','3. Publishers']);
- await page.getByRole('button',{name:'Remove rule',exact:true}).click();await expect(page.locator('.rule').getByLabel('Name',{exact:true})).toHaveValue('Readers');
+ await page.getByRole('tab',{name:'Access rules'}).click();await expect(names).toHaveText(['Administrators','Readers','Publishers']);
+ await page.getByRole('button',{name:'Remove rule',exact:true}).click();await expect(page.locator('.access-rule-fields').getByLabel('Name',{exact:true})).toHaveValue('Readers');
 });
 
 test("bounds repository tabs and independently scrolls rules and configuration",async({page})=>{
@@ -405,8 +405,8 @@ test("bounds repository tabs and independently scrolls rules and configuration",
  const config=page.locator('[data-repository-tab=configuration]:not([hidden])');await config.evaluate(el=>el.scrollTop=el.scrollHeight);
  expect(await config.evaluate(el=>el.scrollTop>0)).toBe(true);await expect(save).toBeInViewport();expect((await tabs.boundingBox())!.y).toBe(initial!.y);
  await page.getByRole('tab',{name:'Access rules'}).click();
- for(let i=0;i<14;i++){await page.getByRole('button',{name:'Add rule',exact:true}).click();await page.locator('.rule').getByLabel('Name',{exact:true}).fill('Rule '+i);}
- await page.locator('.rule summary').click();const detail=page.locator('.rule'),list=page.locator('.rule-list');
+ for(let i=0;i<14;i++){await page.getByRole('button',{name:'Add rule',exact:true}).click();await page.locator('.access-rule-fields').getByLabel('Name',{exact:true}).fill('Rule '+i);}
+ const detail=page.locator('.access-rule-fields'),list=page.locator('.access-policy-tree');
  expect(await detail.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);expect(await list.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await detail.evaluate(el=>el.scrollTop=el.scrollHeight);await list.evaluate(el=>el.scrollTop=el.scrollHeight);
  await expect(page.getByRole('button',{name:'Remove rule',exact:true})).toBeInViewport();await expect(save).toBeInViewport();await expect(page.getByRole('button',{name:'Move rule up',exact:true})).toBeInViewport();

@@ -83,6 +83,10 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             editor.onEntityType(dev.hiconic.pocidade.model.CleanupPreviewPayload.T).addPropertyMetaData("payload",previewPayload);
             var rulePayload=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();rulePayload.setType("materialized_clob");
             editor.onEntityType(dev.hiconic.pocidade.model.SelectionRulePayload.T).addPropertyMetaData("payload",rulePayload);
+            var accessCondition=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();accessCondition.setType("materialized_clob");
+            editor.onEntityType(dev.hiconic.pocidade.model.AccessRule.T).addPropertyMetaData("conditionSource",accessCondition);
+            editor.onEntityType(dev.hiconic.pocidade.model.AccessRule.T).addPropertyMetaData("conditionDocument",accessCondition);
+            editor.onEntityType(dev.hiconic.pocidade.model.NamedAccessPolicy.T).addPropertyMetaData("description",accessCondition);
             var importWarning=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();importWarning.setType("materialized_clob");editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncItem.T).addPropertyMetaData("importWarning",importWarning);
             var routingSource=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();routingSource.setType("materialized_clob");
             editor.onEntityType(dev.hiconic.pocidade.model.RuleArtifactFilter.T).addPropertyMetaData("source",routingSource);
@@ -207,7 +211,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
         var administration=new RepositoryAdministration(
                 this::repositorySession,
                 repositoryMutationLock());
-        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.provisionSecurity(configuration().getInitialRepositoryAdminRoles());});
+        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.provisionSecurity(configuration().getInitialRepositoryAdminRoles());administration.migrateAccessPolicies();});
         processor.setResolutionOperations(resolutionOperations());return processor;
     }
     @Managed private dev.hiconic.pocidade.processing.ResolutionOperations resolutionOperations(){

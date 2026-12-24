@@ -74,7 +74,7 @@ public final class RepositoryCacheNotifications implements AutoCloseable {
   for(var entity:entities){
    // Includes 304 validation timestamps, which do not change content/journal sequence.
    if(entity instanceof Part part){var n=RepositoryCacheNotice.T.create();if(part instanceof NamedPart named){if(named.getRepository()==null)continue;n.setRepositoryName(named.getRepository().getName());n.setGroupId(named.getGroupId());n.setArtifactId(named.getArtifactId());n.setVersion(named.getVersion());}else{var a=part.getArtifact();if(a==null||a.getRepository()==null)continue;n.setRepositoryName(a.getRepository().getName());n.setGroupId(a.getGroupId());n.setArtifactId(a.getArtifactId());n.setVersion(a.getVersion());}add(result,n);}
-   else if(entity instanceof RepositorySecurity||entity instanceof Repository||entity instanceof RepositoryNature||entity instanceof RepositoryDelegate||entity instanceof RepositoryRule||entity instanceof ContentSelector||entity instanceof ArtifactFilter){var configuration=whole(null);configuration.setConfigurationOnly(true);add(result,configuration);}
+   else if(entity instanceof AccessPolicyNode||entity instanceof NamedAccessPolicy||entity instanceof SelectionRule||entity instanceof SelectionRulePayload||entity instanceof SelectionRuleReference||entity instanceof RepositorySecurity||entity instanceof Repository||entity instanceof RepositoryNature||entity instanceof RepositoryDelegate||entity instanceof RepositoryRule||entity instanceof ContentSelector||entity instanceof ArtifactFilter){var configuration=whole(null);configuration.setConfigurationOnly(true);add(result,configuration);}
   }
   return List.copyOf(result.values());
  }

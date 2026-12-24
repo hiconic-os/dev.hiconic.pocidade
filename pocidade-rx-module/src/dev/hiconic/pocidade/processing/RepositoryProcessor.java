@@ -32,7 +32,13 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
     public RepositoryProcessor(RepositoryAdministration administration,ArtifactBrowser browser,Runnable migration){this.administration=administration;this.browser=browser;this.migration=migration;}
     private void ensureMigrated(){if(migrated)return;synchronized(this){if(!migrated){migration.run();migrated=true;}}}
     public void initialize(){ensureMigrated();}
-    @Override public Maybe<?> processReasoned(ServiceRequestContext context, PocidadeRequest request) {
+    @Override public Maybe<?> processReasoned(ServiceRequestContext context,PocidadeRequest request){
+        var result=processRequest(context,request);
+        if(result.isUnsatisfied()&&result.whyUnsatisfied() instanceof com.braintribe.gm.model.security.reason.Forbidden)
+            AccessPolicyAudit.denied(context,request,browser);
+        return result;
+    }
+    private Maybe<?> processRequest(ServiceRequestContext context, PocidadeRequest request) {
         try {
             ensureMigrated();
             if(resolutionOperations!=null){
@@ -44,6 +50,11 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
             }
             var user=context==null?null:context.findOrNull(com.braintribe.model.processing.service.common.context.UserSessionAspect.class);java.util.Set<String> roles=user==null?java.util.Set.of():user.getEffectiveRoles();
             if(browser!=null){
+                if(request instanceof ListAccessPolicies r)return Maybe.complete(browser.accessPolicies().list(r,roles));
+                if(request instanceof GetAccessPolicy r)return Maybe.complete(browser.accessPolicies().get(r.getPolicyId(),roles));
+                if(request instanceof SaveAccessPolicy r)return Maybe.complete(browser.accessPolicies().save(r.getPolicy(),roles));
+                if(request instanceof DeleteAccessPolicy r)return Maybe.complete(browser.accessPolicies().delete(r.getPolicyId(),r.getExpectedRevision(),roles));
+                if(request instanceof InspectAccessPolicy r)return Maybe.complete(browser.accessPolicies().inspect(r,roles));
                 if(request instanceof RenewResolutionScope r)return Maybe.complete(browser.freshness().renew(r,roles));
                 if(request instanceof CompleteArtifactCoordinates r)return Maybe.complete(browser.completeCoordinates(r,roles));
                 if(request instanceof GetRepositoryMemoryStatus)return Maybe.complete(browser.memoryStatus());
@@ -96,11 +107,15 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
             if (request instanceof ResolveArtifacts resolve && browser != null) return new ArtifactResolutionService(browser).resolve(context,resolve);
             if (request instanceof ArtifactPartRequest part && browser != null) return browser.part(context, part);
             if (request instanceof ArtifactBrowseRequest browse && browser != null) return browser.process(context, browse);
+            if(browser!=null){
+                String managedRepository=request instanceof GetRepository r?r.getName():request instanceof DeleteRepository r?r.getName():request instanceof GetProxyAuthentication r?r.getName():request instanceof UpdateProxyAuthentication r?r.getName():null;
+                if(managedRepository!=null)browser.accessPolicies().manage(managedRepository,roles);
+            }
             Object result;
             if (request instanceof ListRepositories r) result = administration.list(r.getFormat(), r.getOffset(), r.getLimit(),r.getOrderBy(),r.getDescending(),r.getQuery());
             else if (request instanceof GetProxyAuthentication r) {result = administration.authentication(r.getName(),r.getAdministration());}
             else if (request instanceof UpdateProxyAuthentication r) result = administration.updateAuthentication(r);
-            else if (request instanceof GetRepository r) result = administration.get(r.getName());
+            else if (request instanceof GetRepository r) {var repository=administration.get(r.getName());if(browser!=null)browser.accessPolicies().refreshSources(repository.getAccessPolicy(),repository.getName(),roles);result=repository;}
             else if (request instanceof CreateRepository r) result = administration.save(r.getRepository(),true,r.getUsername(),r.getPassword(),roles,browser==null?null:browser.rules());
             else if (request instanceof UpdateRepository r) result = administration.save(r.getRepository(),false,null,null,roles,browser==null?null:browser.rules());
             else if (request instanceof DeleteRepository r) {
@@ -108,8 +123,8 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
                 if(browser!=null)try{browser.freshness().forgetRepository(r.getName());}catch(Exception cleanup){com.braintribe.logging.Logger.getLogger(RepositoryProcessor.class).warn("Repository deleted; retired index snapshot cleanup will be retried",cleanup);}
                 RepositoryDeletion deletion = RepositoryDeletion.T.create(); deletion.setName(r.getName()); deletion.setDeleted(true); result = deletion;
             }
-            else if (request instanceof GetRepositorySecurity) result = administration.security();
-            else if (request instanceof UpdateRepositorySecurity r) result = administration.updateSecurity(r.getSecurity());
+            else if (request instanceof GetRepositorySecurity) {var security=administration.security();if(security!=null&&browser!=null)browser.accessPolicies().refreshSources(security.getAccessPolicy(),null,roles);result=security;}
+            else if (request instanceof UpdateRepositorySecurity r) {result = administration.updateSecurity(r.getSecurity(),browser==null?null:browser.rules(),roles);}
             else return Reasons.build(UnsupportedOperation.T).text("Unsupported Pocidade request").toMaybe();
             return Maybe.complete(result);
         } catch (UnsatisfiedMaybeTunneling e) { return e.getMaybe(); }

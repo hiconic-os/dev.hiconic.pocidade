@@ -28,4 +28,6 @@ public interface ViewNature extends RepositoryNature {
  Map<String,String> getRepositoryMappings(); void setRepositoryMappings(Map<String,String> value);
  @Initializer("60L") Long getRefreshSeconds(); void setRefreshSeconds(Long value);
 
+
+ boolean getUseDelegatedAccess(); void setUseDelegatedAccess(boolean value);
 }

@@ -14,4 +14,4 @@
 package dev.hiconic.pocidade.model.rule;
 import com.braintribe.model.generic.base.EnumBase;
 import com.braintribe.model.generic.reflection.*;
-public enum RuleField implements EnumBase<RuleField> { groupId, artifactId, version; public static final EnumType<RuleField> T=EnumTypes.T(RuleField.class); public EnumType<RuleField> type(){return T;} }
+public enum RuleField implements EnumBase<RuleField> { groupId, artifactId, version, classifier, type; public static final EnumType<RuleField> T=EnumTypes.T(RuleField.class); public EnumType<RuleField> type(){return T;} }

@@ -115,7 +115,7 @@ final class ProxyCache {
             boolean updated=freshness.once(scopeToken,scope,request.getRepositoryName(),owner.getName(),path,()->{
                 ReentrantLock flight=flights[Math.floorMod((owner.getName()+"/"+path).hashCode(),flights.length)];try{flight.lockInterruptibly();}catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw failure(owner,path,null,"Upstream request interrupted while waiting for a transfer slot");}
                 try {
-                    var currentScope=new ArtifactBrowser.Scope(sessions.get(),request.getRepositoryName(),scope.roles,scope.unrestricted,scope.definition,scope.viewResults);
+                    var currentScope=new ArtifactBrowser.Scope(sessions.get(),request.getRepositoryName(),scope.roles,scope.unrestricted,scope.definition,scope.viewResults,scope.graphs);
                     freshness.inheritProof(scope,currentScope,request.getResolutionScope(),request.getRepositoryName());
                     currentScope.memory=scope.memory;currentScope.upstreamAssertions=scope.upstreamAssertions;
                     var currentOwner=currentScope.owners.get(owner.getName());if(currentOwner==null || RepositoryNatures.proxy(currentOwner)==null)return false;Repository current=currentOwner;
@@ -186,7 +186,7 @@ final class ProxyCache {
             mutation.lock();
             try {
                 if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
-                phase="opening repository transaction";var s=sessions.get();currentProxy(s,proxy,path);var currentScope=new ArtifactBrowser.Scope(s,filter,scope.roles,scope.unrestricted,scope.definition,scope.viewResults);var repository=currentScope.owners.get(proxy.getName());if(repository==null || !currentScope.allowed(parsed.candidate(repository),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Repository policy changed during fetch").toMaybe());
+                phase="opening repository transaction";var s=sessions.get();currentProxy(s,proxy,path);var currentScope=new ArtifactBrowser.Scope(s,filter,scope.roles,scope.unrestricted,scope.definition,scope.viewResults,scope.graphs);var repository=currentScope.owners.get(proxy.getName());if(repository==null || !currentScope.allowed(parsed.candidate(repository),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Repository policy changed during fetch").toMaybe());
                 phase="locating stored part";Part target=StoredParts.find(s,repository,path,parsed);
                 if(target!=null && !parsed.metadata()){
                     if(trusted(target,repository,path)){if(!ContentOrigins.local(target,repository))UpstreamChecksums.assertions(repository,path,target.getChecksums(),scope.upstreamAssertions);return true;} // Concurrent verified/local writers own the immutable address.

@@ -34,4 +34,6 @@ public interface RepositorySecurity extends GenericEntity {
     String rules = "rules";
     List<RepositoryRule> getRules();
     void setRules(List<RepositoryRule> rules);
+
+    AccessPolicyNode getAccessPolicy(); void setAccessPolicy(AccessPolicyNode value);
 }

@@ -23,7 +23,7 @@ final class MetadataFingerprint {
  private void add(Object value){String s=value==null?null:value.toString();text.append(s==null?-1:s.length()).append(':');if(s!=null)text.append(s);}
  static String of(String path,ArtifactBrowser.Scope scope,List<RepositoryMetadata> sources,List<Artifact> local) {
   var f=new MetadataFingerprint();f.add("metadata-v1");f.add(path);f.add(scope.unrestricted);f.add(scope.virtual);
-  f.add(scope.roles.size());for(String role:new TreeSet<>(scope.roles))f.add(role);f.add("roles-end");f.rules(scope.global);
+  f.add(scope.roles.size());for(String role:new TreeSet<>(scope.roles))f.add(role);f.add("roles-end");f.rules(scope.global);f.add(scope.globalPolicyRevision);
   f.add(scope.paths.values().stream().mapToInt(List::size).sum());scope.paths.values().stream().flatMap(List::stream).sorted(Comparator.comparingInt(ArtifactBrowser.Scope.Branch::order)).forEach(branch->{f.add(branch.order());f.add(branch.sealed());for(var edge:branch.edges())f.add(edge.getExclusive());f.add("edges-end");f.add(branch.repositories().size());
    for(var repo:branch.repositories()){f.add(repo.getName());f.add(repo.getRevision());f.add(RepositoryNatures.get(repo).entityType().getTypeSignature());f.rules(repo.getRules());}f.add("repositories-end");
    f.add(branch.filters().size());for(var filter:branch.filters())f.filter(filter);f.add("filters-end");});

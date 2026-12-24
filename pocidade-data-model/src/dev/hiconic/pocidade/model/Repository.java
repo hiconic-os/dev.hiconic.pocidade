@@ -76,4 +76,9 @@ public interface Repository extends GenericEntity {
     String revision = "revision";
     long getRevision();
     void setRevision(long revision);
+
+    /** Null retains the pre-catalog rule list until explicitly upgraded. */
+    AccessPolicyNode getAccessPolicy(); void setAccessPolicy(AccessPolicyNode value);
+    /** Source-side consent: only these consumer repositories may use delegated read access. */
+    java.util.Set<String> getDelegatedReadConsumerIds(); void setDelegatedReadConsumerIds(java.util.Set<String> value);
 }

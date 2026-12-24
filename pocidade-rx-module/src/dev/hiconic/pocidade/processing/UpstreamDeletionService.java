@@ -61,11 +61,11 @@ final class UpstreamDeletionService {
         return "Basic "+Base64.getEncoder().encodeToString((secret.getUsername()+":"+secret.getPassword()).getBytes(StandardCharsets.UTF_8));
     }
     private void authorize(Repository repo,Set<String> roles,String coordinate) {
-        var scope=new ArtifactBrowser.Scope(sessions.get(),repo.getName(),roles,browser.unrestricted(),true);
+        var scope=browser.scope(sessions.get(),repo.getName(),roles,browser.unrestricted(),true);
         var address=coordinate==null?new RepositoryPolicies.Address(null,null,null,null,null):address(coordinate);
         // Management admission precedes discovery. Content-scoped deleteUpstream is checked for every selected version.
-        if(!scope.unrestricted&&(!RepositoryPolicies.decide(scope.global,repo.getRules(),roles,RepositoryAction.manage,address).allowed()
-                ||coordinate!=null&&!RepositoryPolicies.decide(scope.global,repo.getRules(),roles,RepositoryAction.deleteUpstream,address).allowed()))
+        if(!scope.unrestricted&&(!scope.decide(repo,roles,RepositoryAction.manage,address).allowed()
+                ||coordinate!=null&&!scope.decide(repo,roles,RepositoryAction.deleteUpstream,address).allowed()))
             throw new UnsatisfiedMaybeTunneling(Reasons.build(Forbidden.T).text("Upstream deletion is not permitted"+(coordinate==null?"":" for "+coordinate)).toMaybe());
     }
     private static RepositoryPolicies.Address address(String coordinate) {

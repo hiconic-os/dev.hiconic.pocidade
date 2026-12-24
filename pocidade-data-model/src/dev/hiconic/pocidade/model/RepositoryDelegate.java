@@ -29,4 +29,7 @@ public interface RepositoryDelegate extends GenericEntity {
  /** Existing metadata is frozen on this repository/delegation path; missing content may still be fetched. */
  @com.braintribe.model.generic.annotation.Initializer("false")
  Boolean getSealed(); void setSealed(Boolean value);
+
+ /** Consumer-side opt-in; requires explicit source consent and only affects browse/download. */
+ boolean getUseDelegatedAccess(); void setUseDelegatedAccess(boolean value);
 }

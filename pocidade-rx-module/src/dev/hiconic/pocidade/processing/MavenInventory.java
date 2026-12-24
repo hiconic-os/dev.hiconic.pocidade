@@ -98,7 +98,7 @@ final class MavenInventory {
         if(locations.size()==1){var value=locations.iterator().next();var location=InventoryLocation.T.create();location.setGroupId(value.groupId());location.setArtifactId(value.artifactId());location.setVersion(value.version());result.setLocation(location);}
         if(children.isEmpty() && !visibleDirectory) {
             var rootAddress=new RepositoryPolicies.Address(null,null,null,null,null);
-            boolean rootAllowed=scope.unrestricted || scope.paths.values().stream().flatMap(List::stream).anyMatch(branch->branch.repositories().stream().allMatch(repo->RepositoryPolicies.decide(scope.global,repo.getRules(),scope.roles,RepositoryAction.browse,rootAddress).allowed()));
+            boolean rootAllowed=scope.unrestricted || scope.paths.values().stream().flatMap(List::stream).anyMatch(branch->scope.branchAllowed(branch,scope.roles,RepositoryAction.browse,rootAddress));
             if((path.isEmpty() && !rootAllowed) || exists) {
                 if(!rootAllowed || !path.isEmpty())throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(Forbidden.T).text("Repository path is not accessible: "+path).toMaybe());
             } else if(!path.isEmpty())throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(NotFound.T).text("Repository path not found: "+path).toMaybe());

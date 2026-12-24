@@ -54,6 +54,7 @@ public class ArtifactBrowser {
         var parsed=part instanceof RepositoryMetadata?resolutionModels().metadata(data,hash):resolutionModels().declared(data,hash);if(parsed.isUnsatisfied())throw new UnsatisfiedMaybeTunneling(parsed);
     });}
     public void invalidateCaches(java.util.List<dev.hiconic.pocidade.model.api.RepositoryCacheNotice> notices,boolean documents){
+        if(graphLoader!=null&&(documents||notices.stream().anyMatch(n->n.getConfigurationOnly()||n.getWholeRepository())))graphLoader.accessPolicies.invalidate();
         if(memory!=null)memory.invalidate(notices);
         resolutionModels().invalidate(documents);
         effectiveDescriptors.invalidate(documents);
@@ -63,11 +64,14 @@ public class ArtifactBrowser {
         routingEpoch.incrementAndGet();
         if(documents||notices.stream().anyMatch(n->n.getWholeRepository()||n.getConfigurationOnly()))policyEpoch.incrementAndGet();
     }
+    Scope scope(PersistenceGmSession session,String repository,Set<String> roles,boolean unrestricted){return scope(session,repository,roles,unrestricted,false);}
+    Scope scope(PersistenceGmSession session,String repository,Set<String> roles,boolean unrestricted,boolean definition){return new Scope(session,repository,roles,unrestricted,definition,Map.of(),graphLoader);}
+    Scope scope(PersistenceGmSession session,String repository,Set<String> roles,boolean unrestricted,boolean definition,Map<String,CompiledRepositoryView> views){return new Scope(session,repository,roles,unrestricted,definition,views,graphLoader);}
     public void startMemory(){freshness().ensureJournal();}
     public void resetReadScopes(){freshness().clearScopes();}
     public java.util.List<dev.hiconic.pocidade.model.api.RepositoryCacheNotice> cacheNotices(String repository,Set<String> roles){
         if(repository==null||repository.isBlank())return java.util.List.of(RepositoryCacheNotifications.whole(null));
-        var scope=new Scope(sessions.get(),repository,roles,unrestricted(),true);
+        var scope=new Scope(sessions.get(),repository,roles,unrestricted(),true,Map.of(),graphLoader);
         if(scope.owners.isEmpty())validateResolutionRepository(repository);
         return scope.owners.keySet().stream().map(RepositoryCacheNotifications::whole).toList();
     }
@@ -86,6 +90,8 @@ public class ArtifactBrowser {
     private RepositoryDeletionService deletions;
     synchronized RepositoryDeletionService deletions(){if(deletions==null)deletions=new RepositoryDeletionService(sessions,mutationLock,this,storageEvaluator).withResourceSources(resourceSources());return deletions;}
     private SelectionRuleService rules;
+    private AccessPolicyService accessPolicyService;
+    public synchronized AccessPolicyService accessPolicies(){if(accessPolicyService==null)accessPolicyService=new AccessPolicyService(sessions,mutationLock,this);return accessPolicyService;}
     public synchronized SelectionRuleService rules(){if(rules==null)rules=new SelectionRuleService(sessions,mutationLock,this);return rules;}
     private CleanupService cleanup;
     public synchronized CleanupService cleanup(){if(cleanup==null)cleanup=new CleanupService(sessions,mutationLock,this);return cleanup;}
@@ -148,7 +154,7 @@ public class ArtifactBrowser {
                 return Reasons.build(UnsupportedOperation.T).text("This action is not supported for an effective descriptor").toMaybe();
             }
             if(definition)freshness().validateScope(request.getResolutionScope(),request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),roles);
-            var scope = supplied!=null?supplied:definition?new Scope(sessions.get(),request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),roles,unrestricted(),true):freshness().scopeFor(request.getResolutionScope(),request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),roles);
+            var scope = supplied!=null?supplied:definition?new Scope(sessions.get(),request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),roles,unrestricted(),true,Map.of(),graphLoader):freshness().scopeFor(request.getResolutionScope(),request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),roles);
             if(!deleting&&address.getArtifactId()!=null)scope=routeCoordinates(scope,request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),address.getGroupId(),address.getArtifactId(),address.getVersion(),false,request.getResolutionScope());
             if(deleting)scope.memory=null; // Mutations must retain managed DB lookups.
             Part[] found={null};
@@ -256,7 +262,7 @@ public class ArtifactBrowser {
     public Object browse(ArtifactBrowseRequest request, Set<String> roles) {return browse(request,roles,false);}
     /** Internal sync assertions are obtained from authenticated inventory, never accepted from public requests. */
     Object browseSync(ListRepositoryPath request,Set<String> roles,Map<String,String> assertions){
-        Scope scope=new Scope(sessions.get(),request.getRepositoryName(),roles,unrestricted());scope.upstreamAssertions=Map.copyOf(assertions);return resolve(request,scope).inventory();
+        Scope scope=new Scope(sessions.get(),request.getRepositoryName(),roles,unrestricted(),false,Map.of(),graphLoader);scope.upstreamAssertions=Map.copyOf(assertions);return resolve(request,scope).inventory();
     }
     Object browseImport(ListRepositoryPath request,Set<String> roles,Map<String,String> assertions){Scope scope=freshness().scopeFor(request.getResolutionScope(),request.getRepositoryName(),roles);scope.upstreamAssertions=Map.copyOf(assertions);return resolve(request,scope).inventory();}
     RepositoryImportSource importSource(String repository,Set<String> roles){return new RepositoryImportSource(this,freshness().scopeFor(null,repository,roles),proxyCache);}
@@ -267,7 +273,7 @@ public class ArtifactBrowser {
         try(var resolutionTrace=ResolutionTrace.phase("api.browse",request.getRepositoryName(),request instanceof ListRepositoryPath p?p.getPath():request instanceof DownloadRepositoryFile d?d.getPath():"")){
         require(request.getPageOffset() >= 0 && request.getPageLimit() >= 0, "Pagination values must not be negative");
         if(definition)freshness().validateScope(request.getResolutionScope(),request.getRepositoryName(),roles);
-        Scope scope = supplied!=null?supplied:definition?new Scope(sessions.get(),request.getRepositoryName(),roles,unrestricted(),true):freshness().scopeFor(request.getResolutionScope(),request.getRepositoryName(),roles);
+        Scope scope = supplied!=null?supplied:definition?new Scope(sessions.get(),request.getRepositoryName(),roles,unrestricted(),true,Map.of(),graphLoader):freshness().scopeFor(request.getResolutionScope(),request.getRepositoryName(),roles);
         if(request instanceof ListRepositoryPath inventory)return resolve(inventory,scope).inventory();
         if(request instanceof DownloadRepositoryFile download)return selectDownload(download,roles,definition,scope).resource();
         if(request instanceof GetArtifactOverview overview) {
@@ -415,7 +421,7 @@ public class ArtifactBrowser {
         var upstream=request;
         if(scope.projectsMetadata() && suffix>=0) {upstream=ListRepositoryPath.T.create();upstream.setRepositoryName(request.getRepositoryName());upstream.setFetch(request.getFetch());upstream.setResolutionScope(request.getResolutionScope());upstream.setVerifyChecksum(request.getVerifyChecksum());upstream.setRefreshMetadata(request.getRefreshMetadata());upstream.setPath(normalized.substring(0,suffix)+"maven-metadata.xml");}
         if(proxyCache!=null && proxyCache.ensure(scope,upstream)){
-            var refreshed=new Scope(sessions.get(),request.getRepositoryName(),scope.roles,scope.unrestricted,scope.definition,scope.viewResults);
+            var refreshed=new Scope(sessions.get(),request.getRepositoryName(),scope.roles,scope.unrestricted,scope.definition,scope.viewResults,graphLoader);
             freshness().inheritProof(scope,refreshed,request.getResolutionScope(),request.getRepositoryName());refreshed.memory=scope.memory;var selected=scope;refreshed.owners.keySet().retainAll(selected.owners.keySet());refreshed.paths.clear();refreshed.paths.putAll(selected.paths);scope=refreshed;
         }
         var metadata=new MetadataProjection(scope,storageEvaluator,metadataCache,resourceSources());
@@ -502,7 +508,7 @@ public class ArtifactBrowser {
     private ArtifactPartPage parts(Scope suppliedScope,ListArtifactParts request) {
         ArtifactAddress address=request.getArtifact();
         require(address!=null && address.getRepositoryName()!=null && address.getGroupId()!=null && address.getArtifactId()!=null,"Complete coordinate scope required");
-        final Scope scope=routeCoordinates(request.getRepositoryName()==null?new Scope(suppliedScope.session,address.getRepositoryName(),suppliedScope.roles,suppliedScope.unrestricted,suppliedScope.definition,suppliedScope.viewResults):suppliedScope,request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),address.getGroupId(),address.getArtifactId(),address.getVersion(),false,request.getResolutionScope());
+        final Scope scope=routeCoordinates(request.getRepositoryName()==null?new Scope(suppliedScope.session,address.getRepositoryName(),suppliedScope.roles,suppliedScope.unrestricted,suppliedScope.definition,suppliedScope.viewResults,graphLoader):suppliedScope,request.getRepositoryName()==null?address.getRepositoryName():request.getRepositoryName(),address.getGroupId(),address.getArtifactId(),address.getVersion(),false,request.getResolutionScope());
         List<Part> files=new ArrayList<>(scope.named(address));
         if(address.getVersion()!=null)scope.scan(address.getGroupId(),address.getArtifactId(),address.getVersion(),(artifact,parts)->{
             if(artifact.getRepository().getName().equals(address.getRepositoryName()))files.addAll(parts.stream().filter(p->!(p instanceof NamedPart)).toList());return true;
@@ -630,6 +636,21 @@ public class ArtifactBrowser {
         Scope(PersistenceGmSession session,String filter,Set<String> roles,boolean unrestricted,boolean definition){this(session,filter,roles,unrestricted,definition,Map.of());}
         Scope(PersistenceGmSession session,String filter,Set<String> roles,boolean unrestricted,boolean definition,Map<String,CompiledRepositoryView> viewResults){this(session,filter,roles,unrestricted,definition,viewResults,null);}
         final RepositoryGraphLoader graphs;
+        AccessPolicyNode globalAccessPolicy;
+        long globalPolicyRevision;
+        Map<String,AccessPolicyNode> accessPolicies=new HashMap<>();
+        Map<String,AccessPolicySnapshot> accessLookups=new HashMap<>();
+        Set<String> accessErrors=new HashSet<>();
+        RepositoryPolicies.Decision decide(Repository repository,Set<String> actorRoles,RepositoryAction action,RepositoryPolicies.Address address){
+            if(unrestricted)return new RepositoryPolicies.Decision(true,"privileged-access");
+            if(accessErrors.contains(repository.getName())||!accessPolicies.containsKey(repository.getName()))return new RepositoryPolicies.Decision(false,"invalid-access-policy");
+            return accessLookups.get(repository.getName()).decide(actorRoles,action,address);
+        }
+        boolean branchAllowed(Branch branch,Set<String> actorRoles,RepositoryAction action,RepositoryPolicies.Address address){
+            if(unrestricted)return true;
+            return RepositoryDelegation.allowed(branch.repositories(),branch.edges(),action,repository->decide(repository,actorRoles,action,address).allowed());
+        }
+
         Scope(PersistenceGmSession session,String filter,Set<String> roles,boolean unrestricted,boolean definition,Map<String,CompiledRepositoryView> viewResults,RepositoryGraphLoader graphs){
         try(var resolutionTrace=ResolutionTrace.phase("scope.build",filter,"")){
             this.graphs=graphs;
@@ -643,12 +664,20 @@ public class ArtifactBrowser {
             List<RepositorySecurity> policies = readQueries().entities(EntityQueryBuilder.from(RepositorySecurity.T).where().property(RepositorySecurity.key).eq("global").done()).list();
             if(graphs!=null)policies=graphs.security(session,policies);
             global = policies.isEmpty() ? List.of() : policies.get(0).getRules();
+            globalPolicyRevision=policies.isEmpty()?0:policies.get(0).getRevision();
+            globalAccessPolicy=policies.isEmpty()||policies.get(0).getAccessPolicy()==null?AccessPolicyEvaluator.legacy(global):policies.get(0).getAccessPolicy();
+            var allPolicyRepositories=new HashMap<String,Repository>();for(var repo:repos)allPolicyRepositories.put(repo.getName(),repo);
+            for(var repo:repos)accessPolicies.put(repo.getName(),repo.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repo.getRules()):repo.getAccessPolicy());
+
             var repositoryMatches=RepositoryNamePatterns.scope(filter);
             for (Repository repo : repos) {
                 if (repo.getFormat() != PackageFormat.maven) continue;
                 if (filter == null || filter.isBlank()) { if (RepositoryNatures.stored(repo)!=null) collect(repo, List.of(), List.of()); }
                 else if (repositoryMatches.test(repo.getName())) {virtual|=RepositoryNatures.composite(repo)!=null || RepositoryNatures.view(repo)!=null;collect(repo, List.of(), List.of());}
             }
+            for(var branches:paths.values())for(var branch:branches)for(var repo:branch.repositories()){allPolicyRepositories.put(repo.getName(),repo);accessPolicies.computeIfAbsent(repo.getName(),key->repo.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repo.getRules()):repo.getAccessPolicy());}
+            if(!unrestricted)for(var entry:accessPolicies.entrySet())try{accessLookups.put(entry.getKey(),graphs==null?new AccessPolicySnapshot(session,List.of(globalAccessPolicy,entry.getValue())):graphs.accessPolicies.get(session,allPolicyRepositories.get(entry.getKey()),policies.isEmpty()?0:policies.get(0).getRevision(),globalAccessPolicy,entry.getValue()));}catch(RuntimeException invalid){accessErrors.add(entry.getKey());}
+
 
         }
 }
@@ -686,6 +715,7 @@ public class ArtifactBrowser {
         boolean allowMembershipRefresh=true;
         java.util.function.Function<RepositoryPolicies.Address,Scope> routing;
         private Scope(Scope source,String owner){
+            globalPolicyRevision=source.globalPolicyRevision;globalAccessPolicy=source.globalAccessPolicy;accessPolicies=source.accessPolicies;accessLookups=source.accessLookups;accessErrors=source.accessErrors;
             entrypoints=source.entrypoints;freshnessProof=source.freshnessProof;catalog=source.catalog;useCatalogForRouting=source.useCatalogForRouting;membership=source.membership;allowMembershipRefresh=source.allowMembershipRefresh;session=source.session;graphs=source.graphs;viewResults=source.viewResults;definition=source.definition;global=source.global;roles=source.roles;unrestricted=source.unrestricted;virtual=source.virtual;
             if(source.owners.containsKey(owner)){owners.put(owner,source.owners.get(owner));paths.put(owner,source.paths.get(owner));}memory=source.memory;upstreamAssertions=source.upstreamAssertions;
         }
@@ -724,7 +754,7 @@ public class ArtifactBrowser {
         private int rank(String owner,RepositoryPolicies.Address address,RepositoryPolicies.Address securityAddress,RepositoryAction action,Set<String> actorRoles) {
             if(routing!=null)return routing.apply(address).rank(owner,address,securityAddress,action,actorRoles);
             return paths.getOrDefault(owner,List.of()).stream().filter(branch->branch.filters().stream().allMatch(f->permits(f,address)))
-                .filter(branch->unrestricted || branch.repositories().stream().allMatch(repo->RepositoryPolicies.decide(global,repo.getRules(),actorRoles,action,securityAddress).allowed()))
+                .filter(branch->unrestricted || branchAllowed(branch,actorRoles,action,securityAddress))
                 .mapToInt(Branch::order).min().orElse(Integer.MAX_VALUE);
         }
         Part find(Repository owner,String path,MavenPath parsed){return memory==null?StoredParts.find(session,owner,path,parsed):memory.find(owner,path,parsed);}

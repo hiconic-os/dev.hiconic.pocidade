@@ -11,6 +11,8 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+import {RepositoryAction} from "@dev.hiconic/pocidade_pocidade-data-model";
+import {ListAccessPolicies,GetAccessPolicy,SaveAccessPolicy,DeleteAccessPolicy,InspectAccessPolicy} from "@dev.hiconic/pocidade_pocidade-api-model";
 import {ImportLicenseExpectation} from "@dev.hiconic/pocidade_pocidade-data-model";
 import {UpdateDependencyImportSelection,StartDependencyImport,ConfirmDependencyImport,GetDependencyImportAnalysis} from "@dev.hiconic/pocidade_pocidade-api-model";
 import {CompleteArtifactCoordinates} from "@dev.hiconic/pocidade_pocidade-api-model";
@@ -56,9 +58,15 @@ export interface ProxyAuthenticationInfo {username:string|null;passwordConfigure
 export interface ProxyAuthenticationChange {username?:string;password?:string;remove?:boolean;}
 export interface CleanupRootDraft {label:string;baseRepositoryName:string;dependencies:string[];repositoryMappings:Record<string,string>;quality:string;}
 export interface CleanupDraft {name:string;revision:bigint;targetRepositoryName:string;groupIdPattern:string;artifactIdPattern:string;versionRange:string;minimumAgeDays:number;latestStrategy:string;protectReleaseMarkers:boolean;protectRelatedViews:boolean;relatedViewQuality:string;selectedViewRepositories:string[];additionalViewRoots:CleanupRootDraft[];}
-export interface SelectionRuleDraft {artifactFilter?:boolean;ruleId?:string;repositoryName:string;key:string;name:string;description:string;expectedRevision:bigint;source:string;}
+export interface SelectionRuleDraft {accessCondition?:boolean;artifactFilter?:boolean;ruleId?:string;repositoryName:string;key:string;name:string;description:string;expectedRevision:bigint;source:string;}
 export interface DependencyImportDraft {scopes?:Array<"compile"|"runtime"|"test">;includeOptional?:boolean;licenseExpectation?:"any"|"openSource"|"permissive";sourceRepositoryName:string;targetRepositoryName:string;terminals:string[];mode:"classpath"|"transitive";scope:"compile"|"runtime"|"test";parts:string[];mandatoryParts:string[];}
 export interface RepositoryClient {
+ accessPolicies?(options:{repository?:string;query?:string;allScopes?:boolean;templates?:boolean},offset?:number):Promise<any>;
+ accessPolicy?(id:string):Promise<any>;
+ saveAccessPolicy?(policy:any):Promise<any>;
+ deleteAccessPolicy?(policy:any):Promise<boolean>;
+ inspectAccessPolicy?(options:{repository?:string;policy?:any;roles:string[];action:string;groupId?:string;artifactId?:string;version?:string;classifier?:string;type?:string}):Promise<any>;
+
   startDependencyImport?(options:DependencyImportDraft):Promise<any>;
   confirmDependencyImport?(key:string,revision:string,acknowledgeWarnings?:boolean):Promise<any>;
   dependencyImportAnalysis?(key:string):Promise<ResolveResult>;
@@ -125,6 +133,12 @@ export interface RepositoryClient {
   saveSecurity(security: RepositorySecurity): Promise<RepositorySecurity>;
 }
 export class PocidadeApi implements RepositoryClient {
+ async accessPolicies(options:{repository?:string;query?:string;allScopes?:boolean;templates?:boolean},offset=0){const r=ListAccessPolicies.create();r.repositoryName=options.repository||null;r.query=options.query||null;r.allScopes=!!options.allScopes;r.templates=!!options.templates;r.offset=offset;r.limit=50;return this.evaluate<any>(r);}
+ async accessPolicy(id:string){const r=GetAccessPolicy.create();r.policyId=id;return this.evaluate<any>(r);}
+ async saveAccessPolicy(policy:any){const r=SaveAccessPolicy.create();r.policy=policy;return this.evaluate<any>(r);}
+ async deleteAccessPolicy(policy:any){const r=DeleteAccessPolicy.create();r.policyId=policy.policyId;r.expectedRevision=policy.revision;return this.evaluate<boolean>(r);}
+ async inspectAccessPolicy(options:{repository?:string;policy?:any;roles:string[];action:string;groupId?:string;artifactId?:string;version?:string;classifier?:string;type?:string}){const r=InspectAccessPolicy.create();r.repositoryName=options.repository||null;r.policy=options.policy??null;for(const role of options.roles)r.roles.add(role);r.action=(RepositoryAction as any)[options.action];r.groupId=options.groupId??null;r.artifactId=options.artifactId??null;r.version=options.version??null;r.classifier=options.classifier??null;r.type=options.type??null;return this.evaluate<any>(r);}
+
   async startDependencyImport(options:DependencyImportDraft){const r=StartDependencyImport.create();r.licenseExpectation=ImportLicenseExpectation[options.licenseExpectation??"any"];r.sourceRepositoryName=options.sourceRepositoryName;r.targetRepositoryName=options.targetRepositoryName;r.terminals.push(...options.terminals);r.scopes.clear();for(const scope of options.scopes??["runtime"])r.scopes.add(ResolutionScope[scope]);r.includeOptional=!!options.includeOptional;r.mode=options.mode==="classpath"?ResolutionMode.classpath:ResolutionMode.transitive;r.scope=ResolutionScope[options.scope];r.parts.push(...options.parts);r.mandatoryParts.push(...options.mandatoryParts);return this.evaluate<any>(r);}
   async confirmDependencyImport(key:string,revision:string,acknowledgeWarnings=false){const r=ConfirmDependencyImport.create();r.key=key;r.expectedPlanRevision=revision;r.acknowledgeWarnings=acknowledgeWarnings;return this.evaluate<any>(r);}
   async updateDependencyImportSelection(key:string,revision:string,artifacts:string[],parts:string[]){const r=UpdateDependencyImportSelection.create();r.key=key;r.expectedPlanRevision=revision;for(const value of artifacts)r.excludedArtifacts.add(value);for(const value of parts)r.excludedParts.add(value);return this.evaluate<any>(r);}
@@ -155,7 +169,7 @@ export class PocidadeApi implements RepositoryClient {
   async selectionRule(id:string){const r=GetSelectionRule.create();r.ruleId=id;return this.evaluate<any>(r);}
   async saveSelectionRule(draft:SelectionRuleDraft){const r=SaveSelectionRule.create();r.ruleId=draft.ruleId||null;r.repositoryName=draft.repositoryName||null;r.key=draft.key;r.name=draft.name||null;r.description=draft.description||null;r.expectedRevision=draft.expectedRevision;r.source=draft.source;return this.evaluate<any>(r);}
   async deleteSelectionRule(id:string,revision:bigint){const r=DeleteSelectionRule.create();r.ruleId=id;r.expectedRevision=revision;return this.evaluate<boolean>(r);}
-  async validateSelectionRule(draft:SelectionRuleDraft){const r=ValidateSelectionRule.create();r.artifactFilter=!!draft.artifactFilter;r.ruleId=draft.ruleId||null;r.repositoryName=draft.repositoryName||null;r.source=draft.source;return this.evaluate<any>(r);}
+  async validateSelectionRule(draft:SelectionRuleDraft){const r=ValidateSelectionRule.create();r.artifactFilter=!!draft.artifactFilter;r.accessCondition=!!draft.accessCondition;r.ruleId=draft.ruleId||null;r.repositoryName=draft.repositoryName||null;r.source=draft.source;return this.evaluate<any>(r);}
   async previewSelectionRule(repository:string,source:string,offset=0,expression?:any){const r=PreviewSelectionRule.create();r.repositoryName=repository;r.source=expression?null:source;r.expression=expression??null;r.offset=offset;r.limit=50;return this.evaluate<any>(r);}
   async planCleanup(repository:string,policyName:string){return this.planRepositoryDeletion(repository,{cleanupPolicyName:policyName});}
   async cleanupPolicies(offset=0){const r=ListCleanupPolicies.create();r.offset=offset;r.limit=100;const page=await this.evaluate<any>(r);return {items:Array.from(page.items??[]),hasMore:page.hasMore};}

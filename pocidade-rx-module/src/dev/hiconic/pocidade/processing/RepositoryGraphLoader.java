@@ -31,6 +31,7 @@ public final class RepositoryGraphLoader {
     private final Supplier<FetchQueryFactory> queries;
     private final Supplier<ModelOracle> model;
     private volatile Plans plans;
+    final AccessPolicyCache accessPolicies=new AccessPolicyCache();
     public RepositoryGraphLoader(Supplier<FetchQueryFactory> queries,Supplier<ModelOracle> model){this.queries=queries;this.model=model;}
     private Plans plans(){
         var value=plans;if(value!=null)return value;

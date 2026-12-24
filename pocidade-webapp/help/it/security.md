@@ -13,6 +13,10 @@ Una regola può indicare più ruoli; ne basta uno. Tutti include gli anonimi e p
 
 Seleziona operazioni consentite o negate insieme ai contenuti. Lettura e pubblicazione hanno permessi distinti. Un endpoint Maven pubblico non apre l’amministrazione. I rifiuti restituiscono motivi modellati.
 
+Le sequenze vengono valutate in ordine, incluse sequenze annidate e riferimenti. Una regola non corrispondente non decide. Vince l’ultima regola corrispondente, salvo una regola terminale che arresta tutta la valutazione. Le politiche nominate possono essere referenziate o copiate; i riferimenti interni restano tali. I modelli sono punti di partenza modificabili, non dati sincronizzati. Le condizioni usano il linguaggio di selezione condiviso per coordinate e parti. `latest` e `requiredByViews` non sono disponibili per l’accesso. Verifica le decisioni prima di salvare.
+
+La lettura delegata richiede il consenso della sorgente per lo specifico utilizzatore e l’attivazione sul delegate composite o base view. Vale solo per navigazione e download, mai per pubblicazione, eliminazione o gestione. Il consenso non si propaga automaticamente ad altri delegate.
+
 ---
 
 ### Argomenti correlati

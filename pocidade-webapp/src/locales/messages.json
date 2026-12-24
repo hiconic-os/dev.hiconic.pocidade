@@ -8584,5 +8584,482 @@
     "Erreurs",
     "Chyby",
     "Errores"
+  ],
+  "Sequence": [
+    "Sequenz",
+    "Sequência",
+    "Последовательность",
+    "Sequenza",
+    "Séquence",
+    "Sekvencia",
+    "Secuencia"
+  ],
+  "Policy reference": [
+    "Policy-Referenz",
+    "Referência de política",
+    "Ссылка на политику",
+    "Riferimento alla politica",
+    "Référence de politique",
+    "Odkaz na politiku",
+    "Referencia a política"
+  ],
+  "Expand policy": [
+    "Policy aufklappen",
+    "Expandir política",
+    "Развернуть политику",
+    "Espandi politica",
+    "Développer la politique",
+    "Rozbaliť politiku",
+    "Expandir política"
+  ],
+  "Add sequence": [
+    "Sequenz hinzufügen",
+    "Adicionar sequência",
+    "Добавить последовательность",
+    "Aggiungi sequenza",
+    "Ajouter une séquence",
+    "Pridať sekvenciu",
+    "Añadir secuencia"
+  ],
+  "Choose policy or template": [
+    "Policy oder Vorlage wählen",
+    "Escolher política ou modelo",
+    "Выбрать политику или шаблон",
+    "Scegli politica o modello",
+    "Choisir une politique ou un modèle",
+    "Vybrať politiku alebo šablónu",
+    "Elegir política o plantilla"
+  ],
+  "Definition": [
+    "Definition",
+    "Definição",
+    "Определение",
+    "Definizione",
+    "Définition",
+    "Definícia",
+    "Definición"
+  ],
+  "Access probe": [
+    "Rechteprüfung",
+    "Teste de acesso",
+    "Проверка доступа",
+    "Verifica accesso",
+    "Test d’accès",
+    "Overenie prístupu",
+    "Prueba de acceso"
+  ],
+  "Stop entire evaluation": [
+    "Gesamte Auswertung beenden",
+    "Parar toda a avaliação",
+    "Остановить всю проверку",
+    "Interrompi tutta la valutazione",
+    "Arrêter toute l’évaluation",
+    "Zastaviť celé vyhodnotenie",
+    "Detener toda la evaluación"
+  ],
+  "Content condition": [
+    "Inhaltsbedingung",
+    "Condição de conteúdo",
+    "Условие содержимого",
+    "Condizione sul contenuto",
+    "Condition de contenu",
+    "Podmienka obsahu",
+    "Condición de contenido"
+  ],
+  "Clone here": [
+    "Hier kopieren",
+    "Copiar aqui",
+    "Копировать сюда",
+    "Copia qui",
+    "Copier ici",
+    "Kopírovať sem",
+    "Copiar aquí"
+  ],
+  "Edit shared policy": [
+    "Gemeinsame Policy bearbeiten",
+    "Editar política partilhada",
+    "Изменить общую политику",
+    "Modifica politica condivisa",
+    "Modifier la politique partagée",
+    "Upraviť zdieľanú politiku",
+    "Editar política compartida"
+  ],
+  "Action": [
+    "Aktion",
+    "Ação",
+    "Действие",
+    "Azione",
+    "Action",
+    "Akcia",
+    "Acción"
+  ],
+  "Check access": [
+    "Zugriff prüfen",
+    "Verificar acesso",
+    "Проверить доступ",
+    "Verifica accesso",
+    "Vérifier l’accès",
+    "Overiť prístup",
+    "Comprobar acceso"
+  ],
+  "This change affects {0} references. Continue?": [
+    "Diese Änderung betrifft {0} Referenzen. Fortfahren?",
+    "Esta alteração afeta {0} referências. Continuar?",
+    "Изменение затронет {0} ссылок. Продолжить?",
+    "La modifica interessa {0} riferimenti. Continuare?",
+    "Cette modification affecte {0} références. Continuer ?",
+    "Zmena ovplyvní {0} odkazov. Pokračovať?",
+    "Este cambio afecta a {0} referencias. ¿Continuar?"
+  ],
+  "Policy saved.": [
+    "Policy gespeichert.",
+    "Política guardada.",
+    "Политика сохранена.",
+    "Politica salvata.",
+    "Politique enregistrée.",
+    "Politika uložená.",
+    "Política guardada."
+  ],
+  "Delete this policy?": [
+    "Diese Policy löschen?",
+    "Eliminar esta política?",
+    "Удалить эту политику?",
+    "Eliminare questa politica?",
+    "Supprimer cette politique ?",
+    "Odstrániť túto politiku?",
+    "¿Eliminar esta política?"
+  ],
+  "Access policies": [
+    "Rechte-Policies",
+    "Políticas de acesso",
+    "Политики доступа",
+    "Politiche di accesso",
+    "Politiques d’accès",
+    "Prístupové politiky",
+    "Políticas de acceso"
+  ],
+  "Policies": [
+    "Policies",
+    "Políticas",
+    "Политики",
+    "Politiche",
+    "Politiques",
+    "Politiky",
+    "Políticas"
+  ],
+  "Templates": [
+    "Vorlagen",
+    "Modelos",
+    "Шаблоны",
+    "Modelli",
+    "Modèles",
+    "Šablóny",
+    "Plantillas"
+  ],
+  "Find policies": [
+    "Policies suchen",
+    "Procurar políticas",
+    "Найти политики",
+    "Cerca politiche",
+    "Rechercher des politiques",
+    "Hľadať politiky",
+    "Buscar políticas"
+  ],
+  "Key": [
+    "Schlüssel",
+    "Chave",
+    "Ключ",
+    "Chiave",
+    "Clé",
+    "Kľúč",
+    "Clave"
+  ],
+  "Repository scope": [
+    "Repository-Geltungsbereich",
+    "Âmbito do repositório",
+    "Область репозитория",
+    "Ambito del repository",
+    "Portée du dépôt",
+    "Rozsah repozitára",
+    "Ámbito del repositorio"
+  ],
+  "Use as copy": [
+    "Als Kopie verwenden",
+    "Usar como cópia",
+    "Использовать копию",
+    "Usa come copia",
+    "Utiliser une copie",
+    "Použiť ako kópiu",
+    "Usar como copia"
+  ],
+  "Delegated read access": [
+    "Delegierter Lesezugriff",
+    "Acesso de leitura delegado",
+    "Делегированный доступ на чтение",
+    "Accesso di lettura delegato",
+    "Lecture déléguée",
+    "Delegované čítanie",
+    "Lectura delegada"
+  ],
+  "Use delegated read access": [
+    "Delegierten Lesezugriff nutzen",
+    "Usar leitura delegada",
+    "Использовать делегированное чтение",
+    "Usa lettura delegata",
+    "Utiliser la lecture déléguée",
+    "Použiť delegované čítanie",
+    "Usar lectura delegada"
+  ],
+  "Unavailable repository": [
+    "Nicht verfügbares Repository",
+    "Repositório indisponível",
+    "Репозиторий недоступен",
+    "Repository non disponibile",
+    "Dépôt indisponible",
+    "Nedostupný repozitár",
+    "Repositorio no disponible"
+  ],
+  "Remove consumer": [
+    "Verbraucher entfernen",
+    "Remover consumidor",
+    "Удалить потребителя",
+    "Rimuovi utilizzatore",
+    "Retirer le consommateur",
+    "Odstrániť odberateľa",
+    "Quitar consumidor"
+  ],
+  "Add consumer": [
+    "Verbraucher hinzufügen",
+    "Adicionar consumidor",
+    "Добавить потребителя",
+    "Aggiungi utilizzatore",
+    "Ajouter un consommateur",
+    "Pridať odberateľa",
+    "Añadir consumidor"
+  ],
+  "abstain": [
+    "keine Entscheidung",
+    "sem decisão",
+    "нет решения",
+    "nessuna decisione",
+    "sans décision",
+    "bez rozhodnutia",
+    "sin decisión"
+  ],
+  "overridden": [
+    "überschrieben",
+    "substituída",
+    "переопределено",
+    "sostituita",
+    "remplacée",
+    "prepísané",
+    "sustituida"
+  ],
+  "skipped": [
+    "übersprungen",
+    "ignorada",
+    "пропущено",
+    "ignorata",
+    "ignorée",
+    "preskočené",
+    "omitida"
+  ],
+  "public-read": [
+    "Öffentlich lesen",
+    "Leitura pública",
+    "Публичное чтение",
+    "Lettura pubblica",
+    "Lecture publique",
+    "Verejné čítanie",
+    "Lectura pública"
+  ],
+  "deny-all": [
+    "Alles verbieten",
+    "Negar tudo",
+    "Запретить всё",
+    "Nega tutto",
+    "Tout interdire",
+    "Zakázať všetko",
+    "Denegar todo"
+  ],
+  "role-read": [
+    "Lesen für Rolle",
+    "Leitura por papel",
+    "Чтение для роли",
+    "Lettura per ruolo",
+    "Lecture par rôle",
+    "Čítanie podľa roly",
+    "Lectura por rol"
+  ],
+  "role-publish": [
+    "Veröffentlichen für Rolle",
+    "Publicação por papel",
+    "Публикация для роли",
+    "Pubblicazione per ruolo",
+    "Publication par rôle",
+    "Publikovanie podľa roly",
+    "Publicación por rol"
+  ],
+  "blocked-role": [
+    "Rolle sperren",
+    "Bloquear papel",
+    "Заблокировать роль",
+    "Blocca ruolo",
+    "Bloquer un rôle",
+    "Zablokovať rolu",
+    "Bloquear rol"
+  ],
+  "Shared selection language. Access conditions allow direct coordinate and part comparisons; latest and requiredByViews are not available.": [
+    "Gemeinsame Regelsprache. Rechtebedingungen erlauben direkte Koordinaten- und Partvergleiche; latest und requiredByViews sind nicht verfügbar.",
+    "Linguagem de seleção partilhada. Permite comparar coordenadas e partes; latest e requiredByViews não estão disponíveis.",
+    "Общий язык правил: сравнение координат и частей; latest и requiredByViews недоступны.",
+    "Linguaggio di selezione condiviso: confronti di coordinate e parti; latest e requiredByViews non disponibili.",
+    "Langage de sélection commun : comparaison des coordonnées et parties ; latest et requiredByViews indisponibles.",
+    "Spoločný jazyk výberu: porovnanie súradníc a častí; latest a requiredByViews nie sú dostupné.",
+    "Lenguaje de selección compartido: comparación de coordenadas y partes; latest y requiredByViews no están disponibles."
+  ],
+  "Existing selector retained. Enter a shared-language condition to replace it.": [
+    "Bestehender Selektor bleibt erhalten. Zum Ersetzen eine Bedingung in der gemeinsamen Regelsprache eingeben.",
+    "Seletor existente preservado. Introduza uma condição na linguagem partilhada para o substituir.",
+    "Существующий селектор сохранён. Для замены введите условие на общем языке правил.",
+    "Selettore esistente conservato. Inserisci una condizione nel linguaggio condiviso per sostituirlo.",
+    "Sélecteur existant conservé. Saisissez une condition dans le langage commun pour le remplacer.",
+    "Existujúci selektor sa zachová. Nahraďte ho podmienkou v spoločnom jazyku.",
+    "Se conserva el selector existente. Introduzca una condición en el lenguaje compartido para sustituirlo."
+  ],
+  "This is a shared policy reference. Changes to its definition affect every reference.": [
+    "Dies ist eine gemeinsame Policy-Referenz. Änderungen ihrer Definition wirken auf alle Referenzen.",
+    "Referência a uma política partilhada. As alterações afetam todas as referências.",
+    "Это ссылка на общую политику. Изменения определения влияют на все ссылки.",
+    "Riferimento a una politica condivisa. Le modifiche interessano tutti i riferimenti.",
+    "Référence à une politique partagée. Les modifications affectent toutes les références.",
+    "Odkaz na zdieľanú politiku. Zmeny ovplyvnia všetky odkazy.",
+    "Referencia a una política compartida. Los cambios afectan a todas las referencias."
+  ],
+  "Only effective with explicit source consent. Otherwise the caller still needs source permissions.": [
+    "Nur mit ausdrücklicher Freigabe der Quelle wirksam. Andernfalls benötigt der Aufrufer weiterhin Rechte auf die Quelle.",
+    "Só tem efeito com consentimento explícito da origem. Caso contrário, o utilizador necessita de permissões na origem.",
+    "Действует только с явным согласием источника. Иначе вызывающему нужны права на источник.",
+    "Valido solo con consenso esplicito della sorgente. Altrimenti servono i permessi sulla sorgente.",
+    "Effectif uniquement avec accord explicite de la source. Sinon, les droits sur la source restent requis.",
+    "Účinné len s výslovným súhlasom zdroja. Inak volajúci potrebuje oprávnenia zdroja.",
+    "Solo tiene efecto con consentimiento explícito del origen. En otro caso se requieren permisos en el origen."
+  ],
+  "These composites and views may authorize browse and download without requiring the caller to have direct source permissions. Each consumer must also opt in.": [
+    "Diese Composites und Views dürfen Browsen und Download ohne direkte Quellenrechte des Aufrufers erlauben. Jeder Verbraucher muss dies ebenfalls aktivieren.",
+    "Estes composites e views podem autorizar navegação e download sem permissões diretas na origem. Cada consumidor também deve ativar a opção.",
+    "Эти composite и view могут разрешать просмотр и загрузку без прямых прав на источник. Каждый потребитель также должен включить эту возможность.",
+    "Questi composite e view possono autorizzare navigazione e download senza permessi diretti sulla sorgente. Ogni utilizzatore deve attivare l’opzione.",
+    "Ces composites et vues peuvent autoriser la navigation et le téléchargement sans droits directs sur la source. Chaque consommateur doit aussi activer cette option.",
+    "Tieto composite a view môžu povoliť prehliadanie a sťahovanie bez priamych práv zdroja. Každý odberateľ musí možnosť tiež zapnúť.",
+    "Estos composites y vistas pueden autorizar navegación y descarga sin permisos directos en el origen. Cada consumidor debe activar también la opción."
+  ],
+  "entered": [
+    "aufgerufen",
+    "iniciada",
+    "вход",
+    "avviata",
+    "entrée",
+    "otvorené",
+    "iniciada"
+  ],
+  "Ordered sequence": [
+    "Geordnete Sequenz",
+    "Sequência ordenada",
+    "Упорядоченная последовательность",
+    "Sequenza ordinata",
+    "Séquence ordonnée",
+    "Usporiadaná sekvencia",
+    "Secuencia ordenada"
+  ],
+  "Referenced policy": [
+    "Referenzierte Policy",
+    "Política referenciada",
+    "Политика по ссылке",
+    "Politica referenziata",
+    "Politique référencée",
+    "Odkazovaná politika",
+    "Política referenciada"
+  ],
+  "Action does not match": [
+    "Aktion passt nicht",
+    "A ação não corresponde",
+    "Действие не совпадает",
+    "Azione non corrispondente",
+    "L’action ne correspond pas",
+    "Akcia nezodpovedá",
+    "La acción no coincide"
+  ],
+  "Audience does not match": [
+    "Rolle bzw. Zielgruppe passt nicht",
+    "O público não corresponde",
+    "Аудитория не совпадает",
+    "Destinatari non corrispondenti",
+    "Le public ne correspond pas",
+    "Rola alebo skupina nezodpovedá",
+    "El público no coincide"
+  ],
+  "Content condition does not match": [
+    "Inhaltsbedingung passt nicht",
+    "A condição de conteúdo não corresponde",
+    "Условие содержимого не совпадает",
+    "Condizione di contenuto non corrispondente",
+    "La condition de contenu ne correspond pas",
+    "Podmienka obsahu nezodpovedá",
+    "La condición de contenido no coincide"
+  ],
+  "A later matching rule replaced this decision": [
+    "Eine spätere passende Regel hat diese Entscheidung ersetzt",
+    "Uma regra posterior substituiu esta decisão",
+    "Позднее совпавшее правило заменило решение",
+    "Una regola successiva ha sostituito la decisione",
+    "Une règle ultérieure a remplacé cette décision",
+    "Neskoršie pravidlo nahradilo toto rozhodnutie",
+    "Una regla posterior sustituyó esta decisión"
+  ],
+  "Terminal decision; evaluation stops": [
+    "Terminale Entscheidung; Auswertung endet",
+    "Decisão terminal; a avaliação termina",
+    "Терминальное решение; проверка остановлена",
+    "Decisione terminale; valutazione arrestata",
+    "Décision terminale ; évaluation arrêtée",
+    "Terminálne rozhodnutie; vyhodnotenie končí",
+    "Decisión terminal; se detiene la evaluación"
+  ],
+  "Matching rule": [
+    "Passende Regel",
+    "Regra correspondente",
+    "Совпавшее правило",
+    "Regola corrispondente",
+    "Règle correspondante",
+    "Zodpovedajúce pravidlo",
+    "Regla coincidente"
+  ],
+  "An earlier terminal rule stopped the entire cascade": [
+    "Eine vorherige terminale Regel hat die gesamte Auswertung beendet",
+    "Uma regra terminal anterior interrompeu toda a avaliação",
+    "Предыдущее терминальное правило остановило всю проверку",
+    "Una regola terminale precedente ha arrestato tutta la valutazione",
+    "Une règle terminale précédente a arrêté toute l’évaluation",
+    "Predchádzajúce terminálne pravidlo zastavilo celé vyhodnotenie",
+    "Una regla terminal anterior detuvo toda la evaluación"
+  ],
+  "Source consent and consumer opt-in authorize this read edge": [
+    "Quellenfreigabe und Aktivierung beim Verbraucher erlauben diesen Lesezugriff",
+    "O consentimento da origem e a ativação no consumidor autorizam esta leitura",
+    "Согласие источника и включение у потребителя разрешают чтение",
+    "Consenso della sorgente e attivazione dell’utilizzatore autorizzano la lettura",
+    "L’accord de la source et l’activation du consommateur autorisent cette lecture",
+    "Súhlas zdroja a zapnutie odberateľa povoľujú toto čítanie",
+    "El consentimiento del origen y la activación del consumidor autorizan esta lectura"
+  ],
+  "Caller permissions apply to this repository": [
+    "Für dieses Repository gelten die Rechte des Aufrufers",
+    "Aplicam-se as permissões do utilizador neste repositório",
+    "Применяются права вызывающего на этот репозиторий",
+    "Si applicano i permessi del chiamante sul repository",
+    "Les droits de l’appelant s’appliquent à ce dépôt",
+    "Pre tento repozitár platia práva volajúceho",
+    "Se aplican los permisos del solicitante en este repositorio"
   ]
 }

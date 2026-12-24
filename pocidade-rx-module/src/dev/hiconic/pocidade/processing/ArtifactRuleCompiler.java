@@ -22,6 +22,7 @@ public final class ArtifactRuleCompiler {
  public static ArtifactFilter compile(RuleExpression expression){
   RuleLanguage.validate(expression);
   if(expression instanceof RuleComparison c){
+   if(c.getField()==RuleField.classifier||c.getField()==RuleField.type)RuleLanguage.invalid("profile","Part fields are available in access conditions, not repository responsibility filters",1,1);
    var result=CoordinateArtifactFilter.T.create();
    if(c.getField()==RuleField.version){var expressionRange=RuleLanguage.range(c.getValue());String range=expressionRange.asString();if(c.getValue().endsWith("~")){String lower=c.getValue().substring(0,c.getValue().length()-1);var numbers=lower.split("\\.");int last=numbers.length-1;numbers[last]=String.valueOf(Math.addExact(Integer.parseInt(numbers[last]),1));range="["+lower+","+String.join(".",numbers)+")";}result.setVersionRange(range);}
    else {String regex=c.getOperator()==RuleComparisonOperator.is?Pattern.quote(c.getValue()):RuleEvaluator.glob(c.getValue(),c.getField()==RuleField.groupId).pattern();

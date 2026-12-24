@@ -75,14 +75,14 @@ public final class RepositoryViewService {
  private CompiledRepositoryView refresh(Repository view,Set<String> roles,boolean force){
   String key=key(view.getName(),roles,browser.unrestricted());long requested=System.nanoTime();
   synchronized(locks[Math.floorMod(key.hashCode(),locks.length)]){
-   var scope=new ArtifactBrowser.Scope(sessions.get(),RepositoryNatures.view(view).getBase().getName(),roles,browser.unrestricted(),true);
+   var scope=browser.scope(sessions.get(),RepositoryNatures.view(view).getBase().getName(),roles,browser.unrestricted(),true);
    String configuration=hash(MetadataFingerprint.of("$view",scope,List.of(),List.of())+view.getId()+":"+view.getRevision()+RepositoryNatures.view(view).getViewDependencies()+new TreeMap<>(RepositoryNatures.view(view).getRepositoryMappings())+RepositoryNatures.view(view).getQuality()+RepositoryNatures.view(view).getDevelopmentMode());
    Cached previous=cached.get(key);if(previous!=null&&previous.configuration.equals(configuration)&&((!force&&previous.until>System.currentTimeMillis())||(force&&previous.completed>=requested)))return previous.value;
    cached.remove(key);var value=evaluate(view,roles,scope,true);
    mutation.lock();try{
     var current=repository(view.getName());
     if(current==null||current.getRevision()!=view.getRevision())invalid(view.getName(),null,"View configuration changed during resolution; retry");
-    var currentBase=new ArtifactBrowser.Scope(sessions.get(),RepositoryNatures.view(current).getBase().getName(),roles,browser.unrestricted(),true);
+    var currentBase=browser.scope(sessions.get(),RepositoryNatures.view(current).getBase().getName(),roles,browser.unrestricted(),true);
     if(!MetadataFingerprint.of("$base",scope,List.of(),List.of()).equals(MetadataFingerprint.of("$base",currentBase,List.of(),List.of())))invalid(view.getName(),null,"Base repository configuration changed during resolution; retry");
     // No session create/commit: the compiled graph is a transient, immutable-by-ownership value.
     long seconds=Objects.requireNonNullElse(RepositoryNatures.view(view).getRefreshSeconds(),60L);
@@ -94,7 +94,7 @@ public final class RepositoryViewService {
  /** Validate an unsaved configuration using exactly the same definition path as a saved repository. */
  void validate(Repository view,Set<String> roles){
   var base=repository(RepositoryNatures.view(view).getBase().getName());if(base==null)invalid(view.getName(),null,"Base repository does not exist");
-  evaluate(view,roles,new ArtifactBrowser.Scope(sessions.get(),base.getName(),roles,browser.unrestricted(),true),false);
+  evaluate(view,roles,browser.scope(sessions.get(),base.getName(),roles,browser.unrestricted(),true),false);
  }
  private CompiledRepositoryView evaluate(Repository view,Set<String> roles,ArtifactBrowser.Scope base,boolean cache){return evaluate(view,roles,base,cache,backend->{});}
  private CompiledRepositoryView evaluate(Repository view,Set<String> roles,ArtifactBrowser.Scope base,boolean cache,java.util.function.Consumer<PocidadeArtifactDataResolver> observer){
@@ -184,11 +184,11 @@ public final class RepositoryViewService {
  private static UnsatisfiedMaybeTunneling failure(Repository view,Exception e){var reason=InvalidRepositoryView.T.create();reason.setRepositoryName(view.getName());reason.setText("Cannot resolve repository view");reason.getReasons().add(FailureReasons.from(e));return new UnsatisfiedMaybeTunneling(reason.asMaybe());}
  private static CompiledRepositoryView value(String name,Evaluation evaluation){var result=CompiledRepositoryView.T.create();result.setRepositoryName(name);result.setFingerprint(evaluation.fingerprint);result.setEvaluatedAt(new Date());result.setConstraints(evaluation.constraints);result.setReferences(evaluation.references);result.setViewArtifacts(evaluation.artifacts);return result;}
  /** Supplied analyses are compiled for the caller only, never promoted into the active cache. */
- public CompiledRepositoryView compile(CompileRepositoryView request,Set<String> roles){var view=repository(request.getName());if(view==null||RepositoryNatures.view(view)==null)throw new IllegalArgumentException("A view repository is required");var base=new ArtifactBrowser.Scope(sessions.get(),RepositoryNatures.view(view).getBase().getName(),roles,browser.unrestricted(),true);return value(view.getName(),compile(view,roles,base,request.getResolution(),inputs(view,roles,base,request.getResolution(),Map.of())));}
+ public CompiledRepositoryView compile(CompileRepositoryView request,Set<String> roles){var view=repository(request.getName());if(view==null||RepositoryNatures.view(view)==null)throw new IllegalArgumentException("A view repository is required");var base=browser.scope(sessions.get(),RepositoryNatures.view(view).getBase().getName(),roles,browser.unrestricted(),true);return value(view.getName(),compile(view,roles,base,request.getResolution(),inputs(view,roles,base,request.getResolution(),Map.of())));}
  CompiledRepositoryView selection(String label,Repository base,List<String> dependencies,Map<String,String> mappings,ViewQuality quality,Set<String> roles){return selection(label,base,dependencies,mappings,quality,roles,(path,count)->{});}
  CompiledRepositoryView selection(String label,Repository base,List<String> dependencies,Map<String,String> mappings,ViewQuality quality,Set<String> roles,java.util.function.BiConsumer<String,Integer> progress){
   var config=Repository.T.create();config.setName(label);config.setFormat(PackageFormat.maven);var nature=ViewNature.T.create();nature.setBase(base);nature.setViewDependencies(new ArrayList<>(dependencies));nature.setRepositoryMappings(new HashMap<>(mappings));nature.setQuality(quality);nature.setDevelopmentMode(false);config.setNature(nature);
-  return evaluate(config,roles,new ArtifactBrowser.Scope(sessions.get(),base.getName(),roles,browser.unrestricted(),true),false,backend->backend.observeFiles(progress));
+  return evaluate(config,roles,browser.scope(sessions.get(),base.getName(),roles,browser.unrestricted(),true),false,backend->backend.observeFiles(progress));
  }
  private static String yaml(Object value){var out=new ByteArrayOutputStream();new YamlMarshaller().marshall(out,value);return out.toString(StandardCharsets.UTF_8);}
  private static Set<String> locks(Object filter,Set<GenericEntity> seen){
@@ -210,7 +210,7 @@ public final class RepositoryViewService {
  }
  static List<Repository> children(Repository repository){if(RepositoryNatures.view(repository)!=null)return List.of(RepositoryNatures.view(repository).getBase());if(RepositoryNatures.get(repository) instanceof CompositeNature composite)return composite.getDelegates().stream().map(RepositoryDelegate::getRepository).toList();return List.of();}
  public ViewArtifactSuggestions complete(String repository,String prefix,Set<String> roles){
-  var scope=new ArtifactBrowser.Scope(sessions.get(),repository,roles,browser.unrestricted(),true);var result=ViewArtifactSuggestions.T.create();var names=new TreeSet<String>();
+  var scope=browser.scope(sessions.get(),repository,roles,browser.unrestricted(),true);var result=ViewArtifactSuggestions.T.create();var names=new TreeSet<String>();
   for(var owner:scope.owners.values()){
    List<Part> parts=scope.session.query().entities(EntityQueryBuilder.from(Part.T).where().conjunction().property("artifact.repository.id").eq(owner.getId()).property("classifier").eq("repositoryview").property("type").eq("yaml").close().done()).list();
    for(var part:parts)if(scope.allowed(part,RepositoryAction.download)){var a=part.getArtifact();String id=a.getGroupId()+":"+a.getArtifactId()+"#"+a.getVersion();if(id.toLowerCase(Locale.ROOT).contains(Objects.toString(prefix,"").toLowerCase(Locale.ROOT)))names.add(id);}

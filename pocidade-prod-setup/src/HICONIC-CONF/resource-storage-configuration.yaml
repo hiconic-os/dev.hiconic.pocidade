@@ -4,3 +4,6 @@ storages:
   awsConnectionId: pocidade-aws
   bucketName: ${S3_STORAGE_BUCKETNAME}
   keyPrefix: ${S3_STORAGE_KEY_PREFIX}
+  # Escape the outer RX configuration placeholders; the S3 expert expands these at upload time.
+  # Keep payload generations distinct while showing the canonical artifact directory and filename.
+  keyTemplate: '$${path}/$${uploadId}/$${fullFileName}'

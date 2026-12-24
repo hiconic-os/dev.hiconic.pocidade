@@ -38,4 +38,21 @@ public class ResourceSourceAccessTest extends AbstractRxTest {
    sources.delete(copied);
   }finally{try(var paths=Files.walk(root)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(p);}}
  }
+ @Test public void partStoresPassCanonicalDirectoriesAndSeparateNamesWithoutChangingCallers()throws Exception{
+  var captures=new ArrayList<hiconic.rx.resource.model.api.StoreResourcePayload>();var actual=platformContract.serviceProcessing().systemEvaluator();
+  var evaluator=new com.braintribe.model.generic.eval.Evaluator<com.braintribe.model.service.api.ServiceRequest>(){
+   @Override public <T> com.braintribe.model.generic.eval.EvalContext<T> eval(com.braintribe.model.service.api.ServiceRequest request){if(request instanceof hiconic.rx.resource.model.api.StoreResourcePayload store)captures.add(store);return actual.eval(request);}
+  };
+  var config=PocidadeConfiguration.T.create();Path directory=Files.createTempDirectory("part-path-");config.setPayloadCacheDirectory(directory.toString());
+  try(var sources=new ResourceSourceAccess(config,()->evaluator)){
+   Resource data=Resource.createTransient(()->new ByteArrayInputStream("bytes".getBytes(java.nio.charset.StandardCharsets.UTF_8)));data.setName("original");
+   var first=sources.storePart(data,config.getStorageId(),"my-repo","org/example/library/1.0/library-1.0-sources.jar");
+   assertEquals("my-repo/org/example/library/1.0",captures.get(0).getStoragePath());assertEquals("library-1.0-sources.jar",captures.get(0).getData().getName());assertEquals("original",data.getName());
+   var second=sources.storePart(data,config.getStorageId(),"my-repo","org/example/library/1.0/LICENSE.txt");assertEquals("LICENSE.txt",captures.get(1).getData().getName());
+   var third=sources.store(data,config.getStorageId());assertNull(captures.get(2).getStoragePath());assertEquals("original",captures.get(2).getData().getName());
+   try(var input=sources.open(first)){assertEquals("bytes",new String(input.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));}
+   sources.delete(first);sources.delete(second);sources.delete(third);
+  }finally{try(var files=Files.walk(directory)){for(var path:files.sorted(Comparator.reverseOrder()).toList())Files.deleteIfExists(path);}}
+ }
+
 }

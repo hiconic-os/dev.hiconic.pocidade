@@ -194,7 +194,7 @@ final class ProxyCache {
                 }
                 if(target instanceof RepositoryMetadata metadata)ContentOrigins.preserveLocal(s,metadata);
                 if(target==null || !checksums.get("sha256").equals(target.getChecksums().get("sha256")) || !UpstreamChecksums.verified(target)) {
-                    phase="storing payload";Path data=temp;var storedSource=resources.store(Resource.createTransient(()->Files.newInputStream(data)),config.getStorageId());
+                    phase="storing payload";Path data=temp;var storedSource=resources.storePart(Resource.createTransient(()->Files.newInputStream(data)),config.getStorageId(),repository.getName(),path);
                     phase="attaching resource source";ResourceSource source=(ResourceSource)s.create(storedSource.entityType());storedSource.entityType().getProperties().stream().filter(p->!Set.of("id","globalId","partition").contains(p.getName())).forEach(p->p.set(source,p.get(storedSource)));
                     phase="updating part structure";if(target==null)target=StoredParts.create(s,repository,parsed);
                     PayloadReferences.attach(s,target,source);target.setSize(size);target.setChecksums(checksums);target.setCreatedAt(new Date());

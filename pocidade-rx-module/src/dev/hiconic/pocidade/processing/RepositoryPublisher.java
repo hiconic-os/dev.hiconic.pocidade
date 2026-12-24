@@ -86,7 +86,7 @@ final class RepositoryPublisher {
     StoredContent destination=target;
     if(target instanceof RepositoryMetadata metadata){var local=metadata.getLocalContribution();if(local==null){local=session.create(MetadataContribution.T);metadata.setLocalContribution(local);}destination=local;}
     if(!unchanged || destination.getSource()==null){
-     var storedSource=resources.store(Resource.createTransient(()->Files.newInputStream(temp)),config.getStorageId());
+     var storedSource=resources.storePart(Resource.createTransient(()->Files.newInputStream(temp)),config.getStorageId(),repo.getName(),path);
      ResourceSource supplied=storedSource,source=(ResourceSource)session.create(supplied.entityType());for(var property:supplied.entityType().getProperties())if(!Set.of("id","globalId","partition").contains(property.getName()))property.set(source,property.get(supplied));
      PayloadReferences.attach(session,destination,source);destination.setSize(size);destination.setChecksums(hashes);destination.setCreatedAt(new Date());
     }

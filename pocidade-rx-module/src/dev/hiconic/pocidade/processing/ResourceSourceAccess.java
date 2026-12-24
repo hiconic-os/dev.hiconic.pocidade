@@ -70,10 +70,19 @@ public final class ResourceSourceAccess implements AutoCloseable {
         return result;
     }
 
-    ResourceSource store(Resource data,String storageId) throws IOException {
+    ResourceSource storePart(Resource data,String storageId,String repository,String partPath) throws IOException {
+        String path=MavenInventory.normalize(partPath);int slash=path.lastIndexOf('/');
+        if(slash<0||slash==path.length()-1)throw new IllegalArgumentException("Canonical part file path required");
+        Resource named=Resource.createTransient(data::openStream);named.setName(path.substring(slash+1));
+        named.setFileSize(data.getFileSize());named.setMimeType(data.getMimeType());named.setMd5(data.getMd5());named.setCreated(data.getCreated());
+        return store(named,storageId,repository+"/"+path.substring(0,slash));
+    }
+
+    ResourceSource store(Resource data,String storageId) throws IOException {return store(data,storageId,null);}
+    ResourceSource store(Resource data,String storageId,String storagePath) throws IOException {
         // Storing may consume another ResourceSource as input while its own backend connection is open.
         return budget.dependentAccess(()->budget.access(()->{
-            var request=StoreResourcePayload.T.create();request.setDomainId("pocidade");request.setStorageId(storageId);request.setData(data);
+            var request=StoreResourcePayload.T.create();request.setDomainId("pocidade");request.setStorageId(storageId);request.setData(data);request.setStoragePath(storagePath);
             var response=request.eval(evaluator.get()).getReasoned();
             if(response.isUnsatisfied())throw new UnsatisfiedMaybeTunneling(response);
             return response.get().getResourceSource();

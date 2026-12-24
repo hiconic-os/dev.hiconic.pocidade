@@ -53,6 +53,13 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
     @Import private AccessContract access;
     @Import private hiconic.rx.hibernate.module.api.HibernateContract hibernate;
     @Import private hiconic.rx.db.module.api.DatabaseContract database;
+    /** Idempotent, fail-closed data upgrade, run after the schema update under its platform lock. */
+    public static com.braintribe.model.accessdeployment.hibernate.meta.DbUpdateStatement delegatedReadDefaultUpdate(){
+        var statement=com.braintribe.model.accessdeployment.hibernate.meta.DbUpdateStatement.T.create();
+        statement.setExpression("UPDATE ${TABLE} SET ${TABLE/useDelegatedAccess} = false WHERE ${TABLE/useDelegatedAccess} IS NULL");
+        statement.setStopOnError(true);
+        return statement;
+    }
     @Override public void configureModels(ModelConfigurations configurations) {
         access.configureModels(accessDenotation());
         var dataModel = access.accessModelConfigurations().dataModelConfiguration(configuration().getAccessId());
@@ -67,6 +74,10 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             }
             // CompoundUnique expresses model identity; it does not create these physical indexes here.
             // DbUpdateStatement participates in the schema fingerprint and resolves mapped table/column names.
+            // New primitive columns are NULL on pre-upgrade rows. Backfill before Hibernate hydrates
+            // delegates/views; the normal entity migration cannot run until those rows can be read.
+            for(var type:java.util.List.of(dev.hiconic.pocidade.model.RepositoryDelegate.T,dev.hiconic.pocidade.model.ViewNature.T))
+                editor.onEntityType(type).addMetaData(delegatedReadDefaultUpdate());
             var artifactCoordinates=com.braintribe.model.accessdeployment.hibernate.meta.DbUpdateStatement.T.create();
             artifactCoordinates.setExpression("CREATE INDEX IF NOT EXISTS ix_pocidade_artifact_coordinates ON ${TABLE} (${TABLE/repository}, ${TABLE/groupId}, ${TABLE/artifactId}, ${TABLE/version})");
             artifactCoordinates.setStopOnError(true);

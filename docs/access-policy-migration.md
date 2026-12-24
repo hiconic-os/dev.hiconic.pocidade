@@ -7,7 +7,9 @@ credentials and payload bytes are retained. A fresh schema is not required.
 
 1. Back up the database before installing the new application. Keep the matching application
    image, DB backup and resource-storage configuration together as a rollback point.
-2. Install the additive model schema before allowing application traffic. Do not mix old and new
+2. Install the additive model schema before allowing application traffic. The schema update also
+   fills SQL NULLs in the new delegate and view-base `useDelegatedAccess` columns with `false`
+   before Hibernate can load existing rows. Explicit consent values remain unchanged. Do not mix old and new
    application versions for writes: old applications do not understand the new policy root.
 3. Startup converts legacy global and repository rule lists under the existing distributed
    database mutation lock. Conversion and revision increments commit in one transaction.

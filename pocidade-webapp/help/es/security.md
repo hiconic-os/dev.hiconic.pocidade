@@ -17,6 +17,8 @@ Las secuencias se evalúan por orden, incluidas secuencias anidadas y referencia
 
 La lectura delegada requiere consentimiento del origen para el consumidor concreto y activación en el delegate composite o base de vista. Solo permite navegación y descarga, nunca publicación, eliminación o gestión. El consentimiento no se propaga automáticamente a otros delegates.
 
+**¿Dónde se gestiona el acceso?** Las reglas globales se evalúan automáticamente antes de las de cada repositorio. La biblioteca solo contiene bloques reutilizables: guardarlos no activa permisos. Sin repositorio están disponibles en todas partes; con uno, solo allí. Las referencias siguen vinculadas; las copias son independientes. Los grupos con nombre conservan el orden de evaluación; los vacíos no tienen efecto. La plantilla «Permitir todo» también permite publicar, eliminar y administrar de forma anónima. No termina la evaluación: las reglas posteriores pueden sustituirla. Publicar incluye subir partes de artefactos.
+
 ---
 
 ### Temas relacionados

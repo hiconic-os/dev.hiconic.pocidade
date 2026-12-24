@@ -17,6 +17,8 @@ Sequences run in order, including nested sequences and references. A nonmatching
 
 Delegated reading requires both source consent for the specific consumer and opt-in at the composite delegate or view base. It applies only to browsing and downloads; publish, delete and management permissions are never bypassed. Consent does not propagate automatically through additional delegates.
 
+**Where is access managed?** Global access rules automatically run before each repository’s rules. Reusable access policies are only building blocks: saving one does not activate permissions. An unscoped block is available everywhere; a repository-scoped block is available only there. References stay linked; copies are independent. Named rule groups organize the same evaluation order; empty groups have no effect. The “Allow everything” template also permits anonymous publishing, deletion and management. It does not stop evaluation, so later rules can override it. Publishing includes uploading artifact parts.
+
 ---
 
 ### Related topics

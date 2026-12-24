@@ -17,6 +17,8 @@ Les séquences sont évaluées dans l’ordre, y compris les séquences imbriqu�
 
 La lecture déléguée exige l’accord de la source pour le consommateur précis et son activation sur le delegate composite ou la base de vue. Elle concerne uniquement navigation et téléchargement, jamais publication, suppression ou administration. L’accord ne se propage pas automatiquement aux autres delegates.
 
+**Où gérer les accès ?** Les règles globales s’appliquent automatiquement avant celles de chaque dépôt. La bibliothèque contient seulement des blocs réutilisables : les enregistrer n’active aucun droit. Sans dépôt défini, un bloc est disponible partout ; sinon, uniquement dans ce dépôt. Les références restent liées ; les copies sont indépendantes. Les groupes nommés conservent l’ordre d’évaluation ; un groupe vide est sans effet. Le modèle « Tout autoriser » permet aussi de publier, supprimer et gérer anonymement. Il ne termine pas l’évaluation : des règles ultérieures peuvent le remplacer. Publier comprend le téléversement des parties d’artefacts.
+
 ---
 
 ### Sujets associés

@@ -15,6 +15,10 @@ public class AccessPolicyCatalogTest extends AbstractRxTest {
  private PersistenceGmSession session(){return resolveExportContract(AccessContract.class).systemSessionFactory().newSession("pocidade");}
  private AccessRule read(String role){var rule=AccessRule.T.create();rule.setRoles(new HashSet<>(Set.of(role)));rule.setActions(new HashSet<>(Set.of(RepositoryAction.download)));return rule;}
  private NamedAccessPolicy named(String key,AccessPolicyNode root){var value=NamedAccessPolicy.T.create();value.setKey(key);value.setPolicy(root);return value;}
+ @Test public void allowEverythingTemplateCoversEveryActionWithoutStoppingLaterRules(){
+  var template=AccessPolicyService.templates().stream().filter(value->value.getKey().equals("allow-all")).findFirst().orElseThrow();
+  var rule=(AccessRule)template.getPolicy();assertTrue(rule.getEveryone());assertEquals(RuleEffect.allow,rule.getEffect());assertEquals(EnumSet.allOf(RepositoryAction.class),rule.getActions());assertFalse(rule.getTerminal());assertTrue(rule.getRoles().isEmpty());assertNull(rule.getConditionSource());
+ }
  @Test public void sharedUpdatesPersistRejectConflictsAndRespectReferenceDeletion(){
   var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var service=browser.accessPolicies();var roles=Set.of("admin");
   var input=named("catalog-"+UUID.randomUUID(),read("reader"));input.setDescription("Detailed policy description. ".repeat(80));var first=service.save(input,roles).getPolicy();assertEquals(input.getDescription(),first.getDescription());assertEquals(1,first.getRevision());

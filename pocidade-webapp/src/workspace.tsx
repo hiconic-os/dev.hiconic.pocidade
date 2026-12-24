@@ -36,7 +36,7 @@ export function createWorkspace(props:{route:()=>string;enabled:()=>boolean;befo
     if(path==="#/maven/repository")return p.get("repo")?t("Manage repository")+" · "+p.get("repo"):t("Create repository");
     if(path==="#/imports")return t("Dependency import")+(p.get("repo")?" · "+p.get("repo"):"");
     if(path==="#/syncs")return t("Sync")+" · "+(p.get("repo")??"");
-    if(path==="#/access-policies")return t("Access policies");
+    if(path==="#/access-policies")return t("Reusable access policies");
     if(path==="#/rules")return t("Selection rules");
     if(path==="#/cleanup")return p.get("policy")?t("Cleanup")+" · "+p.get("policy"):t("Cleanup");
     if(path==="#/deletions")return t(p.get("upstream")==="1"?"Upstream cleanup":"Deletion")+(p.get("repo")?" · "+p.get("repo"):"");

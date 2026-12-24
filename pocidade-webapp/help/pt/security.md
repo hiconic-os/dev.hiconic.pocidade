@@ -17,6 +17,8 @@ As sequências são avaliadas por ordem, incluindo sequências aninhadas e refer
 
 A leitura delegada requer consentimento da origem para o consumidor específico e ativação no delegate do composite ou base da view. Aplica-se apenas à navegação e download, nunca à publicação, eliminação ou gestão. O consentimento não se propaga automaticamente por outros delegates.
 
+**Onde se gere o acesso?** As regras globais são aplicadas automaticamente antes das regras de cada repositório. As políticas reutilizáveis são apenas blocos: guardá-las não ativa permissões. Sem repositório definido, estão disponíveis em todo o lado; com repositório, apenas nesse. As referências permanecem ligadas; as cópias são independentes. Grupos nomeados organizam a mesma ordem de avaliação; grupos vazios não têm efeito. O modelo «Permitir tudo» permite também publicar, eliminar e gerir anonimamente. Não termina a avaliação; regras posteriores podem substituí-lo. Publicar inclui carregar partes de artefactos.
+
 ---
 
 ### Tópicos relacionados

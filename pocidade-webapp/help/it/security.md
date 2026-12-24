@@ -17,6 +17,8 @@ Le sequenze vengono valutate in ordine, incluse sequenze annidate e riferimenti.
 
 La lettura delegata richiede il consenso della sorgente per lo specifico utilizzatore e l’attivazione sul delegate composite o base view. Vale solo per navigazione e download, mai per pubblicazione, eliminazione o gestione. Il consenso non si propaga automaticamente ad altri delegate.
 
+**Dove si gestisce l’accesso?** Le regole globali vengono eseguite automaticamente prima delle regole di ogni repository. Le regole riutilizzabili sono solo blocchi: salvarle non attiva permessi. Senza repository sono disponibili ovunque; con un repository, solo lì. I riferimenti restano collegati, le copie sono indipendenti. I gruppi con nome conservano l’ordine di valutazione; quelli vuoti non hanno effetto. Il modello «Consenti tutto» permette anche pubblicazione, eliminazione e gestione anonime. Non termina la valutazione: regole successive possono sostituirlo. Pubblicare include caricare parti di artefatti.
+
 ---
 
 ### Argomenti correlati

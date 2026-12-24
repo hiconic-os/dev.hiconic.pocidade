@@ -17,6 +17,8 @@ Sekvencie sa vyhodnocujú v poradí vrátane vnorených sekvencií a odkazov. Ne
 
 Delegované čítanie vyžaduje súhlas zdroja pre konkrétneho odberateľa a zapnutie pri delegate composite alebo základe view. Platí len pre prehliadanie a sťahovanie, nie publikovanie, mazanie alebo správu. Súhlas sa automaticky neprenáša na ďalšie delegate.
 
+**Kde sa spravuje prístup?** Globálne pravidlá sa automaticky vyhodnocujú pred pravidlami každého repozitára. Knižnica obsahuje len znovupoužiteľné bloky: uloženie neaktivuje oprávnenia. Bez repozitára je blok dostupný všade, s repozitárom len v ňom. Odkazy zostávajú prepojené, kópie sú nezávislé. Pomenované skupiny zachovávajú poradie vyhodnotenia; prázdne nemajú účinok. Šablóna „Povoliť všetko“ povoľuje aj anonymné publikovanie, mazanie a správu. Neukončuje vyhodnotenie: neskoršie pravidlá ju môžu prepísať. Publikovanie zahŕňa nahrávanie častí artefaktov.
+
 ---
 
 ### Súvisiace témy

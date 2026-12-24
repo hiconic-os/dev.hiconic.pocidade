@@ -9061,5 +9061,167 @@
     "Les droits de l’appelant s’appliquent à ce dépôt",
     "Pre tento repozitár platia práva volajúceho",
     "Se aplican los permisos del solicitante en este repositorio"
+  ],
+  "Reusable access policies": [
+    "Zugriffsregel-Vorrat",
+    "Políticas reutilizáveis",
+    "Библиотека правил доступа",
+    "Regole di accesso riutilizzabili",
+    "Bibliothèque des règles d’accès",
+    "Knižnica prístupových pravidiel",
+    "Biblioteca de reglas de acceso"
+  ],
+  "Rule group": [
+    "Regelgruppe",
+    "Grupo de regras",
+    "Группа правил",
+    "Gruppo di regole",
+    "Groupe de règles",
+    "Skupina pravidiel",
+    "Grupo de reglas"
+  ],
+  "Add group": [
+    "Gruppe hinzufügen",
+    "Adicionar grupo",
+    "Добавить группу",
+    "Aggiungi gruppo",
+    "Ajouter un groupe",
+    "Pridať skupinu",
+    "Añadir grupo"
+  ],
+  "allow-all": [
+    "Alles erlauben",
+    "Permitir tudo",
+    "Разрешить всё",
+    "Consenti tutto",
+    "Tout autoriser",
+    "Povoliť všetko",
+    "Permitir todo"
+  ],
+  "A named group organizes rules. An empty group has no effect.": [
+    "Eine benannte Gruppe gliedert Regeln. Eine leere Gruppe hat keine Wirkung.",
+    "Um grupo nomeado organiza regras. Um grupo vazio não tem efeito.",
+    "Именованная группа упорядочивает правила. Пустая группа не влияет на доступ.",
+    "Un gruppo con nome organizza le regole. Un gruppo vuoto non ha effetto.",
+    "Un groupe nommé organise les règles. Un groupe vide est sans effet.",
+    "Pomenovaná skupina organizuje pravidlá. Prázdna skupina nemá účinok.",
+    "Un grupo con nombre organiza las reglas. Un grupo vacío no tiene efecto."
+  ],
+  "Reusable building block. It takes effect only where referenced or copied.": [
+    "Wiederverwendbarer Baustein. Wirkt erst dort, wo er referenziert oder kopiert wird.",
+    "Bloco reutilizável. Só tem efeito onde for referenciado ou copiado.",
+    "Повторно используемый блок. Действует только там, где на него ссылаются или копируют.",
+    "Blocco riutilizzabile. Agisce solo dove viene referenziato o copiato.",
+    "Bloc réutilisable. Il agit uniquement là où il est référencé ou copié.",
+    "Znovupoužiteľný blok. Účinkuje len tam, kde je odkazovaný alebo skopírovaný.",
+    "Bloque reutilizable. Solo actúa donde se referencia o copia."
+  ],
+  "Applied to every repository before its own access rules.": [
+    "Gilt für jedes Repository vor dessen eigenen Zugriffsregeln.",
+    "Aplica-se a todos os repositórios antes das suas próprias regras.",
+    "Применяется ко всем репозиториям перед их собственными правилами.",
+    "Si applica a ogni repository prima delle sue regole.",
+    "S’applique à chaque dépôt avant ses propres règles.",
+    "Platí pre každý repozitár pred jeho vlastnými pravidlami.",
+    "Se aplica a cada repositorio antes de sus propias reglas."
+  ],
+  "Applied after the global access rules, in the order shown.": [
+    "Wird nach den globalen Zugriffsregeln in der gezeigten Reihenfolge ausgewertet.",
+    "Avaliado após as regras globais, pela ordem apresentada.",
+    "Выполняется после глобальных правил в указанном порядке.",
+    "Valutate dopo le regole globali, nell’ordine indicato.",
+    "Évaluées après les règles globales, dans l’ordre indiqué.",
+    "Vyhodnotia sa po globálnych pravidlách v uvedenom poradí.",
+    "Se evalúan después de las reglas globales, en el orden mostrado."
+  ],
+  "Saved building blocks for references and copies. Saving here does not grant access.": [
+    "Gespeicherte Bausteine zum Referenzieren und Kopieren. Das Speichern hier erteilt keine Rechte.",
+    "Blocos guardados para referências e cópias. Guardar aqui não concede acesso.",
+    "Сохранённые блоки для ссылок и копий. Сохранение здесь не предоставляет доступ.",
+    "Blocchi salvati per riferimenti e copie. Salvarli qui non concede accesso.",
+    "Blocs enregistrés pour références et copies. Enregistrer ici n’accorde aucun accès.",
+    "Uložené bloky pre odkazy a kópie. Uloženie tu neudeľuje prístup.",
+    "Bloques guardados para referencias y copias. Guardar aquí no concede acceso."
+  ],
+  "Available in all repositories": [
+    "In allen Repositories verfügbar",
+    "Disponível em todos os repositórios",
+    "Доступно во всех репозиториях",
+    "Disponibile in tutti i repository",
+    "Disponible dans tous les dépôts",
+    "Dostupné vo všetkých repozitároch",
+    "Disponible en todos los repositorios"
+  ],
+  "Empty repository scope means available everywhere, not automatically applied everywhere.": [
+    "Ohne Repository-Bindung überall verfügbar; dadurch noch nirgendwo automatisch aktiv.",
+    "Sem repositório, está disponível em todo o lado, mas não é aplicado automaticamente.",
+    "Без привязки к репозиторию доступно везде, но не применяется автоматически.",
+    "Senza repository è disponibile ovunque, ma non si applica automaticamente.",
+    "Sans dépôt défini, disponible partout, sans application automatique.",
+    "Bez repozitára je dostupné všade, ale neplatí automaticky.",
+    "Sin repositorio está disponible en todas partes, pero no se aplica automáticamente."
+  ],
+  "Allows everyone to browse, download, publish, delete and manage. Review before use.": [
+    "Erlaubt allen auch ohne Anmeldung das Durchsuchen, Herunterladen, Veröffentlichen, Löschen und Verwalten. Vor Verwendung prüfen.",
+    "Permite a todos navegar, descarregar, publicar, eliminar e gerir. Reveja antes de usar.",
+    "Разрешает всем просмотр, скачивание, публикацию, удаление и управление. Проверьте перед применением.",
+    "Consente a tutti di sfogliare, scaricare, pubblicare, eliminare e gestire. Verifica prima dell’uso.",
+    "Autorise chacun à parcourir, télécharger, publier, supprimer et gérer. À vérifier avant utilisation.",
+    "Povoľuje každému prehliadať, sťahovať, publikovať, mazať a spravovať. Pred použitím skontrolujte.",
+    "Permite a todos explorar, descargar, publicar, eliminar y administrar. Revise antes de usar."
+  ],
+  "Templates are copied; the inserted rules belong to this repository.": [
+    "Vorlagen werden kopiert; eingefügte Regeln gehören zu dieser Konfiguration.",
+    "Os modelos são copiados; as regras inseridas pertencem a esta configuração.",
+    "Шаблоны копируются; вставленные правила принадлежат этой конфигурации.",
+    "I modelli vengono copiati; le regole inserite appartengono a questa configurazione.",
+    "Les modèles sont copiés ; les règles insérées appartiennent à cette configuration.",
+    "Šablóny sa kopírujú; vložené pravidlá patria tejto konfigurácii.",
+    "Las plantillas se copian; las reglas insertadas pertenecen a esta configuración."
+  ],
+  "Reference stays linked. A copy can be changed independently.": [
+    "Referenzen bleiben verbunden. Kopien sind unabhängig änderbar.",
+    "A referência permanece ligada. A cópia pode ser alterada independentemente.",
+    "Ссылка остаётся связанной. Копию можно менять независимо.",
+    "Il riferimento resta collegato. La copia si modifica in modo indipendente.",
+    "La référence reste liée. La copie se modifie indépendamment.",
+    "Odkaz zostáva prepojený. Kópiu možno meniť nezávisle.",
+    "La referencia sigue vinculada. La copia se modifica independientemente."
+  ],
+  "Publishing includes uploading artifact parts.": [
+    "Veröffentlichen umfasst das Hochladen von Artifact-Parts.",
+    "Publicar inclui carregar partes de artefactos.",
+    "Публикация включает загрузку частей артефактов.",
+    "Pubblicare include caricare parti di artefatti.",
+    "Publier comprend le téléversement des parties d’artefacts.",
+    "Publikovanie zahŕňa nahrávanie častí artefaktov.",
+    "Publicar incluye subir partes de artefactos."
+  ],
+  "Template": [
+    "Vorlage",
+    "Modelo",
+    "Шаблон",
+    "Modello",
+    "Modèle",
+    "Šablóna",
+    "Plantilla"
+  ],
+  "Allow everything": [
+    "Alles erlauben",
+    "Permitir tudo",
+    "Разрешить всё",
+    "Consenti tutto",
+    "Tout autoriser",
+    "Povoliť všetko",
+    "Permitir todo"
+  ],
+  "Name and availability": [
+    "Name und Verfügbarkeit",
+    "Nome e disponibilidade",
+    "Имя и доступность",
+    "Nome e disponibilità",
+    "Nom et disponibilité",
+    "Názov a dostupnosť",
+    "Nombre y disponibilidad"
   ]
 }

@@ -17,6 +17,8 @@ Sequenzen werden der Reihe nach ausgewertet, einschließlich verschachtelter Seq
 
 Delegiertes Lesen benötigt die Freigabe der Quelle für den konkreten Verbraucher und die Aktivierung am Composite-Delegate oder an der View-Basis. Es gilt nur für Browsen und Download; Veröffentlichen, Löschen und Verwaltung werden nie umgangen. Die Freigabe wirkt nicht automatisch über weitere Delegates hinweg.
 
+**Wo werden Rechte verwaltet?** Globale Zugriffsregeln gelten automatisch vor den Regeln jedes Repositories. Der Zugriffsregel-Vorrat enthält dagegen nur Bausteine: Speichern dort aktiviert keine Rechte. Ohne Repository-Bindung ist ein Baustein überall verfügbar; mit Bindung nur im betreffenden Repository. Eine Referenz bleibt mit dem Baustein verbunden, eine Kopie ist unabhängig. Regelgruppen dienen der benannten Gliederung und ändern die Auswertungslogik nicht; leere Gruppen haben keine Wirkung. Die Vorlage „Alles erlauben“ umfasst auch anonymes Veröffentlichen, Löschen und Verwalten. Sie beendet die Auswertung nicht, spätere Regeln können sie überschreiben. Veröffentlichen umfasst das Hochladen von Artifact-Parts.
+
 ---
 
 ### Verwandte Themen

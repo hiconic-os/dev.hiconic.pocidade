@@ -1,0 +1,22 @@
+# Access-rule composer
+
+The selection pivot contains new local rule/group actions and one list combining examples and
+saved definitions. Saved definitions are referenced; examples are cloned. New values remain
+local to their parent draft. Saving a copy in the library is explicit and does not replace the
+local value with a reference.
+
+`StackDialog` owns one native dialog and persistent, typed page frames. Recursive selection,
+rule editing, group editing, library editing and content-rule selection push frames into this
+same owner. Hidden parent frames retain draft, selection, focus target and scroll state.
+Breadcrumb/Back/Escape discard only departed frames, after an inline confirmation if needed.
+An in-flight library write prevents navigation until its outcome is known. Acceptance assigns
+the child draft before removing its frame; cancellation never assigns it.
+
+This follows the actual Hiconic Explorer's `ResolverFrame`/`ValueResolverDialog` navigation and
+creation rollback, inspected in:
+https://github.com/hiconic-os/dev.hiconic.hiconic-explorer/blob/main/terminals/explorer-terminal/src/app.tsx
+The policy UI uses immutable value drafts rather than the Explorer's nested session transactions.
+Explicit library saves remain persisted even if the surrounding local composition is cancelled.
+
+Global rights are a separate concern. This change retains their existing evaluation and initial
+administrator provisioning; being available globally in the library is not automatic application.

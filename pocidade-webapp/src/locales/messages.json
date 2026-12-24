@@ -9448,5 +9448,158 @@
     "Cette copie n’est pas enregistrée dans la bibliothèque. Elle sera insérée dans la configuration actuelle.",
     "Táto kópia nie je uložená v knižnici. Vloží sa do aktuálnej konfigurácie.",
     "Esta copia no está guardada en la biblioteca. Se insertará en la configuración actual."
+  ],
+  "Access rule composer": [
+    "Zugriffsregeln zusammenstellen",
+    "Compor regras de acesso",
+    "Составление правил доступа",
+    "Componi regole di accesso",
+    "Composer les règles d’accès",
+    "Zostaviť prístupové pravidlá",
+    "Componer reglas de acceso"
+  ],
+  "Navigation path": [
+    "Navigationspfad",
+    "Percurso de navegação",
+    "Путь навигации",
+    "Percorso di navigazione",
+    "Chemin de navigation",
+    "Navigačná cesta",
+    "Ruta de navegación"
+  ],
+  "Close composer": [
+    "Zusammenstellung schließen",
+    "Fechar composição",
+    "Закрыть составление",
+    "Chiudi composizione",
+    "Fermer la composition",
+    "Zavrieť zostavenie",
+    "Cerrar composición"
+  ],
+  "Keep editing": [
+    "Weiter bearbeiten",
+    "Continuar a editar",
+    "Продолжить редактирование",
+    "Continua a modificare",
+    "Continuer la modification",
+    "Pokračovať v úpravách",
+    "Seguir editando"
+  ],
+  "Discard changes": [
+    "Änderungen verwerfen",
+    "Descartar alterações",
+    "Отбросить изменения",
+    "Scarta modifiche",
+    "Abandonner les modifications",
+    "Zahodiť zmeny",
+    "Descartar cambios"
+  ],
+  "Save copy in library": [
+    "Kopie im Vorrat speichern",
+    "Guardar cópia na biblioteca",
+    "Сохранить копию в библиотеке",
+    "Salva copia nella libreria",
+    "Enregistrer une copie dans la bibliothèque",
+    "Uložiť kópiu do knižnice",
+    "Guardar copia en la biblioteca"
+  ],
+  "Edit saved rule": [
+    "Gespeicherten Baustein bearbeiten",
+    "Editar bloco guardado",
+    "Изменить сохранённый блок",
+    "Modifica blocco salvato",
+    "Modifier le bloc enregistré",
+    "Upraviť uložený blok",
+    "Editar bloque guardado"
+  ],
+  "A copy was saved in the library. The local rule remains independent.": [
+    "Eine Kopie wurde im Vorrat gespeichert. Die lokale Regel bleibt unabhängig.",
+    "Foi guardada uma cópia na biblioteca. A regra local continua independente.",
+    "Копия сохранена в библиотеке. Локальное правило остаётся независимым.",
+    "Una copia è stata salvata nella libreria. La regola locale resta indipendente.",
+    "Une copie a été enregistrée. La règle locale reste indépendante.",
+    "Kópia bola uložená v knižnici. Lokálne pravidlo zostáva nezávislé.",
+    "Se guardó una copia en la biblioteca. La regla local sigue siendo independiente."
+  ],
+  "Local draft. It is not saved in the library.": [
+    "Lokaler Entwurf. Er wird nicht automatisch im Vorrat gespeichert.",
+    "Rascunho local. Não é guardado automaticamente na biblioteca.",
+    "Локальный черновик. В библиотеке автоматически не сохраняется.",
+    "Bozza locale. Non viene salvata automaticamente nella libreria.",
+    "Brouillon local. Il n’est pas enregistré automatiquement dans la bibliothèque.",
+    "Lokálny koncept. Do knižnice sa neukladá automaticky.",
+    "Borrador local. No se guarda automáticamente en la biblioteca."
+  ],
+  "No condition": [
+    "Keine Bedingung",
+    "Sem condição",
+    "Без условия",
+    "Nessuna condizione",
+    "Aucune condition",
+    "Bez podmienky",
+    "Sin condición"
+  ],
+  "Create a local rule, clone an example, or reference a saved definition.": [
+    "Lokale Regel anlegen, Vorlage kopieren oder gespeicherten Baustein referenzieren.",
+    "Crie uma regra local, copie um exemplo ou referencie uma definição guardada.",
+    "Создайте локальное правило, скопируйте пример или выберите ссылку на сохранённый блок.",
+    "Crea una regola locale, copia un esempio o riferisci una definizione salvata.",
+    "Créez une règle locale, copiez un exemple ou référencez un bloc enregistré.",
+    "Vytvorte lokálne pravidlo, skopírujte príklad alebo odkážte na uložený blok.",
+    "Cree una regla local, copie un ejemplo o referencie una definición guardada."
+  ],
+  "Manage reusable rules and groups. Examples and saved definitions are listed together.": [
+    "Wiederverwendbare Regeln und Gruppen verwalten. Vorlagen und gespeicherte Bausteine stehen in einer gemeinsamen Liste.",
+    "Gira regras e grupos reutilizáveis. Exemplos e definições guardadas surgem na mesma lista.",
+    "Управляйте правилами и группами. Примеры и сохранённые блоки показаны вместе.",
+    "Gestisci regole e gruppi riutilizzabili. Esempi e definizioni salvate sono nella stessa lista.",
+    "Gérez les règles et groupes réutilisables. Exemples et blocs enregistrés sont réunis.",
+    "Spravujte pravidlá a skupiny. Príklady a uložené bloky sú v jednom zozname.",
+    "Gestione reglas y grupos reutilizables. Los ejemplos y bloques guardados aparecen juntos."
+  ],
+  "Examples are cloned into independent local rules.": [
+    "Vorlagen werden als unabhängige lokale Kopien eingefügt.",
+    "Os exemplos são copiados para regras locais independentes.",
+    "Примеры вставляются как независимые локальные копии.",
+    "Gli esempi sono inseriti come copie locali indipendenti.",
+    "Les exemples sont insérés comme copies locales indépendantes.",
+    "Príklady sa vkladajú ako nezávislé lokálne kópie.",
+    "Los ejemplos se insertan como copias locales independientes."
+  ],
+  "Saved definitions are inserted as references. Editing them updates every reference.": [
+    "Gespeicherte Bausteine werden referenziert. Ihre Bearbeitung wirkt auf alle Referenzen.",
+    "Definições guardadas são inseridas como referências. A edição afeta todas as referências.",
+    "Сохранённые блоки вставляются ссылками. Изменения действуют на все ссылки.",
+    "Le definizioni salvate sono inserite come riferimenti. Le modifiche agiscono su tutti i riferimenti.",
+    "Les blocs enregistrés sont référencés. Leur modification affecte toutes les références.",
+    "Uložené bloky sa vkladajú ako odkazy. Úpravy ovplyvnia všetky odkazy.",
+    "Los bloques guardados se insertan como referencias. Su edición afecta a todas ellas."
+  ],
+  "Insert reference": [
+    "Referenz einfügen",
+    "Inserir referência",
+    "Вставить ссылку",
+    "Inserisci riferimento",
+    "Insérer la référence",
+    "Vložiť odkaz",
+    "Insertar referencia"
+  ],
+  "Insert copy": [
+    "Kopie einfügen",
+    "Inserir cópia",
+    "Вставить копию",
+    "Inserisci copia",
+    "Insérer la copie",
+    "Vložiť kópiu",
+    "Insertar copia"
+  ],
+  "Insert": [
+    "Einfügen",
+    "Inserir",
+    "Вставить",
+    "Inserisci",
+    "Insérer",
+    "Vložiť",
+    "Insertar"
   ]
 }

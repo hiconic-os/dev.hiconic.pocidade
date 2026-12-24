@@ -11,6 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+import {beginAccessRule,insertAccessRule} from './access-policy-navigation';
 import {tableAction} from './row-actions';
 import {saveAndShowRepositories} from "./repository-navigation";
 import {answerConfirmation} from "./confirmation";
@@ -30,10 +31,11 @@ test("creates a repository and exposes a distinct NPM section", async ({ page })
 });
 test("edits global rule order and keeps regex inputs usable", async ({ page }) => {
   await page.goto("/e2e.html#/maven"); await page.locator('details[data-package="administration"]>summary').click();await page.getByRole("link", { name: "Global access rules", exact:true }).click();
-  await page.getByRole("button", { name: "Add rule" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Global readers");
-  await page.getByLabel("Roles, separated by commas").pressSequentially("developer, ci");
-  await expect(page.getByLabel("Roles, separated by commas")).toHaveValue("developer, ci");
+  const rule=await beginAccessRule(page);
+  await rule.getByLabel("Name", { exact: true }).fill("Global readers");
+  await rule.getByLabel("Roles, separated by commas").pressSequentially("developer, ci");
+  await expect(rule.getByLabel("Roles, separated by commas")).toHaveValue("developer, ci");
+  await insertAccessRule(page);
   await page.getByRole("button", { name: "Save global rules" }).click();
   await expect(page.getByRole("status")).toContainText("Global rules saved");
 });
@@ -319,10 +321,11 @@ test("discards a late preview after selecting another file",async({page})=>{
 
 test("persists an explicit public audience without requiring a role",async({page})=>{
   await page.goto("/e2e.html#/security");
-  await page.getByRole("button",{name:"Add rule",exact:true}).click();
-  await page.getByLabel("Name",{exact:true}).fill("Public downloads");
-  await page.getByLabel("Everyone, including anonymous callers").check();
-  await expect(page.getByLabel("Roles, separated by commas")).toBeDisabled();
+  const rule=await beginAccessRule(page);
+  await rule.getByLabel("Name",{exact:true}).fill("Public downloads");
+  await rule.getByLabel("Everyone, including anonymous callers").check();
+  await expect(rule.getByLabel("Roles, separated by commas")).toBeDisabled();
+  await insertAccessRule(page);
   await page.getByRole("button",{name:"Save global rules",exact:true}).click();
   await expect(page.getByRole("status")).toContainText("Global rules saved");
   await expect(page.getByLabel("Everyone, including anonymous callers")).toBeChecked();
@@ -370,7 +373,7 @@ test("round-trips typed change source definitions without changing content filte
 
 
 test("preserves delete permission when saving and reopening an access rule",async({page})=>{
- await page.goto('/e2e.html#/maven');await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('delete-permission');await page.getByRole('tab',{name:'Access rules',exact:false}).click();await page.getByRole('button',{name:'Add rule',exact:true}).click();const rule=page.locator('.access-rule-fields');await rule.getByLabel('Name',{exact:true}).fill('administrators');await rule.getByLabel('Roles, separated by commas').fill('repo-admin');await rule.getByRole('checkbox',{name:'delete',exact:true}).check();await saveAndShowRepositories(page);await page.getByRole('row').filter({has:page.getByRole('cell',{name:'delete-permission',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(rule.getByRole('checkbox',{name:'delete',exact:true})).toBeChecked();
+ await page.goto('/e2e.html#/maven');await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('delete-permission');await page.getByRole('tab',{name:'Access rules',exact:false}).click();const draft=await beginAccessRule(page);const rule=page.locator('.access-rule-fields');await draft.getByLabel('Name',{exact:true}).fill('administrators');await draft.getByLabel('Roles, separated by commas').fill('repo-admin');await draft.getByRole('checkbox',{name:'delete',exact:true}).check();await insertAccessRule(page);await saveAndShowRepositories(page);await page.getByRole('row').filter({has:page.getByRole('cell',{name:'delete-permission',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(rule.getByRole('checkbox',{name:'delete',exact:true})).toBeChecked();
 });
 
 
@@ -379,9 +382,10 @@ test("separates repository settings and reorders named rules without losing the 
  await page.getByLabel('Name',{exact:true}).fill('ordered-rules');
  await page.getByRole('tab',{name:'Access rules'}).click();
  for(const name of ['Readers','Publishers','Administrators']){
-  await page.getByRole('button',{name:'Add rule',exact:true}).click();
-  await page.locator('.access-rule-fields').getByLabel('Name',{exact:true}).fill(name);
-  await page.getByLabel('Roles, separated by commas').fill('repo-admin');
+  const draft=await beginAccessRule(page);
+  await draft.getByLabel('Name',{exact:true}).fill(name);
+  await draft.getByLabel('Roles, separated by commas').fill('repo-admin');
+  await insertAccessRule(page);
  }
  const names=page.locator('.access-tree-row[draggable=true] .access-tree-label > span:first-of-type');
  await page.getByRole('button',{name:'Move rule up',exact:true}).click();
@@ -405,7 +409,7 @@ test("bounds repository tabs and independently scrolls rules and configuration",
  const config=page.locator('[data-repository-tab=configuration]:not([hidden])');await config.evaluate(el=>el.scrollTop=el.scrollHeight);
  expect(await config.evaluate(el=>el.scrollTop>0)).toBe(true);await expect(save).toBeInViewport();expect((await tabs.boundingBox())!.y).toBe(initial!.y);
  await page.getByRole('tab',{name:'Access rules'}).click();
- for(let i=0;i<14;i++){await page.getByRole('button',{name:'Add rule',exact:true}).click();await page.locator('.access-rule-fields').getByLabel('Name',{exact:true}).fill('Rule '+i);}
+ for(let i=0;i<14;i++){const draft=await beginAccessRule(page);await draft.getByLabel('Name',{exact:true}).fill('Rule '+i);await draft.getByLabel('Roles, separated by commas').fill('reader');await insertAccessRule(page);}
  const detail=page.locator('.access-rule-fields'),list=page.locator('.access-policy-tree');
  expect(await detail.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);expect(await list.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await detail.evaluate(el=>el.scrollTop=el.scrollHeight);await list.evaluate(el=>el.scrollTop=el.scrollHeight);

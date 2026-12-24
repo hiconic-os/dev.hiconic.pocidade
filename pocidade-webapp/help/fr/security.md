@@ -19,6 +19,8 @@ La lecture déléguée exige l’accord de la source pour le consommateur préci
 
 **Bibliothèque et composition :** Les règles globales précèdent automatiquement celles du dépôt ; la bibliothèque ne contient que des définitions. Une portée vide signifie disponibilité partout, sans application automatique. Ajouter ouvre un seul dialogue avec une pile de pages et un fil de navigation. La sélection propose directement nouvelles règles, groupes, exemples et blocs enregistrés ensemble. Les blocs enregistrés insèrent des références ; les exemples, des copies indépendantes. Les nouvelles règles et groupes restent d’abord des brouillons locaux. Un groupe peut rouvrir la sélection dans le même dialogue. Le retour abandonne seulement les brouillons quittés après confirmation et préserve la page parente. Enregistrer une copie dans la bibliothèque crée un bloc réutilisable en laissant la règle locale indépendante. Tout autoriser permet aussi publication, suppression et gestion anonymes sans arrêter l’évaluation.
 
+Le groupe ouvert est déjà le contexte de la page et n’apparaît pas comme racine supplémentaire. Cela vaut aussi pour les règles du dépôt. La liste commence par ses membres. Ajouter une règle vise toujours le groupe ouvert, indépendamment de la sélection. Pour ajouter dans un sous-groupe, ouvrez-le d’abord en modification.
+
 ---
 
 ### Sujets associés

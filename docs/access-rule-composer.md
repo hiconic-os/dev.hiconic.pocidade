@@ -20,3 +20,7 @@ Explicit library saves remain persisted even if the surrounding local compositio
 
 Global rights are a separate concern. This change retains their existing evaluation and initial
 administrator provisioning; being available globally in the library is not automatic application.
+
+The open group (including repository access configuration) is implicit: the list starts with
+its children, not a synthetic root row. Adding always targets that open group. A subgroup is
+opened as its own step to add members inside it. The group name remains in the page controls.

@@ -19,6 +19,8 @@ La lectura delegada requiere consentimiento del origen para el consumidor concre
 
 **Biblioteca y composición:** Las reglas globales preceden automáticamente a las del repositorio; la biblioteca solo guarda definiciones. Un ámbito vacío indica disponibilidad en todas partes, no aplicación automática. Añadir abre un único diálogo con una pila de páginas y una ruta de navegación. La selección ofrece nuevas reglas, grupos, ejemplos y bloques guardados juntos. Los bloques guardados insertan referencias y los ejemplos copias independientes. Las nuevas reglas y grupos empiezan como borradores locales. Un grupo puede reabrir la selección en el mismo diálogo. Volver descarta solo los borradores abandonados tras confirmar y conserva la página anterior. Guardar copia en la biblioteca crea un bloque reutilizable dejando independiente la regla local. Permitir todo admite publicación, eliminación y administración anónimas sin detener la evaluación.
 
+El grupo abierto ya es el contexto de la página y no aparece como una raíz adicional. También se aplica a las reglas del repositorio. La lista empieza por sus miembros. Añadir regla siempre se dirige al grupo abierto, independientemente de la selección. Para añadir en un subgrupo, ábralo primero para editarlo.
+
 ---
 
 ### Temas relacionados

@@ -19,6 +19,8 @@ Delegiertes Lesen benötigt die Freigabe der Quelle für den konkreten Verbrauch
 
 **Vorrat und Zusammenstellung:** Globale Regeln gelten automatisch vor den Repository-Regeln; der Vorrat enthält dagegen nur Bausteine. Eine leere Repository-Bindung bedeutet Verfügbarkeit überall, keine automatische Anwendung. Beim Hinzufügen öffnet sich ein einziger Dialog mit einem Seitenstack und Breadcrumb. Die Auswahl bietet direkt neue Einzelregeln, neue Gruppen sowie Vorlagen und gespeicherte Bausteine in einer gemeinsamen Liste. Gespeicherte Bausteine werden als Referenz eingefügt, Vorlagen als unabhängige Kopie. Neue Regeln und Gruppen bleiben zunächst lokale Entwürfe. Eine Gruppe kann erneut die Auswahl öffnen; dabei bleibt es derselbe Dialog. Zurück und Breadcrumb verwerfen nach Bestätigung nur die verlassenen Entwürfe und erhalten den Zustand der übergeordneten Seite. Erst „Kopie im Vorrat speichern“ legt einen wiederverwendbaren Baustein an; die lokale Regel bleibt unabhängig. Die Vorlage „Alles erlauben“ umfasst auch anonymes Veröffentlichen, Löschen und Verwalten, beendet aber die Auswertung nicht.
 
+Die geöffnete Gruppe ist bereits der Seitenkontext und erscheint nicht zusätzlich als Wurzelknoten. Das gilt auch für die Zugriffsregeln eines Repositories. Die Liste beginnt direkt mit ihren Einträgen. „Regel hinzufügen“ fügt stets zur geöffneten Gruppe hinzu, unabhängig von der Auswahl. Zum Einfügen in eine Untergruppe zuerst diese bearbeiten und dort hinzufügen.
+
 ---
 
 ### Verwandte Themen

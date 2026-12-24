@@ -19,6 +19,8 @@ Delegated reading requires both source consent for the specific consumer and opt
 
 **Library and composition:** Global rules automatically precede repository rules; the library only holds reusable definitions. An empty repository scope means availability everywhere, not automatic application. Adding a rule opens one dialog with a page stack and breadcrumb. Its pivot directly offers new single rules, new groups, examples and saved definitions together. Saved definitions insert references; examples insert independent copies. New rules and groups initially remain local drafts. A group can reopen the same pivot in the same modal. Back and breadcrumb discard only the abandoned drafts after confirmation, preserving the parent page state. Only Save copy in library creates a reusable entry; the local rule stays independent. Allow everything also permits anonymous publishing, deletion and management, without stopping evaluation.
 
+The open group is already the page context and is not shown again as a root node. This also applies to repository access rules. The list starts directly with its members. Add rule always targets the open group, independently of selection. To add inside a subgroup, first open that subgroup for editing.
+
 ---
 
 ### Related topics

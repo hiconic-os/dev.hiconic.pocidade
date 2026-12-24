@@ -19,6 +19,8 @@ Delegované čítanie vyžaduje súhlas zdroja pre konkrétneho odberateľa a za
 
 **Knižnica a zostavenie:** Globálne pravidlá automaticky predchádzajú pravidlám repozitára; knižnica len uchováva definície. Prázdny rozsah znamená dostupnosť všade, nie automatické použitie. Pridanie otvorí jeden dialóg so zásobníkom stránok a navigačnou cestou. Výber priamo ponúka nové pravidlá, skupiny, príklady a uložené bloky spolu. Uložené bloky sa vkladajú ako odkazy, príklady ako nezávislé kópie. Nové pravidlá a skupiny sú najprv lokálne koncepty. Skupina môže znova otvoriť výber v rovnakom dialógu. Návrat po potvrdení zahodí len opustené koncepty a zachová nadradenú stránku. Uložiť kópiu do knižnice vytvorí znovupoužiteľný blok, lokálne pravidlo zostane nezávislé. Povoliť všetko povoľuje aj anonymné publikovanie, mazanie a správu bez ukončenia vyhodnotenia.
 
+Otvorená skupina už tvorí kontext stránky a nezobrazuje sa znova ako koreň. Platí to aj pre pravidlá repozitára. Zoznam začína jej členmi. Pridať pravidlo smeruje vždy do otvorenej skupiny nezávisle od výberu. Pre pridanie do podskupiny ju najprv otvorte na úpravu.
+
 ---
 
 ### Súvisiace témy

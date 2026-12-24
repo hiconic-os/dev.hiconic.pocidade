@@ -19,6 +19,8 @@ La lettura delegata richiede il consenso della sorgente per lo specifico utilizz
 
 **Libreria e composizione:** Le regole globali precedono automaticamente quelle del repository; la libreria conserva solo definizioni. Un ambito vuoto indica disponibilità ovunque, non applicazione automatica. Aggiungere apre un solo dialogo con pagine impilate e percorso di navigazione. La scelta offre nuove regole, gruppi, esempi e definizioni salvate insieme. Le definizioni salvate inseriscono riferimenti, gli esempi copie indipendenti. Nuove regole e gruppi restano inizialmente bozze locali. Un gruppo può riaprire la scelta nello stesso dialogo. Tornare indietro scarta solo le bozze abbandonate dopo conferma, preservando la pagina precedente. Salva copia nella libreria crea una definizione riutilizzabile lasciando indipendente la regola locale. Consenti tutto permette anche pubblicazione, eliminazione e gestione anonime, senza terminare la valutazione.
 
+Il gruppo aperto è già il contesto della pagina e non compare come nodo radice aggiuntivo. Vale anche per le regole del repository. La lista parte dai suoi elementi. Aggiungi regola agisce sempre sul gruppo aperto, indipendentemente dalla selezione. Per aggiungere in un sottogruppo, aprilo prima in modifica.
+
 ---
 
 ### Argomenti correlati

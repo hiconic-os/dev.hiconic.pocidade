@@ -19,6 +19,8 @@ A leitura delegada requer consentimento da origem para o consumidor específico 
 
 **Biblioteca e composição:** As regras globais antecedem automaticamente as regras do repositório; a biblioteca contém apenas definições. Sem âmbito de repositório, uma definição fica disponível em todo o lado, sem aplicação automática. Adicionar abre um único diálogo com páginas empilhadas e percurso de navegação. A seleção oferece novas regras, novos grupos, exemplos e definições guardadas na mesma lista. Definições guardadas inserem referências; exemplos inserem cópias independentes. Novas regras e grupos começam como rascunhos locais. Um grupo pode abrir novamente a seleção no mesmo diálogo. Voltar descarta apenas os rascunhos abandonados após confirmação, preservando a página anterior. Guardar cópia na biblioteca cria um bloco reutilizável e mantém a regra local independente. Permitir tudo inclui publicação, eliminação e gestão anónimas, sem terminar a avaliação.
 
+O grupo aberto já é o contexto da página e não aparece novamente como raiz. Isto também se aplica às regras do repositório. A lista começa nos seus membros. Adicionar regra aponta sempre para o grupo aberto, independentemente da seleção. Para adicionar num subgrupo, abra-o primeiro para edição.
+
 ---
 
 ### Tópicos relacionados

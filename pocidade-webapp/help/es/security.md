@@ -19,6 +19,8 @@ La lectura delegada requiere consentimiento del origen para el consumidor concre
 
 **¿Dónde se gestiona el acceso?** Las reglas globales se evalúan automáticamente antes de las de cada repositorio. La biblioteca solo contiene bloques reutilizables: guardarlos no activa permisos. Sin repositorio están disponibles en todas partes; con uno, solo allí. Las referencias siguen vinculadas; las copias son independientes. Los grupos con nombre conservan el orden de evaluación; los vacíos no tienen efecto. La plantilla «Permitir todo» también permite publicar, eliminar y administrar de forma anónima. No termina la evaluación: las reglas posteriores pueden sustituirla. Publicar incluye subir partes de artefactos.
 
+La biblioteca distingue **Bloques guardados** y **Ejemplos incluidos** por su uso, no por su almacenamiento. Las reglas individuales y grupos guardados se pueden referenciar o copiar; los ejemplos son puntos de partida. El selector muestra primero una vista previa no editable. Nueva regla y Nuevo grupo abren editores distintos. Una regla individual tiene su formulario sin un grupo artificial. Editar una regla hija abre otro nivel: Aplicar devuelve los cambios al borrador del grupo y Cancelar los descarta. Personalizar copia no modifica el bloque guardado. Una copia sin guardar no puede referenciarse.
+
 ---
 
 ### Temas relacionados

@@ -9223,5 +9223,230 @@
     "Nom et disponibilité",
     "Názov a dostupnosť",
     "Nombre y disponibilidad"
+  ],
+  "Saved building blocks": [
+    "Gespeicherte Bausteine",
+    "Blocos guardados",
+    "Сохранённые блоки",
+    "Blocchi salvati",
+    "Blocs enregistrés",
+    "Uložené bloky",
+    "Bloques guardados"
+  ],
+  "Saved building block": [
+    "Gespeicherter Baustein",
+    "Bloco guardado",
+    "Сохранённый блок",
+    "Blocco salvato",
+    "Bloc enregistré",
+    "Uložený blok",
+    "Bloque guardado"
+  ],
+  "Built-in examples": [
+    "Mitgelieferte Beispiele",
+    "Exemplos incluídos",
+    "Встроенные примеры",
+    "Esempi inclusi",
+    "Exemples fournis",
+    "Dodané príklady",
+    "Ejemplos incluidos"
+  ],
+  "Built-in example": [
+    "Mitgeliefertes Beispiel",
+    "Exemplo incluído",
+    "Встроенный пример",
+    "Esempio incluso",
+    "Exemple fourni",
+    "Dodaný príklad",
+    "Ejemplo incluido"
+  ],
+  "Single rule": [
+    "Einzelregel",
+    "Regra individual",
+    "Отдельное правило",
+    "Regola singola",
+    "Règle individuelle",
+    "Samostatné pravidlo",
+    "Regla individual"
+  ],
+  "New group": [
+    "Neue Gruppe",
+    "Novo grupo",
+    "Новая группа",
+    "Nuovo gruppo",
+    "Nouveau groupe",
+    "Nová skupina",
+    "Nuevo grupo"
+  ],
+  "Edit rule": [
+    "Regel bearbeiten",
+    "Editar regra",
+    "Изменить правило",
+    "Modifica regola",
+    "Modifier la règle",
+    "Upraviť pravidlo",
+    "Editar regla"
+  ],
+  "Edit rule group": [
+    "Regelgruppe bearbeiten",
+    "Editar grupo de regras",
+    "Изменить группу правил",
+    "Modifica gruppo di regole",
+    "Modifier le groupe de règles",
+    "Upraviť skupinu pravidiel",
+    "Editar grupo de reglas"
+  ],
+  "Edit reference": [
+    "Referenz bearbeiten",
+    "Editar referência",
+    "Изменить ссылку",
+    "Modifica riferimento",
+    "Modifier la référence",
+    "Upraviť odkaz",
+    "Editar referencia"
+  ],
+  "Edit reusable group": [
+    "Gespeicherte Regelgruppe bearbeiten",
+    "Editar grupo reutilizável",
+    "Изменить сохранённую группу",
+    "Modifica gruppo riutilizzabile",
+    "Modifier le groupe enregistré",
+    "Upraviť uloženú skupinu",
+    "Editar grupo guardado"
+  ],
+  "Edit reusable rule": [
+    "Gespeicherte Regel bearbeiten",
+    "Editar regra reutilizável",
+    "Изменить сохранённое правило",
+    "Modifica regola riutilizzabile",
+    "Modifier la règle enregistrée",
+    "Upraviť uložené pravidlo",
+    "Editar regla guardada"
+  ],
+  "New reusable group": [
+    "Neue gespeicherte Regelgruppe",
+    "Novo grupo reutilizável",
+    "Новая сохраняемая группа",
+    "Nuovo gruppo riutilizzabile",
+    "Nouveau groupe enregistré",
+    "Nová uložená skupina",
+    "Nuevo grupo guardado"
+  ],
+  "New reusable rule": [
+    "Neue gespeicherte Regel",
+    "Nova regra reutilizável",
+    "Новое сохраняемое правило",
+    "Nuova regola riutilizzabile",
+    "Nouvelle règle enregistrée",
+    "Nové uložené pravidlo",
+    "Nueva regla guardada"
+  ],
+  "Choose access rules": [
+    "Zugriffsregeln auswählen",
+    "Escolher regras de acesso",
+    "Выбрать правила доступа",
+    "Scegli regole di accesso",
+    "Choisir les règles d’accès",
+    "Vybrať prístupové pravidlá",
+    "Elegir reglas de acceso"
+  ],
+  "No roles selected": [
+    "Keine Rollen ausgewählt",
+    "Nenhum papel selecionado",
+    "Роли не выбраны",
+    "Nessun ruolo selezionato",
+    "Aucun rôle sélectionné",
+    "Nie sú vybrané roly",
+    "Sin roles seleccionados"
+  ],
+  "Evaluation": [
+    "Auswertung",
+    "Avaliação",
+    "Вычисление",
+    "Valutazione",
+    "Évaluation",
+    "Vyhodnotenie",
+    "Evaluación"
+  ],
+  "Independent copy": [
+    "Unabhängige Kopie",
+    "Cópia independente",
+    "Независимая копия",
+    "Copia indipendente",
+    "Copie indépendante",
+    "Nezávislá kópia",
+    "Copia independiente"
+  ],
+  "Customize copy": [
+    "Kopie anpassen",
+    "Adaptar cópia",
+    "Настроить копию",
+    "Personalizza copia",
+    "Adapter la copie",
+    "Prispôsobiť kópiu",
+    "Personalizar copia"
+  ],
+  "Changes are applied to the parent only when confirmed.": [
+    "Änderungen werden erst mit „Übernehmen“ in die übergeordnete Ebene übernommen.",
+    "As alterações só passam ao nível anterior após confirmação.",
+    "Изменения попадут на предыдущий уровень только после подтверждения.",
+    "Le modifiche passano al livello precedente solo dopo conferma.",
+    "Les modifications passent au niveau précédent après confirmation.",
+    "Zmeny sa prenesú na predchádzajúcu úroveň až po potvrdení.",
+    "Los cambios pasan al nivel anterior solo tras confirmar."
+  ],
+  "Choose a saved building block or start from an example. Edit in a separate step.": [
+    "Gespeicherten Baustein wählen oder mit einem Beispiel beginnen. Die Bearbeitung öffnet eine eigene Ebene.",
+    "Escolha um bloco guardado ou comece com um exemplo. A edição abre um nível separado.",
+    "Выберите сохранённый блок или пример. Редактирование открывается отдельно.",
+    "Scegli un blocco salvato o parti da un esempio. La modifica si apre separatamente.",
+    "Choisissez un bloc enregistré ou un exemple. La modification s’ouvre séparément.",
+    "Vyberte uložený blok alebo začnite príkladom. Úprava sa otvorí samostatne.",
+    "Elija un bloque guardado o un ejemplo. La edición se abre por separado."
+  ],
+  "Saving here does not apply the rules to any repository.": [
+    "Das Speichern im Vorrat aktiviert die Regeln in keinem Repository.",
+    "Guardar aqui não aplica as regras a nenhum repositório.",
+    "Сохранение здесь не применяет правила к репозиториям.",
+    "Salvare qui non applica le regole ad alcun repository.",
+    "Enregistrer ici n’applique les règles à aucun dépôt.",
+    "Uloženie tu neuplatní pravidlá v žiadnom repozitári.",
+    "Guardar aquí no aplica las reglas a ningún repositorio."
+  ],
+  "Select a rule or group to preview it, or create one.": [
+    "Regel oder Gruppe für die Vorschau auswählen oder neu anlegen.",
+    "Escolha uma regra ou grupo para pré-visualizar, ou crie um.",
+    "Выберите правило или группу для просмотра либо создайте новое.",
+    "Seleziona una regola o un gruppo per l’anteprima oppure creane uno.",
+    "Sélectionnez une règle ou un groupe pour l’aperçu, ou créez-en un.",
+    "Vyberte pravidlo alebo skupinu na náhľad, alebo vytvorte nové.",
+    "Seleccione una regla o grupo para ver su vista previa, o cree uno."
+  ],
+  "Examples are starting points for independent copies.": [
+    "Beispiele dienen als Ausgangspunkt für unabhängige Kopien.",
+    "Os exemplos são pontos de partida para cópias independentes.",
+    "Примеры служат основой для независимых копий.",
+    "Gli esempi sono punti di partenza per copie indipendenti.",
+    "Les exemples servent de base à des copies indépendantes.",
+    "Príklady slúžia ako základ pre nezávislé kópie.",
+    "Los ejemplos son puntos de partida para copias independientes."
+  ],
+  "Saved rules and groups can be referenced or copied.": [
+    "Gespeicherte Regeln und Gruppen können referenziert oder kopiert werden.",
+    "Regras e grupos guardados podem ser referenciados ou copiados.",
+    "На сохранённые правила и группы можно ссылаться или копировать их.",
+    "Regole e gruppi salvati possono essere referenziati o copiati.",
+    "Les règles et groupes enregistrés peuvent être référencés ou copiés.",
+    "Na uložené pravidlá a skupiny možno odkazovať alebo ich kopírovať.",
+    "Las reglas y grupos guardados se pueden referenciar o copiar."
+  ],
+  "This copy is not saved in the library. It will be inserted into the current configuration.": [
+    "Diese Kopie ist nicht im Vorrat gespeichert. Sie wird in die aktuelle Konfiguration eingefügt.",
+    "Esta cópia não está guardada na biblioteca. Será inserida na configuração atual.",
+    "Эта копия не сохранена в библиотеке. Она будет вставлена в текущую конфигурацию.",
+    "Questa copia non è salvata nella libreria. Verrà inserita nella configurazione corrente.",
+    "Cette copie n’est pas enregistrée dans la bibliothèque. Elle sera insérée dans la configuration actuelle.",
+    "Táto kópia nie je uložená v knižnici. Vloží sa do aktuálnej konfigurácie.",
+    "Esta copia no está guardada en la biblioteca. Se insertará en la configuración actual."
   ]
 }

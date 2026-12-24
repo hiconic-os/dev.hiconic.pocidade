@@ -19,6 +19,8 @@ Delegované čítanie vyžaduje súhlas zdroja pre konkrétneho odberateľa a za
 
 **Kde sa spravuje prístup?** Globálne pravidlá sa automaticky vyhodnocujú pred pravidlami každého repozitára. Knižnica obsahuje len znovupoužiteľné bloky: uloženie neaktivuje oprávnenia. Bez repozitára je blok dostupný všade, s repozitárom len v ňom. Odkazy zostávajú prepojené, kópie sú nezávislé. Pomenované skupiny zachovávajú poradie vyhodnotenia; prázdne nemajú účinok. Šablóna „Povoliť všetko“ povoľuje aj anonymné publikovanie, mazanie a správu. Neukončuje vyhodnotenie: neskoršie pravidlá ju môžu prepísať. Publikovanie zahŕňa nahrávanie častí artefaktov.
 
+Knižnica rozlišuje **Uložené bloky** a **Dodané príklady** podľa použitia, nie uloženia. Na uložené pravidlá a skupiny možno odkazovať alebo ich kopírovať; príklady sú základom kópií. Výber najprv ukáže náhľad bez úprav. Nové pravidlo a Nová skupina otvoria rôzne editory. Samostatné pravidlo má vlastný formulár bez umelej skupiny. Úprava podradeného pravidla otvorí ďalšiu úroveň: Použiť prenesie zmeny do konceptu skupiny, Zrušiť ich zahodí. Prispôsobenie kópie nemení uložený blok. Na neuloženú kópiu nemožno odkazovať.
+
 ---
 
 ### Súvisiace témy

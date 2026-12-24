@@ -19,6 +19,8 @@ Delegated reading requires both source consent for the specific consumer and opt
 
 **Where is access managed?** Global access rules automatically run before each repository’s rules. Reusable access policies are only building blocks: saving one does not activate permissions. An unscoped block is available everywhere; a repository-scoped block is available only there. References stay linked; copies are independent. Named rule groups organize the same evaluation order; empty groups have no effect. The “Allow everything” template also permits anonymous publishing, deletion and management. It does not stop evaluation, so later rules can override it. Publishing includes uploading artifact parts.
 
+The library distinguishes **Saved building blocks** from **Built-in examples**. This describes use, not storage: saved single rules and groups can be referenced or independently copied; examples are copy starting points. The chooser first shows a read-only preview. “New rule” and “New group” open different editors. A single rule has its own form without an artificial group. Editing a child rule opens a separate layer; Apply returns changes to the group draft, while Cancel discards them. Customize copy changes only the value to be inserted, not the saved building block. An unsaved copy cannot be referenced.
+
 ---
 
 ### Related topics

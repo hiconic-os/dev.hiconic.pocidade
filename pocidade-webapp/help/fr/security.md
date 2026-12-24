@@ -19,6 +19,8 @@ La lecture déléguée exige l’accord de la source pour le consommateur préci
 
 **Où gérer les accès ?** Les règles globales s’appliquent automatiquement avant celles de chaque dépôt. La bibliothèque contient seulement des blocs réutilisables : les enregistrer n’active aucun droit. Sans dépôt défini, un bloc est disponible partout ; sinon, uniquement dans ce dépôt. Les références restent liées ; les copies sont indépendantes. Les groupes nommés conservent l’ordre d’évaluation ; un groupe vide est sans effet. Le modèle « Tout autoriser » permet aussi de publier, supprimer et gérer anonymement. Il ne termine pas l’évaluation : des règles ultérieures peuvent le remplacer. Publier comprend le téléversement des parties d’artefacts.
 
+La bibliothèque distingue **Blocs enregistrés** et **Exemples fournis** selon leur utilisation, pas leur stockage. Les règles individuelles et groupes enregistrés peuvent être référencés ou copiés ; les exemples servent de base aux copies. Le sélecteur présente d’abord un aperçu non modifiable. Nouvelle règle et Nouveau groupe ouvrent des éditeurs différents. Une règle individuelle possède son formulaire sans groupe artificiel. Modifier une règle enfant ouvre un autre niveau : Appliquer transmet les modifications au brouillon du groupe, Annuler les abandonne. Adapter la copie ne modifie pas le bloc enregistré. Une copie non enregistrée ne peut pas être référencée.
+
 ---
 
 ### Sujets associés

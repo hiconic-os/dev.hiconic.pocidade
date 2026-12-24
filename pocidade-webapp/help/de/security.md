@@ -19,6 +19,8 @@ Delegiertes Lesen benötigt die Freigabe der Quelle für den konkreten Verbrauch
 
 **Wo werden Rechte verwaltet?** Globale Zugriffsregeln gelten automatisch vor den Regeln jedes Repositories. Der Zugriffsregel-Vorrat enthält dagegen nur Bausteine: Speichern dort aktiviert keine Rechte. Ohne Repository-Bindung ist ein Baustein überall verfügbar; mit Bindung nur im betreffenden Repository. Eine Referenz bleibt mit dem Baustein verbunden, eine Kopie ist unabhängig. Regelgruppen dienen der benannten Gliederung und ändern die Auswertungslogik nicht; leere Gruppen haben keine Wirkung. Die Vorlage „Alles erlauben“ umfasst auch anonymes Veröffentlichen, Löschen und Verwalten. Sie beendet die Auswertung nicht, spätere Regeln können sie überschreiben. Veröffentlichen umfasst das Hochladen von Artifact-Parts.
 
+Im Vorrat unterscheiden wir **Gespeicherte Bausteine** und **Mitgelieferte Beispiele**. Entscheidend ist die Verwendung, nicht der Speicherort: Gespeicherte Einzelregeln und Regelgruppen lassen sich referenzieren oder unabhängig kopieren. Beispiele sind Kopierausgangspunkte. Der Chooser zeigt zunächst eine nicht editierbare Vorschau. „Neue Regel“ und „Neue Gruppe“ öffnen unterschiedliche Editoren. Einzelregeln besitzen ein Regelformular ohne künstliche Gruppe. In einer Gruppe öffnet die Bearbeitung einer Einzelregel eine eigene Ebene; „Übernehmen“ überträgt die Änderung in den Gruppenentwurf, Abbrechen verwirft sie. „Kopie anpassen“ verändert nur die einzufügende Kopie, nicht den gespeicherten Baustein. Eine solche ungespeicherte Kopie kann nicht referenziert werden.
+
 ---
 
 ### Verwandte Themen

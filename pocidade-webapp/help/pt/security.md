@@ -19,6 +19,8 @@ A leitura delegada requer consentimento da origem para o consumidor específico 
 
 **Onde se gere o acesso?** As regras globais são aplicadas automaticamente antes das regras de cada repositório. As políticas reutilizáveis são apenas blocos: guardá-las não ativa permissões. Sem repositório definido, estão disponíveis em todo o lado; com repositório, apenas nesse. As referências permanecem ligadas; as cópias são independentes. Grupos nomeados organizam a mesma ordem de avaliação; grupos vazios não têm efeito. O modelo «Permitir tudo» permite também publicar, eliminar e gerir anonimamente. Não termina a avaliação; regras posteriores podem substituí-lo. Publicar inclui carregar partes de artefactos.
 
+A biblioteca distingue **Blocos guardados** de **Exemplos incluídos**. A diferença é de utilização: regras e grupos guardados podem ser referenciados ou copiados; exemplos são pontos de partida para cópias. O seletor mostra primeiro uma pré-visualização sem edição. Nova regra e Novo grupo abrem editores distintos. Uma regra individual tem formulário próprio, sem grupo artificial. Editar uma regra de um grupo abre outro nível: Aplicar devolve as alterações ao rascunho do grupo; Cancelar descarta-as. Adaptar cópia só altera o valor a inserir, não o bloco guardado. Cópias não guardadas não podem ser referenciadas.
+
 ---
 
 ### Tópicos relacionados

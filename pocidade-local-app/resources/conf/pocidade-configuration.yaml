@@ -4,10 +4,6 @@ storageId: pocidade-parts
 resourceSourceModelNames:
 - com.braintribe.gm:basic-resource-model
 
-# Bootstrap only: later changes belong to Global access rules in the administration.
-initialRepositoryAdminRoles:
-- repo-admin
-- admin
 
 # Local disposable cache, independent of JDBC blob storage. Keep this outside git.
 payloadCacheDirectory: "${canonicalPath('../../../../../runtime/pocidade-local/payload-cache')}"

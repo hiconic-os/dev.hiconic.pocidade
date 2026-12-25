@@ -22,7 +22,8 @@ export function createWorkspace(props:{route:()=>string;enabled:()=>boolean;befo
   function params(route:string) { return new URLSearchParams(route.split("?")[1] || ""); }
   function routeFor(route:string,tab?:string) {
     const p=params(route); p.delete("tab"); if(tab) p.set("tab",tab); p.sort();
-    const path=route.split("?")[0].replace(/^#\/?/, "").replace(/\/$/, "");
+    const requestedPath=route.split("?")[0].replace(/^#\/?/, "").replace(/\/$/, "");
+    const path=requestedPath==="security"?"access-policies":requestedPath;
     return "#/"+(path||"maven")+(p.size?"?"+p.toString():"");
   }
   function title(tab:WorkspaceTab) {
@@ -42,7 +43,6 @@ export function createWorkspace(props:{route:()=>string;enabled:()=>boolean;befo
     if(path==="#/deletions")return t(p.get("upstream")==="1"?"Upstream cleanup":"Deletion")+(p.get("repo")?" · "+p.get("repo"):"");
     if(path==="#/operations")return t("Operations");
     if(path==="#/caches")return t("Memory caches");
-    if(path==="#/security")return t("Access rules");
     if(path.startsWith("#/npm"))return path.includes("repositories")?t("NPM repositories"):t("NPM search");
     if(p.get("detail")==="artifact")return `${artifact || t("Artifact")} · ${t("overview")}`;
     if(p.get("detail")==="1") return `${artifact || t("Artifact")} · ${version || ""}`;

@@ -11,12 +11,26 @@ credentials and payload bytes are retained. A fresh schema is not required.
    fills SQL NULLs in the new delegate and view-base `useDelegatedAccess` columns with `false`
    before Hibernate can load existing rows. Explicit consent values remain unchanged. Do not mix old and new
    application versions for writes: old applications do not understand the new policy root.
-3. Startup converts legacy global and repository rule lists under the existing distributed
-   database mutation lock. Conversion and revision increments commit in one transaction.
-4. A non-null access-policy root marks conversion complete. Restarting or running the conversion
-   again leaves the root, revision and existing artifact data unchanged.
-5. Existing regex selectors retain their exact full-match meaning in migrated rules. They can be
-   replaced explicitly with conditions written in the shared selection language.
+3. Startup converts legacy rule lists under the existing distributed database mutation lock.
+   Former global rules are copied into a named library group and explicitly referenced before
+   the existing policy of each repository present during migration. Order and terminal behavior
+   remain intact. Repository/artifact IDs, credentials and payloads are preserved.
+4. The former global policy is cleared in the same transaction. The internal RepositorySecurity
+   row remains only as the library revision/invalidation epoch. Repeating startup does not add
+   more references or restore deleted grants. Newly created repositories never inherit this group.
+5. Existing regex selectors retain their exact full-match meaning. They can be replaced explicitly
+   with shared-language conditions. No database reset or additional schema column is required.
+
+## Configuration recovery
+
+Platform `repo-admin` and the platform's configured administrator roles may always read and repair
+repository configuration, including its access policy, credentials and reusable policy definitions.
+This check precedes policy/delegation compilation so a broken graph cannot lock out its repair.
+It does not bypass browsing, downloads, uploads, artifact deletion, upstream deletion or operation
+permissions. A sync/import still needs the ordinary repository management permission; deletion
+also needs delete permission. Administrative configuration mutations are audited without secrets.
+The old `initialRepositoryAdminRoles` setting is ignored; it no longer bootstraps content grants.
+The retired Get/UpdateRepositorySecurity API returns UnsupportedOperation.
 
 Rollback after new policies have been edited requires the DB backup: old applications cannot
 represent nested policies or terminal decisions. Do not roll back only the application image.
@@ -45,7 +59,7 @@ A snapshot resolves references, parses conditions and compiles patterns once. It
 a persistence session or load resource payloads. Normal checks scan compiled instructions with
 the current caller roles and address; they do not issue DB queries or parse expressions.
 
-Keys include repository identity, repository revision, persisted global security revision and
+Keys include repository identity, repository revision, persisted policy-library revision and
 local invalidation epoch. Shared policy changes, or changes to selection rules used by policies,
 bump the persisted security revision in the same transaction. Existing cluster configuration
 notifications invalidate the compiled snapshots and read-scope proofs. Actor-specific permissions

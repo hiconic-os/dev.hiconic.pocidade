@@ -222,7 +222,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
         var administration=new RepositoryAdministration(
                 this::repositorySession,
                 repositoryMutationLock());
-        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.provisionSecurity(configuration().getInitialRepositoryAdminRoles());administration.migrateAccessPolicies();});
+        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.migrateAccessPolicies();});
         processor.setResolutionOperations(resolutionOperations());return processor;
     }
     @Managed private dev.hiconic.pocidade.processing.ResolutionOperations resolutionOperations(){
@@ -243,7 +243,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             () -> platform.auth().roleAuthorization().securityActive(),
             repositoryMutationLock(),
             () -> platform.serviceProcessing().systemEvaluator());
-        browser.setGraphLoader(graphLoader());browser.setConfiguration(configuration());browser.setMemory(repositoryMemory(),cacheNotifications());com.braintribe.wire.api.scope.InstanceConfiguration.currentInstance().onDestroy(browser::closeSync);return browser;
+        browser.setConfigurationAdministratorRoles(platform.auth().roleAuthorization().adminRoles());browser.setGraphLoader(graphLoader());browser.setConfiguration(configuration());browser.setMemory(repositoryMemory(),cacheNotifications());com.braintribe.wire.api.scope.InstanceConfiguration.currentInstance().onDestroy(browser::closeSync);return browser;
     }
 
     private com.braintribe.model.processing.session.api.persistence.PersistenceGmSession repositorySession(){return cacheNotifications().watch(access.systemSessionFactory().newSession(configuration().getAccessId()));}

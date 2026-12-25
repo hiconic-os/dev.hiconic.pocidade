@@ -44,6 +44,10 @@ public class ArtifactBrowser {
     private final BooleanSupplier securityActive;
     private final Lock mutationLock;
     private final Supplier<Evaluator<ServiceRequest>> storageEvaluator;
+    private Set<String> configurationAdministratorRoles=Set.of("repo-admin","admin");
+    /** Platform roles only; this exemption never participates in content authorization. */
+    public void setConfigurationAdministratorRoles(Set<String> roles){var values=new HashSet<>(roles);values.add("repo-admin");configurationAdministratorRoles=Set.copyOf(values);}
+    boolean configurationAdministrator(Set<String> roles){return unrestricted()||roles.stream().anyMatch(configurationAdministratorRoles::contains);}
     private RepositoryGraphLoader graphLoader;
     public void setGraphLoader(RepositoryGraphLoader value){graphLoader=value;if(freshness!=null)freshness.setGraphLoader(value);}
     private ResourceSourceAccess resourceSources;
@@ -623,7 +627,6 @@ public class ArtifactBrowser {
         boolean requiresMetadataProjection(){return definition || virtual || paths.values().stream().flatMap(List::stream).anyMatch(branch->!branch.filters().isEmpty());}
         final Map<String,Repository> entrypoints;
         final Map<String, Repository> owners = new LinkedHashMap<>();
-        final List<RepositoryRule> global;
         final Set<String> roles; final boolean unrestricted; final boolean definition;
         final Map<String,CompiledRepositoryView> viewResults;
         // Thread-confined, request-owned selections only. Cached snapshots are never handed
@@ -636,8 +639,7 @@ public class ArtifactBrowser {
         Scope(PersistenceGmSession session,String filter,Set<String> roles,boolean unrestricted,boolean definition){this(session,filter,roles,unrestricted,definition,Map.of());}
         Scope(PersistenceGmSession session,String filter,Set<String> roles,boolean unrestricted,boolean definition,Map<String,CompiledRepositoryView> viewResults){this(session,filter,roles,unrestricted,definition,viewResults,null);}
         final RepositoryGraphLoader graphs;
-        AccessPolicyNode globalAccessPolicy;
-        long globalPolicyRevision;
+        long policyLibraryRevision;
         Map<String,AccessPolicyNode> accessPolicies=new HashMap<>();
         Map<String,AccessPolicySnapshot> accessLookups=new HashMap<>();
         Set<String> accessErrors=new HashSet<>();
@@ -662,10 +664,7 @@ public class ArtifactBrowser {
             if(graphs!=null)repos=graphs.repositories(session,repos);
             var entries=new HashMap<String,Repository>();for(var repo:repos)entries.put(repo.getName(),repo);entrypoints=Map.copyOf(entries);
             List<RepositorySecurity> policies = readQueries().entities(EntityQueryBuilder.from(RepositorySecurity.T).where().property(RepositorySecurity.key).eq("global").done()).list();
-            if(graphs!=null)policies=graphs.security(session,policies);
-            global = policies.isEmpty() ? List.of() : policies.get(0).getRules();
-            globalPolicyRevision=policies.isEmpty()?0:policies.get(0).getRevision();
-            globalAccessPolicy=policies.isEmpty()||policies.get(0).getAccessPolicy()==null?AccessPolicyEvaluator.legacy(global):policies.get(0).getAccessPolicy();
+            policyLibraryRevision=policies.isEmpty()?0:policies.get(0).getRevision();
             var allPolicyRepositories=new HashMap<String,Repository>();for(var repo:repos)allPolicyRepositories.put(repo.getName(),repo);
             for(var repo:repos)accessPolicies.put(repo.getName(),repo.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repo.getRules()):repo.getAccessPolicy());
 
@@ -676,7 +675,7 @@ public class ArtifactBrowser {
                 else if (repositoryMatches.test(repo.getName())) {virtual|=RepositoryNatures.composite(repo)!=null || RepositoryNatures.view(repo)!=null;collect(repo, List.of(), List.of());}
             }
             for(var branches:paths.values())for(var branch:branches)for(var repo:branch.repositories()){allPolicyRepositories.put(repo.getName(),repo);accessPolicies.computeIfAbsent(repo.getName(),key->repo.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repo.getRules()):repo.getAccessPolicy());}
-            if(!unrestricted)for(var entry:accessPolicies.entrySet())try{accessLookups.put(entry.getKey(),graphs==null?new AccessPolicySnapshot(session,List.of(globalAccessPolicy,entry.getValue())):graphs.accessPolicies.get(session,allPolicyRepositories.get(entry.getKey()),policies.isEmpty()?0:policies.get(0).getRevision(),globalAccessPolicy,entry.getValue()));}catch(RuntimeException invalid){accessErrors.add(entry.getKey());}
+            if(!unrestricted)for(var entry:accessPolicies.entrySet())try{accessLookups.put(entry.getKey(),graphs==null?new AccessPolicySnapshot(session,List.of(entry.getValue())):graphs.accessPolicies.get(session,allPolicyRepositories.get(entry.getKey()),policies.isEmpty()?0:policies.get(0).getRevision(),entry.getValue()));}catch(RuntimeException invalid){accessErrors.add(entry.getKey());}
 
 
         }
@@ -715,8 +714,8 @@ public class ArtifactBrowser {
         boolean allowMembershipRefresh=true;
         java.util.function.Function<RepositoryPolicies.Address,Scope> routing;
         private Scope(Scope source,String owner){
-            globalPolicyRevision=source.globalPolicyRevision;globalAccessPolicy=source.globalAccessPolicy;accessPolicies=source.accessPolicies;accessLookups=source.accessLookups;accessErrors=source.accessErrors;
-            entrypoints=source.entrypoints;freshnessProof=source.freshnessProof;catalog=source.catalog;useCatalogForRouting=source.useCatalogForRouting;membership=source.membership;allowMembershipRefresh=source.allowMembershipRefresh;session=source.session;graphs=source.graphs;viewResults=source.viewResults;definition=source.definition;global=source.global;roles=source.roles;unrestricted=source.unrestricted;virtual=source.virtual;
+            policyLibraryRevision=source.policyLibraryRevision;accessPolicies=source.accessPolicies;accessLookups=source.accessLookups;accessErrors=source.accessErrors;
+            entrypoints=source.entrypoints;freshnessProof=source.freshnessProof;catalog=source.catalog;useCatalogForRouting=source.useCatalogForRouting;membership=source.membership;allowMembershipRefresh=source.allowMembershipRefresh;session=source.session;graphs=source.graphs;viewResults=source.viewResults;definition=source.definition;roles=source.roles;unrestricted=source.unrestricted;virtual=source.virtual;
             if(source.owners.containsKey(owner)){owners.put(owner,source.owners.get(owner));paths.put(owner,source.paths.get(owner));}memory=source.memory;upstreamAssertions=source.upstreamAssertions;
         }
         Scope subtree(List<String> prefix,RepositoryDelegate edge){
@@ -794,7 +793,6 @@ public class ArtifactBrowser {
             // Higher folders need coordinates only, unless filters/permissions depend on the parts.
             return partSensitiveBrowsing.computeIfAbsent(artifact.getRepository().getName(),owner->{
                 java.util.function.Predicate<List<RepositoryRule>> sensitive=rules->rules.stream().anyMatch(rule->rule.getSelector()!=null && (rule.getSelector().getClassifierPattern()!=null || rule.getSelector().getTypePattern()!=null));
-                if(!unrestricted && sensitive.test(global))return true;
                 return paths.getOrDefault(owner,List.of()).stream().anyMatch(branch->!branch.filters().isEmpty() || !unrestricted && branch.repositories().stream().anyMatch(repo->sensitive.test(repo.getRules())));
             });
         }

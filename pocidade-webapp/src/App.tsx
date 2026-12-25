@@ -32,9 +32,9 @@ import {isProxy,isView,isComposite,isRemote} from "./repositoryNatures";
 import {ArtifactResolver} from "./ArtifactResolver";
 import { SortHeader } from "./SortHeader";
 import { createSignal, createEffect, onMount, onCleanup, For, Show } from "solid-js";
-import {Repository,RepositorySecurity} from "@dev.hiconic/pocidade_pocidade-data-model";
-import {AccessPolicyEditor,AccessPolicyWorkbench} from "./AccessPolicies";
-import {policyCount,repositoryPolicy,newPolicy,modeledPolicy,type PolicyDraft} from "./accessPolicies";
+import {Repository} from "@dev.hiconic/pocidade_pocidade-data-model";
+import {AccessPolicyWorkbench} from "./AccessPolicies";
+import {policyCount,repositoryPolicy} from "./accessPolicies";
 import { drafts, modeledRules, type RuleDraft } from "./rules";
 import { ApiFailure, failureKind, failureMessage, type RepositoryClient, type RuntimeConfig } from "./api";
 import { createNotifications } from "./Notifications";
@@ -55,14 +55,13 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
   const notifications = createNotifications();
   const readRoute = () => {
     const route = window.location.hash.split("?")[0].replace(/^#\/?/, "").replace(/\/$/, "");
-    return ["", "maven", "maven/artifacts", "maven/resolve", "maven/repository", "syncs", "imports", "npm", "npm/artifacts", "npm/repositories", "security", "access-policies", "operations", "deletions", "cleanup", "rules", "caches", "help"].includes(route) ? route || "maven" : "missing";
+    if(route==="security")return "access-policies";
+    return ["", "maven", "maven/artifacts", "maven/resolve", "maven/repository", "syncs", "imports", "npm", "npm/artifacts", "npm/repositories", "access-policies", "operations", "deletions", "cleanup", "rules", "caches", "help"].includes(route) ? route || "maven" : "missing";
   };
   const [section, setSection] = createSignal(readRoute());
   const [routeHash, setRouteHash] = createSignal(window.location.hash);
   const [repositoryOrder,setRepositoryOrder]=createSignal("name"),[repositoryDescending,setRepositoryDescending]=createSignal(false);
   const [repositories, setRepositories] = createSignal<Repository[]>([]);
-  const [global, setGlobal] = createSignal<RepositorySecurity>();
-  const [globalRules, setGlobalRules] = createSignal<PolicyDraft>(newPolicy());
   const [busyCount, setBusyCount] = createSignal(0);
   const busy = () => busyCount() > 0;
   let refreshing: Promise<void> | undefined;
@@ -72,7 +71,7 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
   const dirtyRuleTabs=new Set<string>(),dirtyRepositoryTabs=new Set<string>();
   const workspace = createWorkspace({route:routeHash,enabled:()=>access()==="ready",
     beforeClose:async tab=>(dirtyRuleTabs.has(tab.id)||dirtyRepositoryTabs.has(tab.id))?await confirm(t("Discard unsaved changes?")):true,
-    afterClose:tab=>{if(["#/syncs","#/deletions"].includes(tab.route.split("?")[0]))setOperationRevision(value=>value+1);dirtyRuleTabs.delete(tab.id);dirtyRepositoryTabs.delete(tab.id);if(tab.route.startsWith("#/maven/repository"))repositoriesLoaded=false;if(tab.route.startsWith("#/security"))setGlobal(undefined);}
+    afterClose:tab=>{if(["#/syncs","#/deletions"].includes(tab.route.split("?")[0]))setOperationRevision(value=>value+1);dirtyRuleTabs.delete(tab.id);dirtyRepositoryTabs.delete(tab.id);if(tab.route.startsWith("#/maven/repository"))repositoriesLoaded=false;}
   });
   const executionIntents=new Set<string>();
   function openTarget(route:string,force=false){const params=new URLSearchParams(route.split('?')[1]??'');if(params.get('start')==='1'&&params.get('run'))executionIntents.add(params.get('run')!);workspace.open(route,force);}
@@ -80,7 +79,7 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
   function operationStarted(tabId:string,job:any){const kind=typeof job.kind==='string'?job.kind:job.kind?.name?.();workspace.replace(tabId,(kind==='dependencyImport'?'#/imports':kind==='deletion'?'#/deletions':'#/syncs')+'?repo='+encodeURIComponent(job.repositoryName)+'&job='+encodeURIComponent(job.key)+(job.upstreamDeletion?'&upstream=1':''));}
   function lockScreen(state: "login" | "denied" | "offline") {
     routeGeneration++;executionIntents.clear();
-    setAccess(state); setRepositories([]);  setGlobal(undefined); setGlobalRules(newPolicy());
+    setAccess(state); setRepositories([]);
     notifications.clearToasts(); workspace.reset(); repositoriesLoaded=false;
   }
   function handleFailure(error: unknown) {
@@ -104,11 +103,7 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
     const generation = ++routeGeneration;
     if (access() !== "ready") return;
     if (section() === "maven" && !repositoriesLoaded) await load(0);
-    if (section() === "security" && !global()) {
-      const result = await props.api.security();
-      if (generation !== routeGeneration || access() !== "ready") return;
-      setGlobal(result); setGlobalRules(repositoryPolicy(result));
-    }
+
   }
   function checkAccess(): Promise<void> {
     if (refreshing) return refreshing;
@@ -152,7 +147,6 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
   });
   function contextTarget() {
     if(access()!=="ready")return "start#access";
-    if(section()==="security")return "security#evaluation";
     if(section()==="caches")return "repositories#caches";
     if(section()==="rules")return "selection-rules#manage";
     if(section()==="cleanup")return "cleanup#rules";
@@ -204,7 +198,7 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
 
     </NavigationSection>
     <NavigationSection name="administration" title={t("ADMINISTRATION")} icon={<Settings2 size={19}/>}>
-    <a href="#/rules" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("rules");}}><ListChecks size={16}/>{t("Selection rules")}</a><a href="#/cleanup" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("cleanup");}}><Trash2 size={16}/>{t("Cleanup")}</a><a href="#/operations" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("operations");}}><Activity size={16}/>{t("Operations")}</a><a href="#/caches" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("caches");}}><Database size={16}/>{t("Memory caches")}</a><a href="#/access-policies" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("access-policies");}}><Shield size={16}/>{t("Reusable access policies")}</a><a href="#/security" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("security");}}><Shield size={16}/>{t("Global access rules")}</a>
+    <a href="#/rules" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("rules");}}><ListChecks size={16}/>{t("Selection rules")}</a><a href="#/cleanup" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("cleanup");}}><Trash2 size={16}/>{t("Cleanup")}</a><a href="#/operations" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("operations");}}><Activity size={16}/>{t("Operations")}</a><a href="#/caches" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("caches");}}><Database size={16}/>{t("Memory caches")}</a><a href="#/access-policies" onClick={e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();navigate("access-policies");}}><Shield size={16}/>{t("Reusable access policies")}</a>
     <button class="nav-action" onClick={notifications.open}><Activity size={16}/>{t("Activity log")}</button><button class="nav-action" onClick={()=>checkAccess()}><PlugZap size={16}/>{t("Check connection")}</button>
     </NavigationSection>
     <Show when={props.config.swaggerUrl||props.config.explorerUrl||props.config.logReflectionUrl}><NavigationSection name="links" title={t("Links")} icon={<LinkIcon size={19}/>}>
@@ -218,7 +212,7 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
     <main aria-busy={busy()}>
     <workspace.TabBar/>
     <div class="workspace-surface">
-    <Show when={!["maven/resolve","maven/artifacts","imports","maven"].includes(section())}><div class="workspace-heading"><h1>{section() === "help" ? t("Help") : section() === "home" ? t("Your packages") : section() === "maven/artifacts" ? t("Maven artifacts") : section() === "maven/resolve" ? t("Maven resolver") : section() === "maven/repository" ? (new URLSearchParams(routeHash().split("?")[1]??"").get("repo")??t("Create repository")) : section() === "imports" ? t("Dependency import") : section() === "syncs" ? t("Synchronization") : section() === "maven" ? t("Repositories") : section().startsWith("npm") ? (section() === "npm/repositories" ? t("NPM repositories") : t("NPM packages")) : section() === "access-policies" ? t("Reusable access policies") : section() === "rules" ? t("Selection rules") : section() === "deletions" ? t(new URLSearchParams(routeHash().split("?")[1]??"").get("upstream")==="1"?"Upstream cleanup":"Delete artifacts") : section() === "cleanup" ? t("Cleanup") : section() === "operations" ? t("Operations") : section() === "caches" ? t("Memory caches") : section() === "security" ? t("Global access rules") : t("Page not found")}</h1><HelpButton target={contextTarget()}/></div></Show>
+    <Show when={!["maven/resolve","maven/artifacts","imports","maven"].includes(section())}><div class="workspace-heading"><h1>{section() === "help" ? t("Help") : section() === "home" ? t("Your packages") : section() === "maven/artifacts" ? t("Maven artifacts") : section() === "maven/resolve" ? t("Maven resolver") : section() === "maven/repository" ? (new URLSearchParams(routeHash().split("?")[1]??"").get("repo")??t("Create repository")) : section() === "imports" ? t("Dependency import") : section() === "syncs" ? t("Synchronization") : section() === "maven" ? t("Repositories") : section().startsWith("npm") ? (section() === "npm/repositories" ? t("NPM repositories") : t("NPM packages")) : section() === "access-policies" ? t("Reusable access policies") : section() === "rules" ? t("Selection rules") : section() === "deletions" ? t(new URLSearchParams(routeHash().split("?")[1]??"").get("upstream")==="1"?"Upstream cleanup":"Delete artifacts") : section() === "cleanup" ? t("Cleanup") : section() === "operations" ? t("Operations") : section() === "caches" ? t("Memory caches") : t("Page not found")}</h1><HelpButton target={contextTarget()}/></div></Show>
     <For each={workspace.tabs()}>{tab=>tab.route.split("?")[0]==="#/help" && <div class="help-panel" id={"panel-"+tab.id} role="tabpanel" aria-labelledby={"tab-"+tab.id} hidden={workspace.active()!==tab.id}><HelpViewer route={tab.route} active={workspace.active()===tab.id}/></div>}</For>
     <For each={workspace.tabs()}>{tab=>tab.route.split("?")[0]==="#/maven/artifacts" && <div class="search-panel" id={"panel-"+tab.id} role="tabpanel" aria-labelledby={"tab-"+tab.id} hidden={workspace.active()!==tab.id}><ArtifactSearch api={props.api} route={tab.route} active={workspace.active()===tab.id} onFailure={handleFailure} onSuccess={message=>notifications.push("success",message)} openTarget={openTarget}/></div>}</For>
     <For each={workspace.tabs().filter(tab=>tab.route.split("?")[0]==="#/maven/resolve").map(tab=>tab.id)}>{id=><div class="resolver-panel" id={"panel-"+id} role="tabpanel" aria-labelledby={"tab-"+id} hidden={workspace.active()!==id}><ArtifactResolver active={workspace.active()===id} onOperation={(token,options)=>{const tab=workspace.tabs().find(tab=>tab.id===id)!;const params=new URLSearchParams(tab.route.split('?')[1]??'');params.set('repo',options.repository);params.set('walk',options.mode);params.set('scope',options.scope);params.set('parents',options.includeParents?'1':'0');params.set('imports',options.includeImports?'1':'0');params.set('exclusions',options.respectExclusions?'1':'0');params.delete('terminal');options.terminals.forEach(value=>params.append('terminal',value));params.set('operation',token);workspace.replace(id,'#/maven/resolve?'+params);}} onTitle={title=>workspace.rename(id,title)} api={props.api} route={workspace.tabs().find(tab=>tab.id===id)!.route} onFailure={handleFailure} openTarget={openTarget}/></div>}</For>
@@ -243,7 +237,6 @@ export function App(props: { api: RepositoryClient; config: RuntimeConfig }) {
 </div>
 
     <For each={workspace.tabs()}>{tab=>tab.route.split("?")[0]==="#/caches" && <div class="cache-panel" id={"panel-"+tab.id} role="tabpanel" aria-labelledby={"tab-"+tab.id} hidden={workspace.active()!==tab.id}><CacheManagement api={props.api} active={workspace.active()===tab.id} onFailure={handleFailure} onSuccess={message=>notifications.push("success",message)}/></div>}</For>
-    <div class="security-view" hidden={section() !== "security"}><Show when={global()}><section class="panel security-editor"><AccessPolicyEditor usage="global" api={props.api} value={globalRules()} onChange={value=>{setGlobalRules(value);dirtyRuleTabs.add(workspace.active());}} disabled={busy()} onFailure={handleFailure} openTarget={openTarget}/><button class="primary" disabled={busy()} onClick={() => work(async () => { const security = RepositorySecurity.create(); security.revision = global()!.revision; security.accessPolicy = modeledPolicy(globalRules()); const result = await props.api.saveSecurity(security); setGlobal(result); setGlobalRules(repositoryPolicy(result)); dirtyRuleTabs.delete(workspace.active());notifications.push("success", t("Global rules saved.")); })}>{t("Save global rules")}</button></section></Show></div>
     </div>
     <footer class="status-strip" aria-label={t("Global status")}><div class="status-account"><span class="session-state connected">{userName()}</span><a class="status-logout" href={signOutUrl()}><LogOut size={13}/>{t("Sign out")}</a></div><span>Pocidade Repository · Hiconic Reflex</span></footer>
     </main></div></Show>

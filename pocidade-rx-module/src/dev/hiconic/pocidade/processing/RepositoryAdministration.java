@@ -105,12 +105,24 @@ public class RepositoryAdministration {
             session.commit();return detached(current);
         }finally{lock.unlock();}
     }
-    /** Idempotent, atomic conversion under the existing cluster-wide DB mutation lock. */
+    /** Atomic, idempotent upgrade under the cluster mutation lock. Former global decisions become
+     * an ordinary, visible library reference on existing repositories only. */
     public int migrateAccessPolicies(){
         lock.lock();try{var session=sessions.get();int changed=0;
             var repositories=session.query().entities(EntityQueryBuilder.from(Repository.T).done()).<Repository>list();
             for(var repository:repositories)if(repository.getAccessPolicy()==null){repository.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicyEvaluator.legacy(repository.getRules())));repository.setRules(new ArrayList<>());repository.setRevision(repository.getRevision()+1);changed++;}
-            var global=security(session);if(global!=null&&global.getAccessPolicy()==null){global.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicyEvaluator.legacy(global.getRules())));global.setRules(new ArrayList<>());global.setRevision(global.getRevision()+1);changed++;}
+            var state=security(session);
+            if(state!=null){
+                var previous=state.getAccessPolicy();var inherited=previous==null?AccessPolicyEvaluator.legacy(state.getRules()):previous;
+                if(AccessPolicyTrees.count(inherited)>0){
+                    var shared=session.create(NamedAccessPolicy.T);shared.setPolicyId(UUID.randomUUID().toString());
+                    String key="migrated-global-access";var keys=session.query().entities(EntityQueryBuilder.from(NamedAccessPolicy.T).done()).<NamedAccessPolicy>list().stream().filter(p->p.getRepositoryName()==null).map(NamedAccessPolicy::getKey).collect(java.util.stream.Collectors.toSet());
+                    for(int suffix=2;keys.contains(key);suffix++)key="migrated-global-access-"+suffix;
+                    shared.setKey(key);shared.setName("Migrated access rules");shared.setDescription("Former global rules. Applied only through explicit references on repositories that existed during migration.");shared.setRevision(1);shared.setPolicy(AccessPolicyTrees.copy(session,inherited));
+                    for(var repository:repositories){var group=session.create(AccessPolicySequence.T);group.setName("Repository access rules");var ref=session.create(AccessPolicyReference.T);ref.setPolicyId(shared.getPolicyId());ref.setName(shared.getName());group.getPolicies().add(ref);group.getPolicies().add(repository.getAccessPolicy());repository.setAccessPolicy(group);repository.setRevision(repository.getRevision()+1);changed++;}
+                }
+                if(previous!=null||!state.getRules().isEmpty()){state.setAccessPolicy(null);state.setRules(new ArrayList<>());AccessPolicyTrees.delete(session,previous);state.setRevision(state.getRevision()+1);changed++;}
+            }
             if(changed>0)session.commit();return changed;
         }finally{lock.unlock();}
     }
@@ -233,31 +245,10 @@ public class RepositoryAdministration {
             s.commit();
         } finally { lock.unlock(); }
     }
-    /** One-time provisioning. Never restore a grant that an administrator subsequently removed. */
-    public void provisionSecurity(java.util.Set<String> roles) {
-        if(roles==null||roles.isEmpty())return;
-        require(roles.stream().allMatch(role->role!=null&&!role.isBlank()),"Initial administrator roles must not be blank");
-        lock.lock();try{var s=sessions.get();if(security(s)!=null)return;var policy=s.create(RepositorySecurity.T);policy.setKey("global");policy.setRevision(1L);var grant=s.create(RepositoryRule.T);grant.setName("initial-repository-administrators");grant.setRoles(new java.util.HashSet<>(roles));grant.setActions(java.util.EnumSet.allOf(RepositoryAction.class));grant.setEffect(RuleEffect.allow);policy.getRules().add(grant);s.commit();}finally{lock.unlock();}
-    }
+    /** Internal revision/legacy-migration state, never an implicitly evaluated policy. */
     public RepositorySecurity security() {
-        RepositorySecurity security = security(sessions.get());
-        if (security != null) return detached(security);
-        security = RepositorySecurity.T.create(); security.setKey("global"); return security;
-    }
-    public RepositorySecurity updateSecurity(RepositorySecurity input){return updateSecurity(input,null,Set.of());}
-    public RepositorySecurity updateSecurity(RepositorySecurity input,SelectionRuleService rules,Set<String> roles) {
-        require(input != null, "Security configuration required");
-        RepositoryPolicies.validate(input.getRules());
-        lock.lock();
-        try {
-            if(rules!=null)rules.prepareAccessPolicy(input.getAccessPolicy(),null,roles,true);
-            PersistenceGmSession s = sessions.get();
-            RepositorySecurity target = security(s);
-            checkRevision("global-security", input.getRevision(), target == null ? 0 : target.getRevision());
-            if (target == null) { target = s.create(RepositorySecurity.T); target.setKey("global"); }
-            var previous=target.getAccessPolicy();target.setAccessPolicy(AccessPolicyTrees.copy(s,input.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(input.getRules()):input.getAccessPolicy()));AccessPolicyTrees.delete(s,previous);target.setRules(new ArrayList<>()); target.setRevision(target.getRevision() + 1);
-            s.commit(); return detached(target);
-        } finally { lock.unlock(); }
+        var state=security(sessions.get());if(state!=null)return detached(state);
+        state=RepositorySecurity.T.create();state.setKey("global");return state;
     }
     /** RPC must receive ordinary model collections, not Hibernate lazy collection implementations. */
     private static <T extends GenericEntity> T detached(T value){var context=new com.braintribe.model.generic.reflection.StandardCloningContext();context.setAbsenceResolvable(true);return value.clone(context);}

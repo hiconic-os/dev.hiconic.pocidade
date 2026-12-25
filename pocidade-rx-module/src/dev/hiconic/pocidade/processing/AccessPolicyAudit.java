@@ -12,6 +12,14 @@ import dev.hiconic.pocidade.model.RepositoryAction;
 final class AccessPolicyAudit {
  private static final Logger log=Logger.getLogger(AccessPolicyAudit.class);
  private AccessPolicyAudit(){}
+ static void configurationChanged(ServiceRequestContext context,PocidadeRequest request,ArtifactBrowser browser){
+  if(!(request instanceof CreateRepository||request instanceof UpdateRepository||request instanceof DeleteRepository||request instanceof UpdateProxyAuthentication||request instanceof SaveAccessPolicy||request instanceof DeleteAccessPolicy))return;
+  var user=context==null?null:context.findOrNull(UserSessionAspect.class);var roles=user==null?Set.<String>of():user.getEffectiveRoles();
+  String actor=user==null||user.getUser()==null?"internal":user.getUser().getName();
+  Object target=value(request,"name");Object repository=value(request,"repository");if(repository instanceof dev.hiconic.pocidade.model.Repository repo)target=repo.getName();
+  if(request instanceof SaveAccessPolicy save)target=save.getPolicy()==null?null:save.getPolicy().getPolicyId();if(request instanceof DeleteAccessPolicy delete)target=delete.getPolicyId();
+  log.info("Repository configuration changed; actor="+safe(actor)+" request="+request.entityType().getShortName()+" target="+safe(target)+" configurationAdministrator="+(browser!=null&&browser.configurationAdministrator(roles)));
+ }
  static void denied(ServiceRequestContext context,PocidadeRequest request,ArtifactBrowser browser){
   var user=context==null?null:context.findOrNull(UserSessionAspect.class);
   String actor=user==null||user.getUser()==null?"anonymous":user.getUser().getName();

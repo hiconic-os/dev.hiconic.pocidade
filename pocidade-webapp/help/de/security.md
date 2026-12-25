@@ -3,7 +3,9 @@
 
 ## Regelauswertung {#evaluation}
 
-Regeln laufen von oben nach unten: zuerst global, dann am Repository. Die letzte passende Regel entscheidet; Deny und Spezifität haben keinen automatischen Vorrang. Ohne Treffer wird verweigert. Regeln per Ziehen oder Auf/Ab ordnen.
+Nur die ausdrücklich am Repository konfigurierten Regeln werden von oben nach unten ausgewertet. Die letzte passende Regel entscheidet; Deny und Spezifität haben keinen automatischen Vorrang. Ohne Treffer wird verweigert. Regeln per Ziehen oder Auf/Ab ordnen.
+
+Repository-Administratoren der Plattform können diese Konfiguration immer reparieren. Inhaltszugriffe und Vorgänge benötigen weiterhin passende Repository-Regeln.
 
 ## Zielgruppe {#audience}
 
@@ -13,11 +15,11 @@ Eine Regel kann mehrere Rollen nennen; eine passende Rolle reicht. Alle umfasst 
 
 Wählen Sie erlaubte oder verweigerte Aktionen zusammen mit der Inhaltsauswahl. Lesen und Veröffentlichen haben getrennte Rechte. Ein öffentlicher Maven-Endpunkt öffnet nicht die Verwaltung. Abgewiesene Anfragen liefern modellierte Reasons.
 
-Regelgruppen werden in Reihenfolge ausgewertet, auch verschachtelt und mit Referenzen. Eine nicht passende Regel entscheidet nicht. Eine passende terminale Regel beendet die gesamte Auswertung einschließlich nachfolgender globaler und Repository-Regeln. Inhaltsbedingungen nutzen die gemeinsame Regelsprache mit direkten Koordinaten- und Partvergleichen; `latest` und `requiredByViews` sind hier nicht verfügbar. Die Rechteprüfung erklärt Entscheidungen vor dem Speichern.
+Regelgruppen werden in Reihenfolge ausgewertet, auch verschachtelt und mit Referenzen. Eine nicht passende Regel entscheidet nicht. Eine passende terminale Regel beendet die gesamte Auswertung. Inhaltsbedingungen nutzen die gemeinsame Regelsprache mit direkten Koordinaten- und Partvergleichen; `latest` und `requiredByViews` sind hier nicht verfügbar. Die Rechteprüfung erklärt Entscheidungen vor dem Speichern.
 
 Delegiertes Lesen benötigt die Freigabe der Quelle für den konkreten Verbraucher und die Aktivierung am Composite-Delegate oder an der View-Basis. Es gilt nur für Browsen und Download; Veröffentlichen, Löschen und Verwaltung werden nie umgangen. Die Freigabe wirkt nicht automatisch über weitere Delegates hinweg.
 
-**Vorrat und Zusammenstellung:** Globale Regeln gelten automatisch vor den Repository-Regeln; der Vorrat enthält dagegen nur Bausteine. Eine leere Repository-Bindung bedeutet Verfügbarkeit überall, keine automatische Anwendung. Beim Hinzufügen öffnet sich ein einziger Dialog mit einem Seitenstack und Breadcrumb. Die Auswahl bietet direkt neue Einzelregeln, neue Gruppen sowie Vorlagen und gespeicherte Bausteine in einer gemeinsamen Liste. Gespeicherte Bausteine werden als Referenz eingefügt, Vorlagen als unabhängige Kopie. Neue Regeln und Gruppen bleiben zunächst lokale Entwürfe. Eine Gruppe kann erneut die Auswahl öffnen; dabei bleibt es derselbe Dialog. Zurück und Breadcrumb verwerfen nach Bestätigung nur die verlassenen Entwürfe und erhalten den Zustand der übergeordneten Seite. Erst „Kopie im Vorrat speichern“ legt einen wiederverwendbaren Baustein an; die lokale Regel bleibt unabhängig. Die Vorlage „Alles erlauben“ umfasst auch anonymes Veröffentlichen, Löschen und Verwalten, beendet aber die Auswertung nicht.
+**Vorrat und Zusammenstellung:** Ohne passende Regel wird der Zugriff verweigert. Gemeinsame Gruppen wirken nur bei ausdrücklicher Referenzierung. Eine leere Repository-Bindung bedeutet Verfügbarkeit überall, keine automatische Anwendung. Beim Hinzufügen öffnet sich ein einziger Dialog mit einem Seitenstack und Breadcrumb. Die Auswahl bietet direkt neue Einzelregeln, neue Gruppen sowie Vorlagen und gespeicherte Bausteine in einer gemeinsamen Liste. Gespeicherte Bausteine werden als Referenz eingefügt, Vorlagen als unabhängige Kopie. Neue Regeln und Gruppen bleiben zunächst lokale Entwürfe. Eine Gruppe kann erneut die Auswahl öffnen; dabei bleibt es derselbe Dialog. Zurück und Breadcrumb verwerfen nach Bestätigung nur die verlassenen Entwürfe und erhalten den Zustand der übergeordneten Seite. Erst „Kopie im Vorrat speichern“ legt einen wiederverwendbaren Baustein an; die lokale Regel bleibt unabhängig. Die Vorlage „Alles erlauben“ umfasst auch anonymes Veröffentlichen, Löschen und Verwalten, beendet aber die Auswertung nicht.
 
 Die geöffnete Gruppe ist bereits der Seitenkontext und erscheint nicht zusätzlich als Wurzelknoten. Das gilt auch für die Zugriffsregeln eines Repositories. Die Liste beginnt direkt mit ihren Einträgen. „Regel hinzufügen“ fügt stets zur geöffneten Gruppe hinzu, unabhängig von der Auswahl. Zum Einfügen in eine Untergruppe zuerst diese bearbeiten und dort hinzufügen.
 

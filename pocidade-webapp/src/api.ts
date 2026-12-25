@@ -34,11 +34,11 @@ import {ResolveArtifacts,ResolutionMode} from "@dev.hiconic/pocidade_pocidade-ap
 import {ResolutionScope} from "@dev.hiconic/devrock_extended-maven-api-model";
 import type {ResolveOptions,ResolveResult} from "./resolution";
 import { remote, T, hc } from "@dev.hiconic/tf.js_hc-js-api";
-import {ListRepositories,GetRepository,CreateRepository,UpdateRepository,DeleteRepository,GetProxyAuthentication,UpdateProxyAuthentication,GetRepositorySecurity,UpdateRepositorySecurity,GetPocidadeCapabilities,SearchArtifacts,ArtifactSearchMode,ArtifactGroup,ArtifactVersionInfo,ListArtifactParts,DownloadArtifactPart,DeleteArtifactPart,PreviewArtifactPart,GetArtifactOverview,PartOrder,ArtifactOrder,RepositoryOrder,InspectArtifactArchive,PreviewArchiveEntry,DownloadArchiveEntry} from "@dev.hiconic/pocidade_pocidade-api-model";
+import {ListRepositories,GetRepository,CreateRepository,UpdateRepository,DeleteRepository,GetProxyAuthentication,UpdateProxyAuthentication,GetPocidadeCapabilities,SearchArtifacts,ArtifactSearchMode,ArtifactGroup,ArtifactVersionInfo,ListArtifactParts,DownloadArtifactPart,DeleteArtifactPart,PreviewArtifactPart,GetArtifactOverview,PartOrder,ArtifactOrder,RepositoryOrder,InspectArtifactArchive,PreviewArchiveEntry,DownloadArchiveEntry} from "@dev.hiconic/pocidade_pocidade-api-model";
 import {ArtifactAddress,ArtifactPartAddress} from "@dev.hiconic/devrock_extended-maven-api-model";
 import { Resource } from "@dev.hiconic/gm_resource-model";
 import { TransientSource } from "@dev.hiconic/gm_transient-resource-model";
-import { Repository, PackageFormat, RepositorySecurity } from "@dev.hiconic/pocidade_pocidade-data-model";
+import { Repository, PackageFormat } from "@dev.hiconic/pocidade_pocidade-data-model";
 
 export interface ResolverFreshness {token:string;expiresAt:Date;openedAt:Date;repository:string;}
 export interface CoordinateSuggestions {suggestions:string[];commonPrefix:string;unique:boolean;hasMore:boolean;}
@@ -129,8 +129,6 @@ export interface RepositoryClient {
   get(name: string): Promise<Repository>;
   save(repository: Repository, create: boolean,credentials?:{username:string;password:string}): Promise<Repository>;
   remove(repository: Repository): Promise<void>;
-  security(): Promise<RepositorySecurity>;
-  saveSecurity(security: RepositorySecurity): Promise<RepositorySecurity>;
 }
 export class PocidadeApi implements RepositoryClient {
  async accessPolicies(options:{repository?:string;query?:string;allScopes?:boolean;templates?:boolean},offset=0){const r=ListAccessPolicies.create();r.repositoryName=options.repository||null;r.query=options.query||null;r.allScopes=!!options.allScopes;r.templates=!!options.templates;r.offset=offset;r.limit=50;return this.evaluate<any>(r);}
@@ -282,10 +280,6 @@ export class PocidadeApi implements RepositoryClient {
   }
   async proxyAuthentication(name:string,administration=false) {const r=GetProxyAuthentication.create();r.name=name;r.administration=administration;return this.evaluate<ProxyAuthenticationInfo>(r);}
   async updateProxyAuthentication(name:string,revision:bigint,change:ProxyAuthenticationChange,administration=false) {const r=UpdateProxyAuthentication.create();r.name=name;r.administration=administration;r.expectedRevision=revision;r.username=change.username??null;r.password=change.password??null;r.remove=!!change.remove;try{return await this.evaluate<ProxyAuthenticationInfo>(r);}finally{r.password=null;}}
-  async security() { return this.evaluate<RepositorySecurity>(GetRepositorySecurity.create()); }
-  async saveSecurity(security: RepositorySecurity) {
-    const r = UpdateRepositorySecurity.create(); r.security = security; return this.evaluate<RepositorySecurity>(r);
-  }
 }
 
 export type FailureKind = "session" | "permission" | "request";

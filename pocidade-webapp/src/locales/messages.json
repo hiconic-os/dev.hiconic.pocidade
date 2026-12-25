@@ -9664,5 +9664,32 @@
     "Annuler la saisie du rôle",
     "Zrušiť zadávanie roly",
     "Cancelar entrada de rol"
+  ],
+  "Only the access rules explicitly configured here apply to this repository.": [
+    "Für dieses Repository gelten nur die hier ausdrücklich konfigurierten Zugriffsregeln.",
+    "Apenas as regras de acesso configuradas explicitamente aqui se aplicam a este repositório.",
+    "К этому репозиторию применяются только явно настроенные здесь правила доступа.",
+    "A questo repository si applicano solo le regole di accesso configurate esplicitamente qui.",
+    "Seules les règles d’accès explicitement configurées ici s’appliquent à ce dépôt.",
+    "Pre tento repozitár platia iba pravidlá prístupu výslovne nastavené tu.",
+    "Solo se aplican las reglas de acceso configuradas explícitamente aquí."
+  ],
+  "Platform repository administrators can always repair this configuration. Content access and operations still require matching repository rules.": [
+    "Repository-Administratoren der Plattform können diese Konfiguration immer reparieren. Inhaltszugriffe und Vorgänge benötigen weiterhin passende Repository-Regeln.",
+    "Os administradores de repositórios da plataforma podem sempre corrigir esta configuração. O acesso ao conteúdo e as operações continuam a exigir regras correspondentes.",
+    "Администраторы репозиториев платформы всегда могут исправить конфигурацию. Доступ к содержимому и операции по-прежнему требуют соответствующих правил.",
+    "Gli amministratori dei repository della piattaforma possono sempre correggere questa configurazione. Accesso ai contenuti e operazioni richiedono comunque regole corrispondenti.",
+    "Les administrateurs de dépôts de la plateforme peuvent toujours réparer cette configuration. L’accès au contenu et les opérations nécessitent toujours des règles correspondantes.",
+    "Administrátori repozitárov platformy môžu túto konfiguráciu vždy opraviť. Prístup k obsahu a operácie stále vyžadujú príslušné pravidlá.",
+    "Los administradores de repositorios de la plataforma siempre pueden reparar esta configuración. El acceso al contenido y las operaciones siguen requiriendo reglas apropiadas."
+  ],
+  "No matching rule means access is denied. Shared groups apply only where explicitly referenced.": [
+    "Ohne passende Regel wird der Zugriff verweigert. Gemeinsame Gruppen wirken nur bei ausdrücklicher Referenzierung.",
+    "Sem regra correspondente, o acesso é negado. Grupos partilhados só se aplicam quando referenciados explicitamente.",
+    "Без подходящего правила доступ запрещён. Общие группы действуют только при явной ссылке.",
+    "Senza una regola corrispondente l’accesso è negato. I gruppi condivisi valgono solo se referenziati esplicitamente.",
+    "Sans règle correspondante, l’accès est refusé. Les groupes partagés s’appliquent uniquement sur référence explicite.",
+    "Bez zodpovedajúceho pravidla je prístup zamietnutý. Zdieľané skupiny platia len pri výslovnom odkaze.",
+    "Sin una regla coincidente, se deniega el acceso. Los grupos compartidos solo se aplican mediante referencias explícitas."
   ]
 }

@@ -36,6 +36,7 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
         var result=processRequest(context,request);
         if(result.isUnsatisfied()&&result.whyUnsatisfied() instanceof com.braintribe.gm.model.security.reason.Forbidden)
             AccessPolicyAudit.denied(context,request,browser);
+        if(!result.isUnsatisfied())AccessPolicyAudit.configurationChanged(context,request,browser);
         return result;
     }
     private Maybe<?> processRequest(ServiceRequestContext context, PocidadeRequest request) {
@@ -97,6 +98,7 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
             if(request instanceof CompleteViewDependencies r && browser!=null)return Maybe.complete(browser.views().complete(r.getRepositoryName(),r.getPrefix(),roles));
             if(request instanceof CreateRepository || request instanceof UpdateRepository){
                 var proposed=request instanceof CreateRepository create?create.getRepository():((UpdateRepository)request).getRepository();
+                if(browser!=null&&request instanceof UpdateRepository)browser.accessPolicies().manage(proposed.getName(),roles);
                 RepositoryAdministration.validate(proposed);
                 if(browser!=null && RepositoryNatures.view(proposed)!=null)browser.views().validate(proposed,roles);
             }
@@ -123,8 +125,7 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
                 if(browser!=null)try{browser.freshness().forgetRepository(r.getName());}catch(Exception cleanup){com.braintribe.logging.Logger.getLogger(RepositoryProcessor.class).warn("Repository deleted; retired index snapshot cleanup will be retried",cleanup);}
                 RepositoryDeletion deletion = RepositoryDeletion.T.create(); deletion.setName(r.getName()); deletion.setDeleted(true); result = deletion;
             }
-            else if (request instanceof GetRepositorySecurity) {var security=administration.security();if(security!=null&&browser!=null)browser.accessPolicies().refreshSources(security.getAccessPolicy(),null,roles);result=security;}
-            else if (request instanceof UpdateRepositorySecurity r) {result = administration.updateSecurity(r.getSecurity(),browser==null?null:browser.rules(),roles);}
+            else if (request instanceof GetRepositorySecurity || request instanceof UpdateRepositorySecurity) return Reasons.build(UnsupportedOperation.T).text("Global access rules have been replaced by explicit repository policy references").toMaybe();
             else return Reasons.build(UnsupportedOperation.T).text("Unsupported Pocidade request").toMaybe();
             return Maybe.complete(result);
         } catch (UnsatisfiedMaybeTunneling e) { return e.getMaybe(); }

@@ -3,7 +3,9 @@
 
 ## Avaliação de regras {#evaluation}
 
-As regras seguem de cima para baixo: globais, depois do repositório. A última correspondente decide; negação e especificidade não têm prioridade automática. Sem correspondência, acesso negado. Ordene arrastando ou com as setas.
+Apenas as regras configuradas explicitamente no repositório são avaliadas de cima para baixo. A última correspondente decide; negação e especificidade não têm prioridade automática. Sem correspondência, o acesso é negado.
+
+Os administradores de repositórios da plataforma podem sempre corrigir esta configuração. O acesso ao conteúdo e as operações continuam a exigir regras correspondentes.
 
 ## Público {#audience}
 
@@ -13,11 +15,11 @@ Uma regra pode listar vários papéis; qualquer um basta. Todos inclui acesso an
 
 Selecione operações permitidas ou negadas junto ao seletor de conteúdo. Leitura e publicação têm direitos distintos. Um endpoint Maven público não abre a administração. Requisições negadas retornam motivos modelados.
 
-Os grupos seguem a ordem indicada, incluindo grupos aninhados e referências. Uma regra que não corresponde abstém-se. Uma regra terminal correspondente termina toda a avaliação, incluindo regras globais e locais posteriores. As condições usam a linguagem de seleção comum com comparações diretas de coordenadas e partes; `latest` e `requiredByViews` não estão disponíveis. A verificação de acesso explica as decisões antes de guardar.
+Os grupos seguem a ordem indicada, incluindo grupos aninhados e referências. Uma regra que não corresponde abstém-se. Uma regra terminal correspondente termina toda a avaliação. As condições usam a linguagem de seleção comum com comparações diretas de coordenadas e partes; `latest` e `requiredByViews` não estão disponíveis. A verificação de acesso explica as decisões antes de guardar.
 
 A leitura delegada requer consentimento da origem para o consumidor específico e ativação no delegate do composite ou base da view. Aplica-se apenas à navegação e download, nunca à publicação, eliminação ou gestão. O consentimento não se propaga automaticamente por outros delegates.
 
-**Biblioteca e composição:** As regras globais antecedem automaticamente as regras do repositório; a biblioteca contém apenas definições. Sem âmbito de repositório, uma definição fica disponível em todo o lado, sem aplicação automática. Adicionar abre um único diálogo com páginas empilhadas e percurso de navegação. A seleção oferece novas regras, novos grupos, exemplos e definições guardadas na mesma lista. Definições guardadas inserem referências; exemplos inserem cópias independentes. Novas regras e grupos começam como rascunhos locais. Um grupo pode abrir novamente a seleção no mesmo diálogo. Voltar descarta apenas os rascunhos abandonados após confirmação, preservando a página anterior. Guardar cópia na biblioteca cria um bloco reutilizável e mantém a regra local independente. Permitir tudo inclui publicação, eliminação e gestão anónimas, sem terminar a avaliação.
+**Biblioteca e composição:** Sem regra correspondente, o acesso é negado. Grupos partilhados só se aplicam quando referenciados explicitamente. Sem âmbito de repositório, uma definição fica disponível em todo o lado, sem aplicação automática. Adicionar abre um único diálogo com páginas empilhadas e percurso de navegação. A seleção oferece novas regras, novos grupos, exemplos e definições guardadas na mesma lista. Definições guardadas inserem referências; exemplos inserem cópias independentes. Novas regras e grupos começam como rascunhos locais. Um grupo pode abrir novamente a seleção no mesmo diálogo. Voltar descarta apenas os rascunhos abandonados após confirmação, preservando a página anterior. Guardar cópia na biblioteca cria um bloco reutilizável e mantém a regra local independente. Permitir tudo inclui publicação, eliminação e gestão anónimas, sem terminar a avaliação.
 
 O grupo aberto já é o contexto da página e não aparece novamente como raiz. Isto também se aplica às regras do repositório. A lista começa nos seus membros. Adicionar regra aponta sempre para o grupo aberto, independentemente da seleção. Para adicionar num subgrupo, abra-o primeiro para edição.
 

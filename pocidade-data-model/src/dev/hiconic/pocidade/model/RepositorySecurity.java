@@ -19,6 +19,7 @@ import com.braintribe.model.generic.reflection.EntityTypes;
 import java.util.List;
 import com.braintribe.model.generic.annotation.meta.Unique;
 
+/** Internal policy-library revision and legacy migration state. Never an implicit access policy. */
 public interface RepositorySecurity extends GenericEntity {
     EntityType<RepositorySecurity> T = EntityTypes.T(RepositorySecurity.class);
 
@@ -31,9 +32,11 @@ public interface RepositorySecurity extends GenericEntity {
     long getRevision();
     void setRevision(long revision);
 
+    /** Legacy global rules, read once during migration and then cleared. */
     String rules = "rules";
     List<RepositoryRule> getRules();
     void setRules(List<RepositoryRule> rules);
 
+    /** Legacy global policy root, cleared after conversion to explicit repository references. */
     AccessPolicyNode getAccessPolicy(); void setAccessPolicy(AccessPolicyNode value);
 }

@@ -29,7 +29,7 @@ public interface PocidadeConfiguration extends GenericEntity {
     String getBrandingName();
     void setBrandingName(String name);
 
-    /** Initial global content administrators, used only when no global policy exists. Existing policies and denies remain authoritative. */
+    /** Legacy configuration, ignored. Administration follows platform roles; content access requires explicit repository rules. */
     Set<String> getInitialRepositoryAdminRoles();
     void setInitialRepositoryAdminRoles(Set<String> roles);
 

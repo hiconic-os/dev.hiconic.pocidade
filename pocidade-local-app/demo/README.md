@@ -102,11 +102,11 @@ and `repo-admin`) and `viewer` (password `viewer`, no administrative roles).
 `viewer` is intended to test the blocked administration entry and server-side
 rejections; it does not grant read access to private content.
 
-`pocidade-configuration.yaml` sets `initialRepositoryAdminRoles`. On an instance
-without a global repository policy, startup creates an initial allow rule for
-those roles covering all repository actions. Existing global policies are never
-overwritten, including deliberately empty policies. Later changes belong in
-**Global access rules**; repository-local deny rules still apply.
+`repo-admin` and the platform administrator roles can always repair repository configuration.
+They do not automatically receive content access or permission to run sync/import/deletion jobs.
+Those require explicit repository rules; shared policy groups take effect only when referenced.
+Legacy global rules are migrated once into visible references on existing repositories. New
+repositories do not inherit them. The old bootstrap setting `initialRepositoryAdminRoles` is ignored.
 
 An expired session blocks the UI and asks for sign-in. A valid session denied
 one operation receives a toast and retains its open tabs and form values.

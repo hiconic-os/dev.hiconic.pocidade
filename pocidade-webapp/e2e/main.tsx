@@ -21,7 +21,7 @@ import "@dev.hiconic/gm_gm-core-api";
 import {accessPoliciesFixture} from "./access-policies-fixture";
 import {rulesFixture} from "./rules-fixture";
 import { render } from "solid-js/web";
-import { ProxyRepository, NativeRepository, PackageFormat, ViewRepository, ViewNature, RepositorySecurity, type Repository } from "@dev.hiconic/pocidade_pocidade-data-model";
+import { ProxyRepository, NativeRepository, PackageFormat, ViewRepository, ViewNature, type Repository } from "@dev.hiconic/pocidade_pocidade-data-model";
 import { ApiFailure, type RepositoryClient } from "../src/api";
 import "../src/styles.css";
 const { App } = await import("../src/App");
@@ -32,7 +32,6 @@ if(location.search.includes("cleanup=1")){const repo=NativeRepository.create();r
 if(location.search.includes("rules=1")){for(const name of ["test-repo","other-repo"]){const r=NativeRepository.create();r.name=name;r.format=PackageFormat.maven;items.push(r);}}
 if(location.search.includes('routing=1')){for(const [name,kind] of [['native-store','native'],['vendor','filtered'],['central','open']]){const repository=RoutingRepository.create();repository.name=name;repository.format=PackageFormat.maven;const nature=kind==='native'?NativeNature.create():ProxyNature.create();if(ProxyNature.isInstance(nature)){nature.upstreamUrl='https://example.invalid/';if(kind==='filtered'){const filter=RuleArtifactFilter.create();filter.source='groupId is "vendor"';nature.artifactFilter=filter;}}repository.nature=nature;items.push(repository);}}
 if(location.search.includes('delegateChoices=1'))for(const name of ['central',...Array.from({length:8},(_,i)=>'delegate-'+i)]){const r=RoutingRepository.create();r.nature=name==='central'?ProxyNature.create():NativeNature.create();r.name=name;r.format=PackageFormat.maven;items.push(r);}
-let security = RepositorySecurity.create(); security.revision = 0n;
 const sampleGroups = Array.from({length:location.search.includes("wideCompletion=1")?150:60}, (_,i) => ({groupId:"dev.hiconic.demo",artifactId:`artifact-${String(i).padStart(3,"0")}`,versions:["1.0","2.0"]}));
 const deletedParts=new Set<string>();
 const credentials=new Map<string,{username:string;password:string}>();
@@ -188,8 +187,6 @@ const api: RepositoryClient = {
     return repository;
   },
   async remove(repository) { items.splice(items.findIndex(x => x.name === repository.name), 1); },
-  async security() { return security; },
-  async saveSecurity(value) { security = value; security.revision += 1n; return security; }
 };
 render(() => <App api={api} config={{ servicesUrl: "/services",mavenBaseUrl:location.search.includes("browse=1")?"/maven/":undefined }}/>, document.getElementById("root")!);
 function repositoryNameMatches(pattern:string,name:string){return new RegExp('^'+Array.from(pattern).map(c=>c==='*'?'.*':c==='?'?'.':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$').test(name);}

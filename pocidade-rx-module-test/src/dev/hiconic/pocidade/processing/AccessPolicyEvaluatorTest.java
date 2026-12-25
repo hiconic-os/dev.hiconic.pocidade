@@ -49,9 +49,9 @@ public class AccessPolicyEvaluatorTest {
  @Test public void compiledDefinitionsAreReusedAcrossRolesAndInvalidatedExplicitly(){
   var repository=Repository.T.create();repository.setName("one");repository.setRevision(1);
   var cache=new AccessPolicyCache();var global=sequence();var local=sequence(rule("readers",RuleEffect.allow,false,"reader"));
-  var first=cache.get(null,repository,1,global,local);assertSame(first,cache.get(null,repository,1,global,local));
+  var first=cache.get(null,repository,1,local);assertSame(first,cache.get(null,repository,1,local));
   for(int i=0;i<10000;i++){assertTrue(first.decide(Set.of("reader"),RepositoryAction.download,ADDRESS).allowed());assertFalse(first.decide(Set.of("other"),RepositoryAction.download,ADDRESS).allowed());}
-  cache.invalidate();assertNotSame(first,cache.get(null,repository,1,global,local));
+  assertNotSame(first,cache.get(null,repository,2,local));cache.invalidate();assertNotSame(first,cache.get(null,repository,1,local));
  }
  @Test public void legacyPatternsPreserveTheirExactMeaningInTheCompiledProgram(){
   var old=RepositoryRule.T.create();old.setName("legacy");old.setEveryone(true);old.setEffect(RuleEffect.allow);old.setActions(EnumSet.of(RepositoryAction.download));var selector=ContentSelector.T.create();selector.setGroupIdPattern("org\\.example(?:\\..*)?");selector.setClassifierPattern("");old.setSelector(selector);

@@ -23,6 +23,10 @@ public final class AccessPolicyEvaluator {
  public record Step(String path,String name,String kind,String result,String explanation,boolean terminal,String policyId,long revision){}
  public record Result(boolean allowed,boolean decided,boolean terminal,String rulePath,List<Step> steps,String error){}
  public interface Lookup { NamedAccessPolicy policy(String id); boolean content(AccessRule rule,RepositoryPolicies.Address address); }
+ public static Result evaluate(AccessPolicyNode policy,Set<String> roles,RepositoryAction action,RepositoryPolicies.Address address,Lookup lookup,boolean explain){
+  var state=new State(roles,action,address,lookup,explain);
+  try{state.visit(policy,"repository",0);return state.result(null);}catch(RuntimeException failure){return state.result("Policy evaluation failed: "+failure.getClass().getSimpleName());}
+ }
  public static Result evaluate(AccessPolicyNode global,AccessPolicyNode local,Set<String> roles,RepositoryAction action,RepositoryPolicies.Address address,Lookup lookup,boolean explain){
   var state=new State(roles,action,address,lookup,explain);
   try {state.visit(global,"global",0);state.visit(local,"repository",0);return state.result(null);}

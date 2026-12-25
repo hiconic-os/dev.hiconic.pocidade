@@ -29,7 +29,7 @@ import dev.hiconic.pocidade.model.reason.*;
 import dev.hiconic.pocidade.processing.*;
 
 public class RepositoryAdministrationTest extends AbstractRxTest {
-    @Test public void remoteDefaultsArePrivateEvenWithGlobalPublicDownload(){
+    @Test public void remoteDefaultsArePrivateAndExplicit(){
         var input=Repository.T.create();input.setName("remote-private-"+UUID.randomUUID());input.setFormat(PackageFormat.maven);var nature=RemoteNature.T.create();nature.setUpstreamUrl("https://example.test/maven/");input.setNature(nature);input.setRules(List.of());input.setAccessPolicy(AccessPolicySequence.T.create());var saved=administration().save(input,true);assertTrue(saved.getNature() instanceof RemoteNature);assertEquals(2,((AccessPolicySequence)saved.getAccessPolicy()).getPolicies().size());var global=RepositoryRule.T.create();global.setEveryone(true);global.setEffect(RuleEffect.allow);global.setActions(Set.of(RepositoryAction.download));var address=new RepositoryPolicies.Address("example","artifact","1.0",null,null);assertFalse(policyDecision(global,saved,Set.of(),address));assertTrue(policyDecision(global,saved,Set.of("repo-admin"),address));
     }
     private boolean policyDecision(RepositoryRule global,Repository repository,Set<String> roles,RepositoryPolicies.Address address){
@@ -84,10 +84,10 @@ public class RepositoryAdministrationTest extends AbstractRxTest {
         admin.delete(savedVirtual.getName(), savedVirtual.getRevision()); admin.delete(nativeRepo.getName(), 1);
     }
     @Test public void invalidRegexHasDedicatedReason() {
-        var policy = RepositorySecurity.T.create(); var rule = RepositoryRule.T.create(); rule.setName("broken");
+        var policy = Repository.T.create();policy.setName("invalid-regex-"+UUID.randomUUID());policy.setFormat(PackageFormat.maven);policy.setNature(NativeNature.T.create()); var rule = RepositoryRule.T.create(); rule.setName("broken");
         rule.setRoles(java.util.Set.of("ci")); rule.setActions(java.util.Set.of(RepositoryAction.download));
         var selector = ContentSelector.T.create(); selector.setGroupIdPattern("["); rule.setSelector(selector); policy.setRules(List.of(rule));
-        var request = UpdateRepositorySecurity.T.create(); request.setSecurity(policy);
+        var request = CreateRepository.T.create(); request.setRepository(policy);
         var result = new RepositoryProcessor(administration()).processReasoned(null, request);
         assertTrue(result.isUnsatisfied()); assertTrue(result.whyUnsatisfied() instanceof InvalidRepositoryRule);
         assertEquals("broken", ((InvalidRepositoryRule) result.whyUnsatisfied()).getRuleName());

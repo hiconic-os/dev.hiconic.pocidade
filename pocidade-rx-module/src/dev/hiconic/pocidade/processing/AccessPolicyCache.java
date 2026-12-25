@@ -19,12 +19,12 @@ import com.braintribe.model.processing.session.api.persistence.PersistenceGmSess
 import dev.hiconic.pocidade.model.*;
 /** Bounded, role-independent compiled definitions. Never holds persistence sessions or payloads. */
 final class AccessPolicyCache {
- private record Key(Object repositoryId,String repository,long repositoryRevision,long globalRevision,long epoch){}
+ private record Key(Object repositoryId,String repository,long repositoryRevision,long libraryRevision,long epoch){}
  private final AtomicLong epoch=new AtomicLong();
  private final Cache<Key,AccessPolicySnapshot> values=Caffeine.newBuilder().maximumSize(2048).build();
- AccessPolicySnapshot get(PersistenceGmSession session,Repository repository,long globalRevision,AccessPolicyNode global,AccessPolicyNode local){
-  var key=new Key(repository.getId(),repository.getName(),repository.getRevision(),globalRevision,epoch.get());
-  return values.get(key,ignored->new AccessPolicySnapshot(session,List.of(global,local)));
+ AccessPolicySnapshot get(PersistenceGmSession session,Repository repository,long libraryRevision,AccessPolicyNode local){
+  var key=new Key(repository.getId(),repository.getName(),repository.getRevision(),libraryRevision,epoch.get());
+  return values.get(key,ignored->new AccessPolicySnapshot(session,List.of(local)));
  }
  void invalidate(){epoch.incrementAndGet();values.invalidateAll();}
  int size(){return (int)values.estimatedSize();}

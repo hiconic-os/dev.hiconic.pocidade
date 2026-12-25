@@ -35,15 +35,15 @@ public final class AccessPolicyService {
  private static void denied(String text){throw new UnsatisfiedMaybeTunneling(Reasons.build(Forbidden.T).text(text).toMaybe());}
  private static <E extends GenericEntity>E detached(E entity){if(entity==null)return null;var context=new com.braintribe.model.generic.reflection.StandardCloningContext();context.setAbsenceResolvable(true);return entity.clone(context);}
  void manage(String repository,Set<String> roles){
-  if(browser.unrestricted()||roles.contains("admin"))return;
-  if(repository==null){if(!roles.contains("repo-admin"))denied("Global access policy management requires repo-admin");return;}
+  if(repository==null){if(!browser.configurationAdministrator(roles))denied("Shared access policy management requires repository administration");return;}
   var session=sessions.get();var target=session.query().entities(EntityQueryBuilder.from(Repository.T).where().property("name").eq(repository).done()).<Repository>first();require(target!=null,"Repository does not exist");
+  // Deliberately before graph compilation: a broken policy/delegation must remain repairable.
+  if(browser.configurationAdministrator(roles))return;
   var scope=browser.scope(session,repository,roles,false,true);if(!scope.decide(target,roles,RepositoryAction.manage,new RepositoryPolicies.Address(null,null,null,null,null)).allowed())denied("Repository management is required");
  }
  private NamedAccessPolicy find(String id){return find(sessions.get(),id);}
  private NamedAccessPolicy find(PersistenceGmSession session,String id){var row=session.query().entities(EntityQueryBuilder.from(NamedAccessPolicy.T).where().property("policyId").eq(id).done()).<NamedAccessPolicy>first();require(row!=null,"Access policy does not exist");return row;}
  AccessPolicyNode effective(Repository repository){return repository.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repository.getRules()):repository.getAccessPolicy();}
- AccessPolicyNode global(){var row=sessions.get().query().entities(EntityQueryBuilder.from(RepositorySecurity.T).where().property("key").eq("global").done()).<RepositorySecurity>first();return row==null?AccessPolicySequence.T.create():row.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(row.getRules()):row.getAccessPolicy();}
  public AccessPolicyPage list(ListAccessPolicies request,Set<String> roles){
   require(request.getOffset()>=0&&request.getLimit()>0&&request.getLimit()<=200,"Offset/limit must be nonnegative and 1..200");
   if(!request.getAllScopes())manage(request.getRepositoryName(),roles);
@@ -82,7 +82,7 @@ public final class AccessPolicyService {
    for(var row:catalog())require(row.getPolicyId().equals(id)||!Objects.equals(row.getRepositoryName(),input.getRepositoryName())||!row.getKey().equals(input.getKey()),"Policy key already exists in this scope");
    AccessPolicyTrees.bind(input.getPolicy(),input.getRepositoryName(),roles,browser.rules());input.setPolicyId(id);var overrides=Map.of(id,input);validate(input.getPolicy(),input.getRepositoryName(),overrides);
    for(var row:catalog())if(!row.getPolicyId().equals(id))validate(row.getPolicy(),row.getRepositoryName(),overrides);
-   for(var repository:repositories())validate(effective(repository),repository.getName(),overrides);validate(global(),null,overrides);
+   for(var repository:repositories())validate(effective(repository),repository.getName(),overrides);
    var target=old==null?session.create(NamedAccessPolicy.T):old;var previous=target.getPolicy();target.setPolicyId(id);target.setKey(input.getKey());target.setName(input.getName());target.setDescription(input.getDescription());target.setRepositoryName(input.getRepositoryName());target.setRevision(old==null?1:old.getRevision()+1);target.setPolicy(AccessPolicyTrees.copy(session,input.getPolicy()));AccessPolicyTrees.delete(session,previous);bumpSecurityRevision(session);session.commit();
   }finally{mutation.unlock();}return get(id,roles);
  }
@@ -90,15 +90,15 @@ public final class AccessPolicyService {
   if(root instanceof AccessPolicyReference ref){if(ref.getPolicyId().equals(target))return true;if(!seen.add(ref.getPolicyId()))return false;return uses(find(ref.getPolicyId()).getPolicy(),target,seen);}
   if(root instanceof AccessPolicySequence sequence)return sequence.getPolicies().stream().anyMatch(child->uses(child,target,new HashSet<>(seen)));return false;
  }
- private List<String> usedBy(String id){var users=new ArrayList<String>();if(uses(global(),id,new HashSet<>()))users.add("global");for(var repo:repositories())if(uses(effective(repo),id,new HashSet<>()))users.add("repository:"+repo.getName());for(var row:catalog())if(!row.getPolicyId().equals(id)&&uses(row.getPolicy(),id,new HashSet<>()))users.add("policy:"+row.getPolicyId());return users;}
+ private List<String> usedBy(String id){var users=new ArrayList<String>();for(var repo:repositories())if(uses(effective(repo),id,new HashSet<>()))users.add("repository:"+repo.getName());for(var row:catalog())if(!row.getPolicyId().equals(id)&&uses(row.getPolicy(),id,new HashSet<>()))users.add("policy:"+row.getPolicyId());return users;}
  public boolean delete(String id,long revision,Set<String> roles){mutation.lock();try{var session=sessions.get();var row=find(session,id);manage(row.getRepositoryName(),roles);require(row.getRevision()==revision,"Policy changed; reload before deleting");require(usedBy(id).isEmpty(),"Access policy is referenced; remove its references first");AccessPolicyTrees.delete(session,row.getPolicy());session.deleteEntity(row,DeleteMode.ignoreReferences);bumpSecurityRevision(session);session.commit();return true;}finally{mutation.unlock();}}
  public AccessPolicyEvaluation inspect(InspectAccessPolicy request,Set<String> roles){
   manage(request.getRepositoryName(),roles);require(request.getAction()!=null,"An action is required");
-  AccessPolicyNode first=global(),last=AccessPolicySequence.T.create();
+  AccessPolicyNode first=AccessPolicySequence.T.create(),last=AccessPolicySequence.T.create();
   if(request.getRepositoryName()!=null){var repo=sessions.get().query().entities(EntityQueryBuilder.from(Repository.T).where().property("name").eq(request.getRepositoryName()).done()).<Repository>first();require(repo!=null,"Repository does not exist");last=request.getPolicy()==null?effective(repo):request.getPolicy();}
-  else if(request.getPolicy()!=null)first=request.getPolicy();
+  else if(request.getPolicy()!=null)last=request.getPolicy();
   if(request.getPolicy()!=null)prepare(request.getPolicy(),request.getRepositoryName(),roles);
-  var snapshot=new AccessPolicySnapshot(sessions.get(),List.of(first,last));var result=AccessPolicyEvaluator.evaluate(snapshot.roots().get(0),snapshot.roots().get(1),request.getRoles(),request.getAction(),new RepositoryPolicies.Address(request.getGroupId(),request.getArtifactId(),request.getVersion(),request.getClassifier(),request.getType()),snapshot,true);
+  var snapshot=new AccessPolicySnapshot(sessions.get(),List.of(first,last));var result=AccessPolicyEvaluator.evaluate(snapshot.roots().get(1),request.getRoles(),request.getAction(),new RepositoryPolicies.Address(request.getGroupId(),request.getArtifactId(),request.getVersion(),request.getClassifier(),request.getType()),snapshot,true);
   var response=AccessPolicyEvaluation.T.create();response.setAllowed(result.allowed());response.setDecided(result.decided());response.setTerminal(result.terminal());response.setRulePath(result.rulePath());response.setError(result.error());
   for(var item:result.steps()){var entry=AccessPolicyTraceEntry.T.create();entry.setPath(item.path());entry.setName(item.name());entry.setKind(item.kind());entry.setResult(item.result());entry.setExplanation(item.explanation());entry.setTerminal(item.terminal());entry.setPolicyId(item.policyId());entry.setRevision(item.revision());response.getEntries().add(entry);}
   if(request.getRepositoryName()!=null){
@@ -109,7 +109,7 @@ public final class AccessPolicyService {
     for(var check:RepositoryDelegation.checks(branch.repositories(),branch.edges(),request.getAction())){
      String name=check.repository().getName();boolean permitted;
      if(check.delegated())permitted=true;
-     else permitted=decisions.computeIfAbsent(name,key->{var local=new AccessPolicySnapshot(sessions.get(),List.of(global(),effective(check.repository())));var evaluation=AccessPolicyEvaluator.evaluate(local.roots().get(0),local.roots().get(1),request.getRoles(),request.getAction(),address,local,true);
+     else permitted=decisions.computeIfAbsent(name,key->{var local=new AccessPolicySnapshot(sessions.get(),List.of(AccessPolicySequence.T.create(),effective(check.repository())));var evaluation=AccessPolicyEvaluator.evaluate(local.roots().get(1),request.getRoles(),request.getAction(),address,local,true);
       for(var step:evaluation.steps()){var entry=AccessPolicyTraceEntry.T.create();entry.setPath(prefix+"/"+name+"/"+step.path());entry.setName(step.name());entry.setKind(step.kind());entry.setResult(step.result());entry.setExplanation(step.explanation());entry.setTerminal(step.terminal());entry.setPolicyId(step.policyId());entry.setRevision(step.revision());response.getEntries().add(entry);}return evaluation.allowed();});
      var entry=AccessPolicyTraceEntry.T.create();entry.setPath(prefix+"/"+name);entry.setName(name);entry.setKind("delegation");entry.setResult(permitted?"allow":"deny");entry.setExplanation(check.delegated()?"Source consent and consumer opt-in authorize this read edge":"Caller permissions apply to this repository");response.getEntries().add(entry);allowed&=permitted;
     }any|=allowed;
@@ -120,9 +120,9 @@ public final class AccessPolicyService {
  }
  static void bumpSecurityRevision(PersistenceGmSession session){
   var global=session.query().entities(EntityQueryBuilder.from(RepositorySecurity.T).where().property("key").eq("global").done()).<RepositorySecurity>first();
-  if(global==null){global=session.create(RepositorySecurity.T);global.setKey("global");global.setAccessPolicy(AccessPolicyTrees.copy(session,AccessPolicySequence.T.create()));}global.setRevision(global.getRevision()+1);
+  if(global==null){global=session.create(RepositorySecurity.T);global.setKey("global");}global.setRevision(global.getRevision()+1);
  }
- private List<AccessPolicyNode> allRoots(){var roots=new ArrayList<AccessPolicyNode>();roots.add(global());for(var repo:repositories())roots.add(effective(repo));for(var policy:catalog())roots.add(policy.getPolicy());return roots;}
+ private List<AccessPolicyNode> allRoots(){var roots=new ArrayList<AccessPolicyNode>();for(var repo:repositories())roots.add(effective(repo));for(var policy:catalog())roots.add(policy.getPolicy());return roots;}
  private boolean expressionUses(RuleExpression expression,String id,Set<String> seen){
   if(expression instanceof dev.hiconic.pocidade.model.rule.RuleReference ref){if(ref.getRuleId().equals(id))return true;if(!seen.add(ref.getRuleId()))return false;var payload=sessions.get().query().entities(EntityQueryBuilder.from(SelectionRulePayload.T).where().property("ruleId").eq(ref.getRuleId()).done()).<SelectionRulePayload>first();return payload!=null&&expressionUses(AccessPolicySnapshot.document(payload.getPayload()),id,seen);}
   if(expression instanceof dev.hiconic.pocidade.model.rule.RuleBoolean group)return group.getOperands().stream().anyMatch(child->expressionUses(child,id,new HashSet<>(seen)));return false;

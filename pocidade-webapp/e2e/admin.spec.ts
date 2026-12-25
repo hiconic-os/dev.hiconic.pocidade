@@ -29,15 +29,11 @@ test("creates a repository and exposes a distinct NPM section", async ({ page })
   await expect(page.getByRole("heading", { name: "NPM support is planned" })).toBeVisible();
   expect(errors).toEqual([]);
 });
-test("edits global rule order and keeps regex inputs usable", async ({ page }) => {
-  await page.goto("/e2e.html#/maven"); await page.locator('details[data-package="administration"]>summary').click();await page.getByRole("link", { name: "Global access rules", exact:true }).click();
-  const rule=await beginAccessRule(page);
-  await rule.getByLabel("Name", { exact: true }).fill("Global readers");
-  await addRole(rule,"developer");await addRole(rule,"ci");
-  await expect(rule.locator(".role-token")).toHaveText(["developer","ci"]);
-  await insertAccessRule(page);
-  await page.getByRole("button", { name: "Save global rules" }).click();
-  await expect(page.getByRole("status")).toContainText("Global rules saved");
+test("keeps repository rules explicit without a global access-rule editor", async ({ page }) => {
+  await page.goto("/e2e.html#/maven");await page.locator('details[data-package="administration"]>summary').click();await expect(page.getByRole('link',{name:'Global access rules',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('explicit-readers');await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(page.locator('.access-recovery-note')).toContainText('Content access and operations still require matching repository rules.');
+  const rule=await beginAccessRule(page);await rule.getByLabel('Name',{exact:true}).fill('Readers');await addRole(rule,'developer');await addRole(rule,'ci');await insertAccessRule(page);await saveAndShowRepositories(page);
+  await page.getByRole('row').filter({has:page.getByRole('cell',{name:'explicit-readers',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(page.locator('.access-rule-fields .role-token')).toHaveText(['developer','ci']);
 });
 test("keeps the form and displays a reason after save failure", async ({ page }) => {
   await page.goto("/e2e.html#/maven"); await page.getByRole("button", { name: "Create repository" }).click();
@@ -215,9 +211,9 @@ test("keeps workspace rulers fixed across views and overflowing tabs", async ({p
   await expect(page.getByRole("heading",{name:"Versions",exact:true})).toBeVisible();
   await expect(page.locator(".search-form:visible")).toHaveCount(0);
   await expect.poll(geometry).toEqual(initial);
-  for(const menu of ["Search NPM packages","Repositories","Global access rules"]) {
+  for(const menu of ["Search NPM packages","Repositories","Reusable access policies"]) {
     if(menu==="Search NPM packages")await page.locator('details[data-package="npm"]>summary').click();
-    if(menu==="Global access rules")await page.locator('details[data-package="administration"]>summary').click();
+    if(menu==="Reusable access policies")await page.locator('details[data-package="administration"]>summary').click();
     await page.getByRole("link",{name:menu,exact:true}).click();
     await expect.poll(geometry).toEqual(initial);
   }
@@ -320,15 +316,9 @@ test("discards a late preview after selecting another file",async({page})=>{
 });
 
 test("persists an explicit public audience without requiring a role",async({page})=>{
-  await page.goto("/e2e.html#/security");
-  const rule=await beginAccessRule(page);
-  await rule.getByLabel("Name",{exact:true}).fill("Public downloads");
-  await rule.getByLabel("Everyone, including anonymous callers").check();
-  await expect(rule.locator(".role-badges")).toHaveAttribute("aria-disabled","true");
-  await insertAccessRule(page);
-  await page.getByRole("button",{name:"Save global rules",exact:true}).click();
-  await expect(page.getByRole("status")).toContainText("Global rules saved");
-  await expect(page.getByLabel("Everyone, including anonymous callers")).toBeChecked();
+  await page.goto('/e2e.html#/maven');await page.getByRole('button',{name:'Create repository',exact:true}).click();await page.getByLabel('Name',{exact:true}).fill('public-downloads');await page.getByRole('tab',{name:'Access rules',exact:false}).click();
+  const rule=await beginAccessRule(page);await rule.getByLabel('Name',{exact:true}).fill('Public downloads');await rule.getByLabel('Everyone, including anonymous callers').check();await expect(rule.locator('.role-badges')).toHaveAttribute('aria-disabled','true');await insertAccessRule(page);await saveAndShowRepositories(page);
+  await page.getByRole('row').filter({has:page.getByRole('cell',{name:'public-downloads',exact:true})}).getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('tab',{name:'Access rules',exact:false}).click();await expect(page.getByLabel('Everyone, including anonymous callers')).toBeChecked();
 });
 
 

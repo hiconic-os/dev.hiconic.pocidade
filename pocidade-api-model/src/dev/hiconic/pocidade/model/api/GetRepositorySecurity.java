@@ -23,6 +23,7 @@ import com.braintribe.model.service.api.ServiceRequest;
 import dev.hiconic.pocidade.model.RepositorySecurity;
 
 @RequestMapping(path = "security", method = HttpRequestMethod.GET)
+/** Retired: global rules are migrated to explicit repository policy references. Returns UnsupportedOperation. */
 public interface GetRepositorySecurity extends RepositoryAdminRequest {
     EntityType<GetRepositorySecurity> T = EntityTypes.T(GetRepositorySecurity.class);
 

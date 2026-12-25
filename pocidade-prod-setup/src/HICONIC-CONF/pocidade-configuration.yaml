@@ -3,9 +3,6 @@ databaseName: pocidade-db
 storageId: pocidade-parts
 resourceSourceModelNames:
 - tribefire.extension.aws:aws-model
-initialRepositoryAdminRoles:
-- repo-admin
-- admin
 # Disposable, replica-local cache; never put this on a shared filesystem.
 payloadCacheDirectory: ${POCIDADE_PAYLOAD_CACHE_DIRECTORY}
 payloadCacheMaxBytes: ${POCIDADE_PAYLOAD_CACHE_MAX_BYTES}

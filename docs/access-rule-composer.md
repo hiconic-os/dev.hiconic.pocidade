@@ -18,8 +18,9 @@ https://github.com/hiconic-os/dev.hiconic.hiconic-explorer/blob/main/terminals/e
 The policy UI uses immutable value drafts rather than the Explorer's nested session transactions.
 Explicit library saves remain persisted even if the surrounding local composition is cancelled.
 
-Global rights are a separate concern. This change retains their existing evaluation and initial
-administrator provisioning; being available globally in the library is not automatic application.
+Only the repository root and its explicit references are evaluated. A library definition with no
+repository scope is reusable everywhere, but never applies automatically. Platform configuration
+administration is a separate recovery privilege, not a rule or a content permission.
 
 The open group (including repository access configuration) is implicit: the list starts with
 its children, not a synthetic root row. Adding always targets that open group. A subgroup is
@@ -29,5 +30,5 @@ Audience roles are individually removable tokens with a contrasting add action. 
 Escape cancels only the token entry, duplicates collapse, and commas are rejected per token.
 Everyone retains the selected tokens while disabling edits. No authoritative role-directory API is
 available here; token entry does not imply referential validation. Names remain compatible with
-roles supplied by platform authentication. Global policy semantics are unchanged: global first,
-repository second, last matching decision wins unless a terminal rule stops the whole cascade.
+roles supplied by platform authentication. Repository rules run in their explicit order; the last match wins unless a terminal rule stops
+the whole cascade. There is no implicit global stage.

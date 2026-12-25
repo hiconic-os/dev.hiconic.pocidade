@@ -5,7 +5,7 @@
 
 Vyhodnocujú sa iba pravidlá výslovne nastavené na repozitári, zhora nadol. Rozhoduje posledná zhoda; zákaz ani špecifickosť nemajú automatickú prednosť. Bez zhody je prístup zamietnutý.
 
-Administrátori repozitárov platformy môžu túto konfiguráciu vždy opraviť. Prístup k obsahu a operácie stále vyžadujú príslušné pravidlá.
+Používatelia s nastavenou administrátorskou rolou môžu tieto nastavenia vždy opraviť. Prístup k obsahu a operácie stále vyžadujú príslušné pravidlá.
 
 ## Príjemcovia {#audience}
 
@@ -29,4 +29,4 @@ Otvorená skupina už tvorí kontext stránky a nezobrazuje sa znova ako koreň.
 
 [Filtre obsahu](filters.md) · [Repozitáre](repositories.md) · [Riešenie problémov](diagnostics.md)
 
-Roly sa spravujú jednotlivo ako odstrániteľné štítky. Pridajte jeden názov; Enter potvrdí a Escape zruší vstup. Duplicity sa zlúčia. Neoveruje sa záväzný katalóg rolí: názov sa musí zhodovať s rolou používateľa.
+Roly vyberajte z aktívneho katalógu platformy s vyhľadávaním a stránkovaním. Server väzby pri ukladaní opäť overí. Ručné zadanie vyžaduje potvrdenie upozornenia: názov nie je overený a po neskoršom zavedení roly môže udeliť prístup. Rola sa nevytvorí. Ručné štítky zostanú označené; výber známej roly väzbu overí. Odstránené roly sa zobrazia ako neznáme. Staré voľné priradenia sa jednorazovo označia ako ručné. Ide o overenie názvu medzi oddelenými úložiskami, nie o cudzí kľúč ani automatické premenovanie.

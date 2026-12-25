@@ -5,7 +5,7 @@
 
 Solo se evalúan las reglas configuradas explícitamente en el repositorio, de arriba abajo. Decide la última coincidencia; denegación y especificidad no tienen prioridad automática. Sin coincidencias se deniega el acceso.
 
-Los administradores de repositorios de la plataforma siempre pueden reparar esta configuración. El acceso al contenido y las operaciones siguen requiriendo reglas apropiadas.
+Los usuarios con un rol administrativo configurado siempre pueden reparar estos ajustes. El acceso al contenido y las operaciones siguen requiriendo reglas apropiadas.
 
 ## Destinatarios {#audience}
 
@@ -29,4 +29,4 @@ El grupo abierto ya es el contexto de la página y no aparece como una raíz adi
 
 [Filtros de contenido](filters.md) · [Repositorios](repositories.md) · [Solución de problemas](diagnostics.md)
 
-Los roles se muestran como etiquetas eliminables. Añada un nombre cada vez; Intro confirma y Escape descarta la entrada. Los duplicados se unifican. No se valida un catálogo oficial: el nombre debe coincidir con un rol del usuario.
+Seleccione roles en el catálogo activo de la plataforma, con búsqueda y paginación. El servidor vuelve a verificar los vínculos al guardar. La entrada manual exige aceptar la advertencia: el nombre no está verificado y puede conceder acceso cuando se introduzca el rol. No se crea ningún rol. Las etiquetas manuales permanecen marcadas; seleccionar un rol conocido verifica el vínculo. Los roles eliminados aparecen como desconocidos. Las asignaciones libres anteriores se migran una vez como manuales. Es una validación por nombre entre almacenes independientes, no una clave foránea ni un cambio de nombre automático.

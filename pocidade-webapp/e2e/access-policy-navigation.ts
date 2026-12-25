@@ -5,7 +5,5 @@ export async function beginAccessRule(page:Page){await page.getByRole('button',{
 export async function insertAccessRule(page:Page){await activeAccessPage(page).getByRole('button',{name:'Insert',exact:true}).click();}
 
 export async function addRole(scope:any,name:string){
- const input=scope.getByRole('textbox',{name:'Role name',exact:true});
- if(!await input.isVisible())await scope.getByRole('button',{name:'Add role',exact:true}).click();
- await input.fill(name);await input.press('Enter');
+ const page=scope.page();await scope.getByRole('button',{name:'Add role',exact:true}).click();const picker=page.locator('.access-stack-page:not([hidden]) .role-picker');await picker.getByRole('searchbox',{name:'Search roles'}).fill(name);await picker.getByRole('option',{name,exact:true}).click();await picker.getByRole('button',{name:'Add role',exact:true}).click();
 }

@@ -5,7 +5,7 @@
 
 Seules les règles explicitement configurées sur le dépôt sont évaluées, de haut en bas. La dernière correspondante décide ; refus et spécificité ne priment pas automatiquement. Sans correspondance, l’accès est refusé.
 
-Les administrateurs de dépôts de la plateforme peuvent toujours réparer cette configuration. L’accès au contenu et les opérations nécessitent toujours des règles correspondantes.
+Les utilisateurs ayant un rôle administratif configuré peuvent toujours réparer ces paramètres. L’accès au contenu et les opérations nécessitent toujours des règles correspondantes.
 
 ## Public {#audience}
 
@@ -29,4 +29,4 @@ Le groupe ouvert est déjà le contexte de la page et n’apparaît pas comme ra
 
 [Filtres de contenu](filters.md) · [Dépôts](repositories.md) · [Dépannage](diagnostics.md)
 
-Les rôles sont affichés sous forme de badges supprimables. Ajoutez un nom à la fois ; Entrée confirme et Échap annule. Les doublons sont fusionnés. Aucun catalogue officiel n’est vérifié : le nom doit correspondre à un rôle de l’utilisateur.
+Choisissez les rôles dans le catalogue actif de la plateforme avec recherche et pagination. Le serveur revérifie les associations à l’enregistrement. La saisie manuelle exige de confirmer l’avertissement : le nom n’est pas vérifié et peut accorder un accès lorsque le rôle sera introduit. Aucun rôle n’est créé. Les badges manuels restent signalés ; choisir un rôle connu vérifie l’association. Les rôles supprimés apparaissent inconnus. Les anciennes associations libres sont migrées une fois comme manuelles. Il s’agit d’une validation par nom entre stockages distincts, pas d’une clé étrangère ni d’un renommage automatique.

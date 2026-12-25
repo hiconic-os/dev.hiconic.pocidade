@@ -29,6 +29,11 @@ public interface PocidadeConfiguration extends GenericEntity {
     String getBrandingName();
     void setBrandingName(String name);
 
+    /** Roles allowed to repair configuration independently of repository content permissions. */
+    @Initializer("{'repo-admin'}")
+    Set<String> getRepositoryConfigurationAdminRoles();
+    void setRepositoryConfigurationAdminRoles(Set<String> roles);
+
     /** Legacy configuration, ignored. Administration follows platform roles; content access requires explicit repository rules. */
     Set<String> getInitialRepositoryAdminRoles();
     void setInitialRepositoryAdminRoles(Set<String> roles);

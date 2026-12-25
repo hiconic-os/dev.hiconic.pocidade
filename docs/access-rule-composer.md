@@ -26,9 +26,21 @@ The open group (including repository access configuration) is implicit: the list
 its children, not a synthetic root row. Adding always targets that open group. A subgroup is
 opened as its own step to add members inside it. The group name remains in the page controls.
 
-Audience roles are individually removable tokens with a contrasting add action. Enter commits,
-Escape cancels only the token entry, duplicates collapse, and commas are rejected per token.
-Everyone retains the selected tokens while disabling edits. No authoritative role-directory API is
-available here; token entry does not imply referential validation. Names remain compatible with
-roles supplied by platform authentication. Repository rules run in their explicit order; the last match wins unless a terminal rule stops
-the whole cascade. There is no implicit global stage.
+Audience roles use structured name arrays and individually removable badges. Add role pushes a
+searchable, paginated RolePicker on the SAME dialog stack. Catalog bindings are rechecked on the
+server. Manual entry has a separate tab, explains future exact-name activation and creates no role;
+explicit acknowledgment is required before assigning the name. AccessRule.manualRoles persists the
+per-name opt-out (a subset of roles), rather than making it a transient UI-only checkbox. Manual
+bindings remain marked until a deliberate catalog selection verifies them. Missing known roles are
+shown as unknown; provider failures are not treated as an empty authoritative catalog.
+
+The active RX UserService supplies role identity projections, including group role names. Static
+configuration and access-based implementations are supported; unsupported providers fail explicitly.
+The name-based authorization contract stays unchanged: no cross-access DB foreign key, automatic
+rename or per-download role-directory query. Verification is administrative and happens at save.
+Legacy free-form bindings are marked manual once under the distributed migration lock; later
+catalog deletions are never automatically converted into manual decisions.
+
+repositoryConfigurationAdminRoles explicitly selects configuration recovery roles (default:
+repo-admin). Local and production example configurations choose admin + repo-admin. Platform
+administrator roles are not implicitly added. Empty recovery sets are rejected at startup.

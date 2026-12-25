@@ -44,9 +44,11 @@ public class ArtifactBrowser {
     private final BooleanSupplier securityActive;
     private final Lock mutationLock;
     private final Supplier<Evaluator<ServiceRequest>> storageEvaluator;
-    private Set<String> configurationAdministratorRoles=Set.of("repo-admin","admin");
+    private Set<String> configurationAdministratorRoles=Set.of("repo-admin");
+    final RepositoryRoleDirectory roleDirectory=new RepositoryRoleDirectory();
+    public void setRoleDirectory(Supplier<List<com.braintribe.model.user.Role>> provider){roleDirectory.setProvider(provider);}
     /** Platform roles only; this exemption never participates in content authorization. */
-    public void setConfigurationAdministratorRoles(Set<String> roles){var values=new HashSet<>(roles);values.add("repo-admin");configurationAdministratorRoles=Set.copyOf(values);}
+    public void setConfigurationAdministratorRoles(Set<String> roles){if(roles==null||roles.isEmpty()||roles.stream().anyMatch(role->role==null||role.isBlank()))throw new IllegalArgumentException("At least one valid repository configuration administrator role is required");configurationAdministratorRoles=Set.copyOf(roles);}
     boolean configurationAdministrator(Set<String> roles){return unrestricted()||roles.stream().anyMatch(configurationAdministratorRoles::contains);}
     private RepositoryGraphLoader graphLoader;
     public void setGraphLoader(RepositoryGraphLoader value){graphLoader=value;if(freshness!=null)freshness.setGraphLoader(value);}

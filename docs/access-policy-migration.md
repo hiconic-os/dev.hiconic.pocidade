@@ -23,12 +23,14 @@ credentials and payload bytes are retained. A fresh schema is not required.
 
 ## Configuration recovery
 
-Platform `repo-admin` and the platform's configured administrator roles may always read and repair
+Roles explicitly listed in `repositoryConfigurationAdminRoles` may always read and repair
 repository configuration, including its access policy, credentials and reusable policy definitions.
 This check precedes policy/delegation compilation so a broken graph cannot lock out its repair.
 It does not bypass browsing, downloads, uploads, artifact deletion, upstream deletion or operation
 permissions. A sync/import still needs the ordinary repository management permission; deletion
 also needs delete permission. Administrative configuration mutations are audited without secrets.
+The default recovery set is `repo-admin`; the local/prod examples explicitly add `admin`. RX
+platform administrator roles are not implicitly added. Empty recovery sets fail startup.
 The old `initialRepositoryAdminRoles` setting is ignored; it no longer bootstraps content grants.
 The retired Get/UpdateRepositorySecurity API returns UnsupportedOperation.
 
@@ -77,3 +79,14 @@ AccessPolicyEvaluatorTest covers cascade order, terminal decisions, cycles, lega
 cache reuse across roles, including repeated checks without a persistence session.
 RepositoryDelegationTest covers two-sided consent, administrative exclusions and nested paths.
 AccessPolicyCatalogTest covers shared edits, optimistic revisions, reference cycles and deletion.
+
+## Role catalog and explicit manual names
+
+AccessRule.manualRoles is an additive string-set mapping, not a new primitive column. Startup
+marks existing free-form AccessRule roles as manual once under the cluster mutation lock and
+persists a role-bindings-v1 migration marker. No payloads or role definitions are changed. This
+preserves legacy intent without pretending it was verified. Subsequent catalog removals do not
+convert verified bindings to manual. Normal role bindings are checked on saves (including shared
+references); an explicit manual subset can be saved even if the directory is unsupported. Runtime
+authorization still matches role names and never queries the directory. This is not a foreign key
+across the authentication and repository databases; renames/deletions are not automatically repaired.

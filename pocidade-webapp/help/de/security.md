@@ -5,7 +5,7 @@
 
 Nur die ausdrücklich am Repository konfigurierten Regeln werden von oben nach unten ausgewertet. Die letzte passende Regel entscheidet; Deny und Spezifität haben keinen automatischen Vorrang. Ohne Treffer wird verweigert. Regeln per Ziehen oder Auf/Ab ordnen.
 
-Repository-Administratoren der Plattform können diese Konfiguration immer reparieren. Inhaltszugriffe und Vorgänge benötigen weiterhin passende Repository-Regeln.
+Benutzer mit einer konfigurierten Administrationsrolle können diese Einstellungen immer reparieren. Inhaltszugriffe und Vorgänge benötigen weiterhin passende Repository-Regeln.
 
 ## Zielgruppe {#audience}
 
@@ -29,4 +29,4 @@ Die geöffnete Gruppe ist bereits der Seitenkontext und erscheint nicht zusätzl
 
 [Inhaltsfilter](filters.md) · [Repositories](repositories.md) · [Problemlösung](diagnostics.md)
 
-Rollen werden einzeln als entfernbare Badges gepflegt. „Rolle hinzufügen“ ergänzt einen Namen; Enter bestätigt, Escape verwirft die Eingabe. Doppelte Namen werden zusammengeführt. Dies ist keine Prüfung gegen einen verbindlichen Rollenkatalog: Ein Rollenname muss mit der Rolle des aufrufenden Benutzers übereinstimmen.
+Rollen werden aus dem aktiven Rollenkatalog der Plattform ausgewählt. Der Dialog bietet Suche und Paging; der Server prüft Katalogbindungen beim Speichern erneut. Die manuelle Eingabe ist eine ausdrückliche Ausnahme: Warnung lesen und bestätigen, dass der Name ungeprüft ist und bei späterer Einführung der Rolle Zugriff vermitteln kann. Es wird keine Plattformrolle angelegt. Manuelle Badges bleiben markiert; eine erneute Katalogauswahl bestätigt die Bindung. Gelöschte Katalogrollen erscheinen als unbekannt und werden nicht still entfernt. Bestehende freie Zuordnungen werden einmalig als manuell übernommen. Die Prüfung erfolgt namensbasiert über getrennte Speicher, nicht durch einen Datenbank-Fremdschlüssel oder automatische Umbenennung.

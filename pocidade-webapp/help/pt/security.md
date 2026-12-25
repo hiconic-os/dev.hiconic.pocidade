@@ -5,7 +5,7 @@
 
 Apenas as regras configuradas explicitamente no repositório são avaliadas de cima para baixo. A última correspondente decide; negação e especificidade não têm prioridade automática. Sem correspondência, o acesso é negado.
 
-Os administradores de repositórios da plataforma podem sempre corrigir esta configuração. O acesso ao conteúdo e as operações continuam a exigir regras correspondentes.
+Utilizadores com um papel de administração configurado podem sempre corrigir estas definições. O acesso ao conteúdo e as operações continuam a exigir regras correspondentes.
 
 ## Público {#audience}
 
@@ -29,4 +29,4 @@ O grupo aberto já é o contexto da página e não aparece novamente como raiz. 
 
 [Filtros de conteúdo](filters.md) · [Repositórios](repositories.md) · [Solução de problemas](diagnostics.md)
 
-Os papéis são geridos individualmente em etiquetas removíveis. Adicionar papel aceita um nome; Enter confirma e Escape descarta a entrada. Nomes duplicados são unidos. Não existe validação contra um catálogo oficial: o nome deve corresponder a um papel do utilizador.
+Selecione papéis no catálogo ativo da plataforma, com pesquisa e paginação. O servidor verifica novamente as associações ao guardar. A entrada manual exige aceitar o aviso: o nome não é verificado e poderá conceder acesso quando o papel for introduzido. Nenhum papel é criado. Etiquetas manuais permanecem assinaladas; selecionar um papel conhecido verifica a associação. Papéis removidos aparecem como desconhecidos. Associações livres anteriores são migradas uma vez como manuais. É uma verificação por nome entre armazenamentos independentes, não uma chave estrangeira ou renomeação automática.

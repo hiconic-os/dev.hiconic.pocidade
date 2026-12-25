@@ -32,7 +32,7 @@ final class AccessPolicyAudit {
     var probe=InspectAccessPolicy.T.create();probe.setRepositoryName(repositoryName);probe.setRoles(user==null?Set.of():user.getEffectiveRoles());String kind=request.entityType().getShortName();
     probe.setAction(kind.startsWith("Delete")?RepositoryAction.delete:kind.startsWith("Publish")?RepositoryAction.publish:kind.contains("Download")||kind.contains("Resolve")||kind.contains("Preview")?RepositoryAction.download:RepositoryAction.browse);
     Object path=value(request,"path");if(path instanceof String text&&!text.isBlank()){var address=MavenPath.parse(text);probe.setGroupId(address.group());probe.setArtifactId(address.artifact());probe.setVersion(address.version());probe.setClassifier(address.classifier());probe.setType(address.type());}
-    for(var step:browser.accessPolicies().inspect(probe,Set.of("admin")).getEntries())log.debug("Repository access decision; reference="+reference+" path="+safe(step.getPath())+" result="+safe(step.getResult())+" explanation="+safe(step.getExplanation())+" policy="+safe(step.getPolicyId())+" revision="+step.getRevision());
+    for(var step:browser.accessPolicies().inspectForAudit(probe).getEntries())log.debug("Repository access decision; reference="+reference+" path="+safe(step.getPath())+" result="+safe(step.getResult())+" explanation="+safe(step.getExplanation())+" policy="+safe(step.getPolicyId())+" revision="+step.getRevision());
    }catch(RuntimeException unavailable){log.debug("Repository access trace unavailable; reference="+reference+" error="+unavailable.getClass().getSimpleName());}
   }
  }

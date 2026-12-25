@@ -44,6 +44,7 @@ public final class AccessPolicyService {
  private NamedAccessPolicy find(String id){return find(sessions.get(),id);}
  private NamedAccessPolicy find(PersistenceGmSession session,String id){var row=session.query().entities(EntityQueryBuilder.from(NamedAccessPolicy.T).where().property("policyId").eq(id).done()).<NamedAccessPolicy>first();require(row!=null,"Access policy does not exist");return row;}
  AccessPolicyNode effective(Repository repository){return repository.getAccessPolicy()==null?AccessPolicyEvaluator.legacy(repository.getRules()):repository.getAccessPolicy();}
+ public RepositoryRolePage roles(ListRepositoryRoles request,Set<String> actor){manage(request.getRepositoryName(),actor);return browser.roleDirectory.page(request);}
  public AccessPolicyPage list(ListAccessPolicies request,Set<String> roles){
   require(request.getOffset()>=0&&request.getLimit()>0&&request.getLimit()<=200,"Offset/limit must be nonnegative and 1..200");
   if(!request.getAllScopes())manage(request.getRepositoryName(),roles);
@@ -69,7 +70,7 @@ public final class AccessPolicyService {
   if(node instanceof AccessPolicySequence sequence)for(var child:sequence.getPolicies())references(child,repository,overrides,path,depth+1);
   else if(node instanceof AccessPolicyReference ref){require(path.add(ref.getPolicyId()),"Access policy reference cycle");try{var target=overrides.containsKey(ref.getPolicyId())?overrides.get(ref.getPolicyId()):find(ref.getPolicyId());require(target.getRepositoryName()==null||Objects.equals(target.getRepositoryName(),repository),"A policy may reference global policies or policies of its own repository only");references(target.getPolicy(),repository,overrides,path,depth+1);}finally{path.remove(ref.getPolicyId());}}
  }
- void prepare(AccessPolicyNode root,String repository,Set<String> roles){AccessPolicyTrees.bind(root,repository,roles,browser.rules());validate(root,repository,Map.of());}
+ void prepare(AccessPolicyNode root,String repository,Set<String> roles){AccessPolicyTrees.bind(root,repository,roles,browser.rules());validate(root,repository,Map.of());browser.roleDirectory.validate(root,this::find);}
  private void validate(AccessPolicyNode root,String repository,Map<String,NamedAccessPolicy> overrides){references(root,repository,overrides,new HashSet<>(),0);new AccessPolicySnapshot(sessions.get(),List.of(root),Map.of(),overrides);}
  private List<Repository> repositories(){return sessions.get().query().entities(EntityQueryBuilder.from(Repository.T).done()).list();}
  private List<NamedAccessPolicy> catalog(){return sessions.get().query().entities(EntityQueryBuilder.from(NamedAccessPolicy.T).done()).list();}
@@ -80,7 +81,7 @@ public final class AccessPolicyService {
   mutation.lock();String id=input.getPolicyId()==null?UUID.randomUUID().toString():input.getPolicyId();
   try{var session=sessions.get();var old=input.getPolicyId()==null?null:find(session,id);require(old==null?input.getRevision()==0:old.getRevision()==input.getRevision(),"Access policy changed; reload before saving");if(old!=null)require(Objects.equals(old.getRepositoryName(),input.getRepositoryName()),"Policy scope cannot be changed; clone it instead");
    for(var row:catalog())require(row.getPolicyId().equals(id)||!Objects.equals(row.getRepositoryName(),input.getRepositoryName())||!row.getKey().equals(input.getKey()),"Policy key already exists in this scope");
-   AccessPolicyTrees.bind(input.getPolicy(),input.getRepositoryName(),roles,browser.rules());input.setPolicyId(id);var overrides=Map.of(id,input);validate(input.getPolicy(),input.getRepositoryName(),overrides);
+   AccessPolicyTrees.bind(input.getPolicy(),input.getRepositoryName(),roles,browser.rules());input.setPolicyId(id);var overrides=Map.of(id,input);validate(input.getPolicy(),input.getRepositoryName(),overrides);browser.roleDirectory.validate(input.getPolicy(),key->overrides.containsKey(key)?overrides.get(key):find(key));
    for(var row:catalog())if(!row.getPolicyId().equals(id))validate(row.getPolicy(),row.getRepositoryName(),overrides);
    for(var repository:repositories())validate(effective(repository),repository.getName(),overrides);
    var target=old==null?session.create(NamedAccessPolicy.T):old;var previous=target.getPolicy();target.setPolicyId(id);target.setKey(input.getKey());target.setName(input.getName());target.setDescription(input.getDescription());target.setRepositoryName(input.getRepositoryName());target.setRevision(old==null?1:old.getRevision()+1);target.setPolicy(AccessPolicyTrees.copy(session,input.getPolicy()));AccessPolicyTrees.delete(session,previous);bumpSecurityRevision(session);session.commit();
@@ -92,8 +93,10 @@ public final class AccessPolicyService {
  }
  private List<String> usedBy(String id){var users=new ArrayList<String>();for(var repo:repositories())if(uses(effective(repo),id,new HashSet<>()))users.add("repository:"+repo.getName());for(var row:catalog())if(!row.getPolicyId().equals(id)&&uses(row.getPolicy(),id,new HashSet<>()))users.add("policy:"+row.getPolicyId());return users;}
  public boolean delete(String id,long revision,Set<String> roles){mutation.lock();try{var session=sessions.get();var row=find(session,id);manage(row.getRepositoryName(),roles);require(row.getRevision()==revision,"Policy changed; reload before deleting");require(usedBy(id).isEmpty(),"Access policy is referenced; remove its references first");AccessPolicyTrees.delete(session,row.getPolicy());session.deleteEntity(row,DeleteMode.ignoreReferences);bumpSecurityRevision(session);session.commit();return true;}finally{mutation.unlock();}}
- public AccessPolicyEvaluation inspect(InspectAccessPolicy request,Set<String> roles){
-  manage(request.getRepositoryName(),roles);require(request.getAction()!=null,"An action is required");
+ public AccessPolicyEvaluation inspect(InspectAccessPolicy request,Set<String> roles){return inspect(request,roles,false);}
+ AccessPolicyEvaluation inspectForAudit(InspectAccessPolicy request){return inspect(request,Set.of(),true);}
+ private AccessPolicyEvaluation inspect(InspectAccessPolicy request,Set<String> roles,boolean internal){
+  if(!internal)manage(request.getRepositoryName(),roles);require(request.getAction()!=null,"An action is required");
   AccessPolicyNode first=AccessPolicySequence.T.create(),last=AccessPolicySequence.T.create();
   if(request.getRepositoryName()!=null){var repo=sessions.get().query().entities(EntityQueryBuilder.from(Repository.T).where().property("name").eq(request.getRepositoryName()).done()).<Repository>first();require(repo!=null,"Repository does not exist");last=request.getPolicy()==null?effective(repo):request.getPolicy();}
   else if(request.getPolicy()!=null)last=request.getPolicy();

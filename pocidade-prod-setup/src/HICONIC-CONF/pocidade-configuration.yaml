@@ -1,3 +1,6 @@
+repositoryConfigurationAdminRoles:
+- admin
+- repo-admin
 accessId: pocidade
 databaseName: pocidade-db
 storageId: pocidade-parts

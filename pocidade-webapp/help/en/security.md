@@ -5,7 +5,7 @@
 
 Only the rules explicitly configured on this repository are evaluated, top to bottom. The last matching rule decides; neither deny nor specificity has automatic priority. Without a match, access is denied. Drag rules or use Up and Down.
 
-Platform repository administrators can always repair this configuration. Content access and operations still require matching repository rules.
+Users with a configured administration role can always repair these settings. Content access and operations still require matching repository rules.
 
 ## Audience {#audience}
 
@@ -29,4 +29,4 @@ The open group is already the page context and is not shown again as a root node
 
 [Content filters](filters.md) · [Repositories](repositories.md) · [Troubleshooting](diagnostics.md)
 
-Manage roles individually as removable badges. Add role accepts one name; Enter confirms and Escape discards the input. Duplicate names are merged. This does not validate against an authoritative role catalog: each role name must match a role of the caller.
+Roles are selected from the active platform role catalog. The dialog offers search and paging; the server checks catalog bindings again when saving. Manual entry is an explicit exception: read the warning and acknowledge that the name is unverified and may grant access when the role is introduced later. No platform role is created. Manual badges remain marked; reselecting a known role verifies it. A removed catalog role is shown as unknown rather than silently removed. Existing free-form assignments are migrated once as manual. This is name-based validation across independent stores, not a database foreign key or automatic role renaming.

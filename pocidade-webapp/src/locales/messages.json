@@ -9691,5 +9691,140 @@
     "Sans règle correspondante, l’accès est refusé. Les groupes partagés s’appliquent uniquement sur référence explicite.",
     "Bez zodpovedajúceho pravidla je prístup zamietnutý. Zdieľané skupiny platia len pri výslovnom odkaze.",
     "Sin una regla coincidente, se deniega el acceso. Los grupos compartidos solo se aplican mediante referencias explícitas."
+  ],
+  "Choose role": [
+    "Rolle auswählen",
+    "Selecionar papel",
+    "Выбрать роль",
+    "Scegli ruolo",
+    "Choisir un rôle",
+    "Vybrať rolu",
+    "Elegir rol"
+  ],
+  "Role catalog": [
+    "Rollenkatalog",
+    "Catálogo de papéis",
+    "Каталог ролей",
+    "Catalogo dei ruoli",
+    "Catalogue des rôles",
+    "Katalóg rolí",
+    "Catálogo de roles"
+  ],
+  "Manual entry": [
+    "Manuelle Eingabe",
+    "Entrada manual",
+    "Ручной ввод",
+    "Inserimento manuale",
+    "Saisie manuelle",
+    "Ručné zadanie",
+    "Entrada manual"
+  ],
+  "Search roles": [
+    "Rollen suchen",
+    "Pesquisar papéis",
+    "Поиск ролей",
+    "Cerca ruoli",
+    "Rechercher des rôles",
+    "Hľadať roly",
+    "Buscar roles"
+  ],
+  "No matching roles": [
+    "Keine passenden Rollen",
+    "Nenhum papel correspondente",
+    "Нет подходящих ролей",
+    "Nessun ruolo corrispondente",
+    "Aucun rôle correspondant",
+    "Žiadne zodpovedajúce roly",
+    "No hay roles coincidentes"
+  ],
+  "Role catalog unavailable": [
+    "Rollenkatalog nicht verfügbar",
+    "Catálogo de papéis indisponível",
+    "Каталог ролей недоступен",
+    "Catalogo dei ruoli non disponibile",
+    "Catalogue des rôles indisponible",
+    "Katalóg rolí nie je dostupný",
+    "Catálogo de roles no disponible"
+  ],
+  "Known role": [
+    "Bekannte Rolle",
+    "Papel conhecido",
+    "Известная роль",
+    "Ruolo noto",
+    "Rôle connu",
+    "Známa rola",
+    "Rol conocido"
+  ],
+  "Manual role name": [
+    "Manuell gebundener Rollenname",
+    "Nome de papel associado manualmente",
+    "Имя роли привязано вручную",
+    "Nome del ruolo associato manualmente",
+    "Nom de rôle associé manuellement",
+    "Ručne priradený názov roly",
+    "Nombre de rol vinculado manualmente"
+  ],
+  "Role no longer known": [
+    "Rolle nicht mehr im Katalog bekannt",
+    "Papel já não conhecido no catálogo",
+    "Роль больше не известна каталогу",
+    "Ruolo non più presente nel catalogo",
+    "Rôle désormais absent du catalogue",
+    "Rola už nie je známa v katalógu",
+    "Rol ya no conocido en el catálogo"
+  ],
+  "Role status unavailable": [
+    "Rollenstatus nicht verfügbar",
+    "Estado do papel indisponível",
+    "Статус роли недоступен",
+    "Stato del ruolo non disponibile",
+    "Statut du rôle indisponible",
+    "Stav roly nie je dostupný",
+    "Estado del rol no disponible"
+  ],
+  "{0} roles loaded": [
+    "{0} Rollen geladen",
+    "{0} papéis carregados",
+    "Загружено ролей: {0}",
+    "{0} ruoli caricati",
+    "{0} rôles chargés",
+    "Načítané roly: {0}",
+    "{0} roles cargados"
+  ],
+  "This name is not verified. Access will apply to callers presenting exactly this role, now or later. No role is created.": [
+    "Dieser Name ist nicht geprüft. Die Regel gilt für Aufrufer mit genau dieser Rolle – auch wenn sie erst später eingeführt wird. Es wird keine Rolle angelegt.",
+    "Este nome não foi verificado. O acesso aplica-se a quem apresentar exatamente este papel, agora ou no futuro. Nenhum papel será criado.",
+    "Это имя не проверено. Доступ будет применяться к вызывающим с точно такой ролью, сейчас или в будущем. Роль не создаётся.",
+    "Questo nome non è verificato. L’accesso si applicherà a chi presenta esattamente questo ruolo, ora o in futuro. Non viene creato alcun ruolo.",
+    "Ce nom n’est pas vérifié. L’accès s’appliquera aux appelants ayant exactement ce rôle, maintenant ou ultérieurement. Aucun rôle n’est créé.",
+    "Tento názov nie je overený. Prístup sa uplatní pre používateľov s presne touto rolou, teraz alebo neskôr. Rola sa nevytvorí.",
+    "Este nombre no está verificado. El acceso se aplicará a quienes presenten exactamente este rol, ahora o más adelante. No se crea ningún rol."
+  ],
+  "I understand and want to use this unverified role name.": [
+    "Ich verstehe dies und möchte diesen ungeprüften Rollennamen verwenden.",
+    "Compreendo e quero usar este nome de papel não verificado.",
+    "Я понимаю и хочу использовать это непроверенное имя роли.",
+    "Comprendo e voglio usare questo nome di ruolo non verificato.",
+    "Je comprends et souhaite utiliser ce nom de rôle non vérifié.",
+    "Rozumiem a chcem použiť tento neoverený názov roly.",
+    "Lo entiendo y quiero usar este nombre de rol no verificado."
+  ],
+  "Users with a configured administration role can always repair these settings. Content access and operations still require matching repository rules.": [
+    "Benutzer mit einer konfigurierten Administrationsrolle können diese Einstellungen immer reparieren. Inhaltszugriffe und Vorgänge benötigen weiterhin passende Repository-Regeln.",
+    "Utilizadores com um papel de administração configurado podem sempre corrigir estas definições. O acesso ao conteúdo e as operações continuam a exigir regras correspondentes.",
+    "Пользователи с настроенной административной ролью всегда могут исправить настройки. Доступ к содержимому и операции по-прежнему требуют соответствующих правил.",
+    "Gli utenti con un ruolo amministrativo configurato possono sempre correggere queste impostazioni. Accesso ai contenuti e operazioni richiedono comunque regole corrispondenti.",
+    "Les utilisateurs ayant un rôle administratif configuré peuvent toujours réparer ces paramètres. L’accès au contenu et les opérations nécessitent toujours des règles correspondantes.",
+    "Používatelia s nastavenou administrátorskou rolou môžu tieto nastavenia vždy opraviť. Prístup k obsahu a operácie stále vyžadujú príslušné pravidlá.",
+    "Los usuarios con un rol administrativo configurado siempre pueden reparar estos ajustes. El acceso al contenido y las operaciones siguen requiriendo reglas apropiadas."
+  ],
+  "This account cannot manage repositories. Sign in with an account that has repo-admin or a configured repository administration role.": [
+    "Dieses Konto darf keine Repositories verwalten. Melde Dich mit repo-admin oder einer konfigurierten Repository-Administrationsrolle an.",
+    "Esta conta não pode gerir repositórios. Inicie sessão com repo-admin ou um papel de administração de repositórios configurado.",
+    "Эта учётная запись не может управлять репозиториями. Войдите с repo-admin или настроенной административной ролью репозитория.",
+    "Questo account non può gestire repository. Accedi con repo-admin o un ruolo amministrativo configurato.",
+    "Ce compte ne peut pas gérer les dépôts. Connectez-vous avec repo-admin ou un rôle administratif de dépôt configuré.",
+    "Tento účet nemôže spravovať repozitáre. Prihláste sa s repo-admin alebo nastavenou administrátorskou rolou repozitára.",
+    "Esta cuenta no puede gestionar repositorios. Inicie sesión con repo-admin o un rol administrativo de repositorio configurado."
   ]
 }

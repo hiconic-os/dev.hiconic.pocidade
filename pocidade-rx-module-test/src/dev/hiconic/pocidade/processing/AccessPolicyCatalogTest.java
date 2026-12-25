@@ -13,14 +13,14 @@ import dev.hiconic.pocidade.model.api.*;
 
 public class AccessPolicyCatalogTest extends AbstractRxTest {
  private PersistenceGmSession session(){return resolveExportContract(AccessContract.class).systemSessionFactory().newSession("pocidade");}
- private AccessRule read(String role){var rule=AccessRule.T.create();rule.setRoles(new HashSet<>(Set.of(role)));rule.setActions(new HashSet<>(Set.of(RepositoryAction.download)));return rule;}
+ private AccessRule read(String role){var rule=AccessRule.T.create();rule.setRoles(new HashSet<>(Set.of(role)));rule.setManualRoles(Set.of(role));rule.setActions(new HashSet<>(Set.of(RepositoryAction.download)));return rule;}
  private NamedAccessPolicy named(String key,AccessPolicyNode root){var value=NamedAccessPolicy.T.create();value.setKey(key);value.setPolicy(root);return value;}
  @Test public void allowEverythingTemplateCoversEveryActionWithoutStoppingLaterRules(){
   var template=AccessPolicyService.templates().stream().filter(value->value.getKey().equals("allow-all")).findFirst().orElseThrow();
   var rule=(AccessRule)template.getPolicy();assertTrue(rule.getEveryone());assertEquals(RuleEffect.allow,rule.getEffect());assertEquals(EnumSet.allOf(RepositoryAction.class),rule.getActions());assertFalse(rule.getTerminal());assertTrue(rule.getRoles().isEmpty());assertNull(rule.getConditionSource());
  }
  @Test public void sharedUpdatesPersistRejectConflictsAndRespectReferenceDeletion(){
-  var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var service=browser.accessPolicies();var roles=Set.of("admin");
+  var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var service=browser.accessPolicies();var roles=Set.of("repo-admin");
   var input=named("catalog-"+UUID.randomUUID(),read("reader"));input.setDescription("Detailed policy description. ".repeat(80));var first=service.save(input,roles).getPolicy();assertEquals(input.getDescription(),first.getDescription());assertEquals(1,first.getRevision());
   var ref=AccessPolicyReference.T.create();ref.setPolicyId(first.getPolicyId());var dependent=service.save(named("dependent-"+UUID.randomUUID(),ref),roles).getPolicy();
   assertTrue(service.get(first.getPolicyId(),roles).getUsedBy().contains("policy:"+dependent.getPolicyId()));
@@ -32,7 +32,7 @@ public class AccessPolicyCatalogTest extends AbstractRxTest {
   assertTrue(service.delete(dependent.getPolicyId(),dependent.getRevision(),roles));assertTrue(service.delete(first.getPolicyId(),2,roles));
  }
  @Test public void contentReferencesFollowRenamesAndRejectAggregateEdits(){
-  var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var roles=Set.of("admin");
+  var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var roles=Set.of("repo-admin");
   var save=SaveSelectionRule.T.create();save.setKey("content-"+UUID.randomUUID());save.setName("Content");save.setSource("groupId is \"org.example\"");var content=browser.rules().save(save,roles).getRule();
   var rule=read("reader");rule.setConditionSource("@"+content.getKey());var policy=browser.accessPolicies().save(named("consumer-"+UUID.randomUUID(),rule),roles).getPolicy();
   save.setRuleId(content.getRuleId());save.setExpectedRevision(content.getRevision());save.setKey(content.getKey()+"-renamed");save.setSource("groupId is \"org.other\"");var renamed=browser.rules().save(save,roles).getRule();
@@ -46,10 +46,10 @@ public class AccessPolicyCatalogTest extends AbstractRxTest {
   var mutation=new ReentrantLock();var admin=new RepositoryAdministration(this::session,mutation);var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());
   var source=Repository.T.create();source.setName("source-"+UUID.randomUUID());source.setFormat(PackageFormat.maven);source.setNature(NativeNature.T.create());var deny=read("reader");deny.setEffect(RuleEffect.deny);source.setAccessPolicy(deny);source=admin.save(source,true);
   var consumer=Repository.T.create();consumer.setName("consumer-"+UUID.randomUUID());consumer.setFormat(PackageFormat.maven);consumer.setAccessPolicy(read("reader"));var composite=CompositeNature.T.create();var edge=RepositoryDelegate.T.create();edge.setRepository(source);composite.getDelegates().add(edge);consumer.setNature(composite);consumer=admin.save(consumer,true);
-  var probe=InspectAccessPolicy.T.create();probe.setRepositoryName(consumer.getName());probe.setRoles(Set.of("reader"));probe.setAction(RepositoryAction.download);assertFalse(browser.accessPolicies().inspect(probe,Set.of("admin")).getAllowed());
+  var probe=InspectAccessPolicy.T.create();probe.setRepositoryName(consumer.getName());probe.setRoles(Set.of("reader"));probe.setAction(RepositoryAction.download);assertFalse(browser.accessPolicies().inspect(probe,Set.of("repo-admin")).getAllowed());
   source.getDelegatedReadConsumerIds().add(consumer.getId().toString());admin.save(source,false);
-  assertFalse(browser.accessPolicies().inspect(probe,Set.of("admin")).getAllowed());
-  ((CompositeNature)consumer.getNature()).getDelegates().get(0).setUseDelegatedAccess(true);admin.save(consumer,false);var result=browser.accessPolicies().inspect(probe,Set.of("admin"));assertTrue(result.getAllowed());assertTrue(result.getEntries().stream().anyMatch(entry->entry.getExplanation().contains("Source consent")));
+  assertFalse(browser.accessPolicies().inspect(probe,Set.of("repo-admin")).getAllowed());
+  ((CompositeNature)consumer.getNature()).getDelegates().get(0).setUseDelegatedAccess(true);admin.save(consumer,false);var result=browser.accessPolicies().inspect(probe,Set.of("repo-admin"));assertTrue(result.getAllowed());assertTrue(result.getEntries().stream().anyMatch(entry->entry.getExplanation().contains("Source consent")));
  }
 
 }

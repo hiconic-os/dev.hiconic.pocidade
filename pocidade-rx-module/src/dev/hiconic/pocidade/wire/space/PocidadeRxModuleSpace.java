@@ -121,7 +121,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             var syncExplanation=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();syncExplanation.setType("materialized_clob");
             editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncItem.T).addPropertyMetaData("selectionExplanation",syncExplanation);
             if (!platform.auth().roleAuthorization().securityActive()) return;
-            Set<String> roles = new HashSet<>(platform.auth().roleAuthorization().adminRoles());
+            Set<String> roles = new HashSet<>(configuration().getRepositoryConfigurationAdminRoles());
             roles.add("repo-admin");
             RoleSelector admins = RoleSelector.T.create();
             admins.setRoles(roles);
@@ -159,7 +159,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
         domain.addModel(RbacModelSymbols.configuredRbacApiModel);
         domain.configureModel(editor -> {
             var allowed = tribefire.extension.auth.rbac.model.meta.AllowRoles.T.create();
-            Set<String> roles = new HashSet<>(platform.auth().roleAuthorization().adminRoles());
+            Set<String> roles = new HashSet<>(configuration().getRepositoryConfigurationAdminRoles());
             roles.add("repo-admin");
             allowed.setRoles(roles);
             editor.onEntityType(RepositoryAdminRequest.T).addMetaData(allowed);
@@ -192,7 +192,8 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             var session = context.findOrNull(UserSessionAspect.class);
             result.setSecurityActive(auth.securityActive());
             result.setAuthenticated(!auth.securityActive() || session != null);
-            result.setCanManage(!auth.securityActive() || auth.hasRole("repo-admin") || auth.hasAnyRole(auth.adminRoles()));
+            var actorRoles=session==null?Set.<String>of():session.getEffectiveRoles();
+            result.setCanManage(!auth.securityActive() || actorRoles.contains("repo-admin") || actorRoles.stream().anyMatch(configuration().getRepositoryConfigurationAdminRoles()::contains));
             if (session != null && session.getUser() != null) result.setUserName(session.getUser().getName());
             return Maybe.complete(result);
         };
@@ -222,7 +223,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
         var administration=new RepositoryAdministration(
                 this::repositorySession,
                 repositoryMutationLock());
-        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.migrateAccessPolicies();});
+        var processor=new RepositoryProcessor(administration,browser(),()->{administration.migrateLegacyNatures();administration.migrateAccessPolicies();administration.migrateAccessRoleBindings();});
         processor.setResolutionOperations(resolutionOperations());return processor;
     }
     @Managed private dev.hiconic.pocidade.processing.ResolutionOperations resolutionOperations(){
@@ -243,7 +244,7 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             () -> platform.auth().roleAuthorization().securityActive(),
             repositoryMutationLock(),
             () -> platform.serviceProcessing().systemEvaluator());
-        browser.setConfigurationAdministratorRoles(platform.auth().roleAuthorization().adminRoles());browser.setGraphLoader(graphLoader());browser.setConfiguration(configuration());browser.setMemory(repositoryMemory(),cacheNotifications());com.braintribe.wire.api.scope.InstanceConfiguration.currentInstance().onDestroy(browser::closeSync);return browser;
+        browser.setConfigurationAdministratorRoles(configuration().getRepositoryConfigurationAdminRoles());browser.setRoleDirectory(()->platform.auth().roleAuthorization().listRoles());browser.setGraphLoader(graphLoader());browser.setConfiguration(configuration());browser.setMemory(repositoryMemory(),cacheNotifications());com.braintribe.wire.api.scope.InstanceConfiguration.currentInstance().onDestroy(browser::closeSync);return browser;
     }
 
     private com.braintribe.model.processing.session.api.persistence.PersistenceGmSession repositorySession(){return cacheNotifications().watch(access.systemSessionFactory().newSession(configuration().getAccessId()));}

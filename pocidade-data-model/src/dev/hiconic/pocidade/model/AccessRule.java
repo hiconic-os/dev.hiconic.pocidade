@@ -21,6 +21,8 @@ public interface AccessRule extends AccessPolicyNode {
  EntityType<AccessRule> T=EntityTypes.T(AccessRule.class);
  boolean getEveryone(); void setEveryone(boolean value);
  Set<String> getRoles(); void setRoles(Set<String> value);
+ /** Explicit opt-out from catalog verification; must be a subset of roles. */
+ Set<String> getManualRoles(); void setManualRoles(Set<String> value);
  Set<RepositoryAction> getActions(); void setActions(Set<RepositoryAction> value);
  @Initializer("allow") RuleEffect getEffect(); void setEffect(RuleEffect value);
  boolean getTerminal(); void setTerminal(boolean value);

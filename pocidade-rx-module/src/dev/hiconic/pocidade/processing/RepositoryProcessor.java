@@ -51,6 +51,7 @@ public class RepositoryProcessor implements ReasonedServiceProcessor<PocidadeReq
             }
             var user=context==null?null:context.findOrNull(com.braintribe.model.processing.service.common.context.UserSessionAspect.class);java.util.Set<String> roles=user==null?java.util.Set.of():user.getEffectiveRoles();
             if(browser!=null){
+                if(request instanceof ListRepositoryRoles r)return Maybe.complete(browser.accessPolicies().roles(r,roles));
                 if(request instanceof ListAccessPolicies r)return Maybe.complete(browser.accessPolicies().list(r,roles));
                 if(request instanceof GetAccessPolicy r)return Maybe.complete(browser.accessPolicies().get(r.getPolicyId(),roles));
                 if(request instanceof SaveAccessPolicy r)return Maybe.complete(browser.accessPolicies().save(r.getPolicy(),roles));

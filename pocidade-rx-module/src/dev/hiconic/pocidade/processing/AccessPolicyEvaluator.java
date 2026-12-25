@@ -34,7 +34,7 @@ public final class AccessPolicyEvaluator {
  }
  public static AccessPolicySequence legacy(List<RepositoryRule> rules){
   var sequence=AccessPolicySequence.T.create();sequence.setName("Existing access rules");
-  for(var old:rules==null?List.<RepositoryRule>of():rules){var rule=AccessRule.T.create();rule.setName(old.getName());rule.setEveryone(old.getEveryone());rule.setRoles(old.getRoles());rule.setActions(old.getActions());rule.setEffect(old.getEffect());rule.setLegacySelector(old.getSelector());sequence.getPolicies().add(rule);}return sequence;
+  for(var old:rules==null?List.<RepositoryRule>of():rules){var rule=AccessRule.T.create();rule.setName(old.getName());rule.setEveryone(old.getEveryone());rule.setRoles(old.getRoles());rule.setManualRoles(new HashSet<>(old.getRoles()));rule.setActions(old.getActions());rule.setEffect(old.getEffect());rule.setLegacySelector(old.getSelector());sequence.getPolicies().add(rule);}return sequence;
  }
  private static final class State {
   final Set<String> roles;final RepositoryAction action;final RepositoryPolicies.Address address;final Lookup lookup;final boolean explain;

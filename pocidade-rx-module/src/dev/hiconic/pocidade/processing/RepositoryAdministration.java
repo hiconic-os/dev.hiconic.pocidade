@@ -126,6 +126,14 @@ public class RepositoryAdministration {
             if(changed>0)session.commit();return changed;
         }finally{lock.unlock();}
     }
+    /** Prior audiences were free-form names. Preserve that explicit legacy status once, not
+     * on every restart: subsequently removed catalog roles must require a new manual decision. */
+    public void migrateAccessRoleBindings(){
+        lock.lock();try{var s=sessions.get();var existing=s.query().entities(EntityQueryBuilder.from(RepositorySecurity.T).where().property("key").eq("role-bindings-v1").done()).first();if(existing!=null)return;
+            for(var rule:s.query().entities(EntityQueryBuilder.from(AccessRule.T).done()).<AccessRule>list())rule.setManualRoles(new HashSet<>(rule.getRoles()));
+            var marker=s.create(RepositorySecurity.T);marker.setKey("role-bindings-v1");marker.setRevision(1);s.commit();
+        }finally{lock.unlock();}
+    }
     /** One-time schema/data upgrade. Keeps every Repository id and incoming content/reference intact. */
     public int migrateLegacyNatures(){
         lock.lock();try{var session=sessions.get();List<Repository> rows=session.query().entities(EntityQueryBuilder.from(Repository.T).where().property("nature").eq(null).done()).list();

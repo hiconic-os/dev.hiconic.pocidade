@@ -39,4 +39,8 @@ public class AccessPolicyMigrationTest extends AbstractRxTest {
   var shared=session().query().entities(com.braintribe.model.processing.query.fluent.EntityQueryBuilder.from(NamedAccessPolicy.T).where().property("policyId").eq(reference.getPolicyId()).done()).<NamedAccessPolicy>first();assertNotNull(shared);assertNull(shared.getRepositoryName());
  }
 
+ @Test public void legacyFreeFormRolesAreMarkedManualOnlyOnce(){
+  var s=session();var previous=s.query().entities(com.braintribe.model.processing.query.fluent.EntityQueryBuilder.from(RepositorySecurity.T).where().property("key").eq("role-bindings-v1").done()).<RepositorySecurity>first();if(previous!=null)s.deleteEntity(previous,com.braintribe.model.generic.manipulation.DeleteMode.ignoreReferences);var first=s.create(AccessRule.T);first.setRoles(Set.of("legacy-future"));first.setActions(Set.of(RepositoryAction.download));s.commit();var admin=new RepositoryAdministration(this::session,new ReentrantLock());admin.migrateAccessRoleBindings();var loaded=session().query().entities(com.braintribe.model.processing.query.fluent.EntityQueryBuilder.from(AccessRule.T).where().property("id").eq(first.getId()).done()).<AccessRule>first();assertEquals(Set.of("legacy-future"),loaded.getManualRoles());var next=session();var verified=next.create(AccessRule.T);verified.setRoles(Set.of("verified-later"));verified.setActions(Set.of(RepositoryAction.download));next.commit();admin.migrateAccessRoleBindings();assertTrue(session().query().entities(com.braintribe.model.processing.query.fluent.EntityQueryBuilder.from(AccessRule.T).where().property("id").eq(verified.getId()).done()).<AccessRule>first().getManualRoles().isEmpty());
+ }
+
 }

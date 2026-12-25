@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 import {RepositoryAction} from "@dev.hiconic/pocidade_pocidade-data-model";
-import {ListAccessPolicies,GetAccessPolicy,SaveAccessPolicy,DeleteAccessPolicy,InspectAccessPolicy} from "@dev.hiconic/pocidade_pocidade-api-model";
+import {ListRepositoryRoles,ListAccessPolicies,GetAccessPolicy,SaveAccessPolicy,DeleteAccessPolicy,InspectAccessPolicy} from "@dev.hiconic/pocidade_pocidade-api-model";
 import {ImportLicenseExpectation} from "@dev.hiconic/pocidade_pocidade-data-model";
 import {UpdateDependencyImportSelection,StartDependencyImport,ConfirmDependencyImport,GetDependencyImportAnalysis} from "@dev.hiconic/pocidade_pocidade-api-model";
 import {CompleteArtifactCoordinates} from "@dev.hiconic/pocidade_pocidade-api-model";
@@ -65,6 +65,7 @@ export interface RepositoryClient {
  accessPolicy?(id:string):Promise<any>;
  saveAccessPolicy?(policy:any):Promise<any>;
  deleteAccessPolicy?(policy:any):Promise<boolean>;
+ repositoryRoles?(options:{repository?:string;query?:string;names?:string[];offset?:number}):Promise<{roles:{name:string;roleId?:string}[];available:boolean;hasMore:boolean}>;
  inspectAccessPolicy?(options:{repository?:string;policy?:any;roles:string[];action:string;groupId?:string;artifactId?:string;version?:string;classifier?:string;type?:string}):Promise<any>;
 
   startDependencyImport?(options:DependencyImportDraft):Promise<any>;
@@ -131,6 +132,7 @@ export interface RepositoryClient {
   remove(repository: Repository): Promise<void>;
 }
 export class PocidadeApi implements RepositoryClient {
+ async repositoryRoles(options:{repository?:string;query?:string;names?:string[];offset?:number}){const r=ListRepositoryRoles.create();r.repositoryName=options.repository||null;r.query=options.query||null;r.offset=options.offset??0;r.limit=200;for(const name of options.names??[])r.names.add(name);const result=await this.evaluate<any>(r);return {roles:Array.from(result.roles??[]) as {name:string;roleId?:string}[],available:!!result.available,hasMore:!!result.hasMore};}
  async accessPolicies(options:{repository?:string;query?:string;allScopes?:boolean;templates?:boolean},offset=0){const r=ListAccessPolicies.create();r.repositoryName=options.repository||null;r.query=options.query||null;r.allScopes=!!options.allScopes;r.templates=!!options.templates;r.offset=offset;r.limit=50;return this.evaluate<any>(r);}
  async accessPolicy(id:string){const r=GetAccessPolicy.create();r.policyId=id;return this.evaluate<any>(r);}
  async saveAccessPolicy(policy:any){const r=SaveAccessPolicy.create();r.policy=policy;return this.evaluate<any>(r);}

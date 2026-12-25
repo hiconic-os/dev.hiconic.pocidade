@@ -5,7 +5,7 @@
 
 Si valutano solo le regole esplicitamente configurate sul repository, dall’alto in basso. Decide l’ultima corrispondente; negazione e specificità non hanno priorità automatica. Senza corrispondenza l’accesso è negato.
 
-Gli amministratori dei repository della piattaforma possono sempre correggere questa configurazione. Accesso ai contenuti e operazioni richiedono comunque regole corrispondenti.
+Gli utenti con un ruolo amministrativo configurato possono sempre correggere queste impostazioni. Accesso ai contenuti e operazioni richiedono comunque regole corrispondenti.
 
 ## Destinatari {#audience}
 
@@ -29,4 +29,4 @@ Il gruppo aperto è già il contesto della pagina e non compare come nodo radice
 
 [Filtri dei contenuti](filters.md) · [Repository](repositories.md) · [Risoluzione dei problemi](diagnostics.md)
 
-I ruoli sono mostrati come etichette rimovibili. Aggiungi un nome alla volta; Invio conferma ed Esc annulla. I duplicati vengono uniti. Non viene verificato un catalogo ufficiale: il nome deve corrispondere a un ruolo del chiamante.
+Scegli i ruoli dal catalogo attivo della piattaforma con ricerca e paginazione. Il server ricontrolla i collegamenti al salvataggio. L’inserimento manuale richiede di accettare l’avviso: il nome non è verificato e può concedere accesso quando il ruolo verrà introdotto. Non viene creato alcun ruolo. Le etichette manuali restano contrassegnate; la selezione di un ruolo noto verifica il collegamento. I ruoli rimossi appaiono sconosciuti. Le vecchie associazioni libere vengono migrate una volta come manuali. È una verifica per nome tra archivi separati, non una chiave esterna o rinomina automatica.

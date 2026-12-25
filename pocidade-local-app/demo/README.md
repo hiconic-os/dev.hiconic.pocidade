@@ -102,7 +102,9 @@ and `repo-admin`) and `viewer` (password `viewer`, no administrative roles).
 `viewer` is intended to test the blocked administration entry and server-side
 rejections; it does not grant read access to private content.
 
-`repo-admin` and the platform administrator roles can always repair repository configuration.
+`repositoryConfigurationAdminRoles` selects the roles that can always repair configuration.
+This local configuration explicitly lists `admin` and `repo-admin`; the model default is only
+`repo-admin`. Platform administrators are not implicitly added.
 They do not automatically receive content access or permission to run sync/import/deletion jobs.
 Those require explicit repository rules; shared policy groups take effect only when referenced.
 Legacy global rules are migrated once into visible references on existing repositories. New

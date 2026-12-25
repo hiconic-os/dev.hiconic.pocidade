@@ -19,8 +19,8 @@ verification, resource storage (S3 where configured), storage lock wait and comm
 parallel durations overlap and must never be summed into elapsed runtime. Backend storage timing
 includes its resource-access budget. Existing successful-file counts are not network-request counts.
 
-Counters begin when this instrumentation is deployed. They are restored from a compact CLOB
-snapshot and updated in existing operation heartbeats plus final checkpoints, without a new DB
+Counters begin when this instrumentation is deployed. They are restored from a bounded text
+snapshot and updated in existing operation heartbeats plus final checkpoints, without PostgreSQL large-object allocation or a new DB
 write per request. A crash can lose the last heartbeat interval of diagnostic counters; transfer
 checkpoints remain authoritative. Context is bound explicitly in coordinator/part workers and
 removed before pool thread reuse. Metrics contain fixed names/counts/durations, no credentials,

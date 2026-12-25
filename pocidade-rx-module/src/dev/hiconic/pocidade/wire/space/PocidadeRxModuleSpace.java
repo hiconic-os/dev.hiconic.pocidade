@@ -114,8 +114,6 @@ public class PocidadeRxModuleSpace implements RxModuleContract {
             var importLicenses=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();importLicenses.setType("materialized_clob");editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncItem.T).addPropertyMetaData("licenseInfo",importLicenses);editor.onEntityType(dev.hiconic.pocidade.model.RepositoryPlanningEntry.T).addPropertyMetaData("licenseInfo",importLicenses);
             var syncFailure=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();syncFailure.setType("materialized_clob");
             editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncJob.T).addPropertyMetaData("failurePayload",syncFailure);
-            editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncJob.T).addPropertyMetaData("transferStatistics",syncFailure);
-            editor.onEntityType(dev.hiconic.pocidade.model.RepositorySyncItem.T).addPropertyMetaData("syncWarning",syncFailure);
             var scheduleFailure=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();scheduleFailure.setType("materialized_clob");
             editor.onEntityType(dev.hiconic.pocidade.model.RepositoryOperationSchedule.T).addPropertyMetaData("lastFailure",scheduleFailure);
             var reasonText=com.braintribe.model.accessdeployment.hibernate.meta.PropertyMapping.T.create();reasonText.setType("materialized_clob");

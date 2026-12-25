@@ -21,7 +21,7 @@ limitations under the License.
         <relativePath>../parent/pom.xml</relativePath>
     </parent>
     <artifactId>pocidade-data-model</artifactId>
-    <version>1.0.4</version>
+    <version>1.0.5</version>
     <properties>
         <archetype>model</archetype>
     </properties>

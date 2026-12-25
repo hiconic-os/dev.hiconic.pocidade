@@ -1,3 +1,4 @@
+import {TransferDiagnostics} from './TransferDiagnostics';
 // SPDX-License-Identifier: Apache-2.0
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -70,11 +71,13 @@ export function RepositorySync(props:{api:RepositoryClient;refreshToken?:number;
  <div class="operation-detail-body" role="tabpanel" aria-label={t("Activity")} hidden={detailTab()!=="activity"}>
  <div class="operation-stats"><div><span>{word(job().kind)==="deletion"&&!job().upstreamDeletion?t("Local inventory"):t("Upstream inventory")}</span><strong>{job().inventoryRevision||job().planned?job().inventoryArtifacts:"—"}</strong></div><div><span>{t("Selected:")}</span><strong>{job().planned?job().totalArtifacts:"—"}</strong></div><div><span>{t("Excluded")}</span><strong>{job().planned?job().excludedArtifacts:"—"}</strong></div></div>
  <Show when={Array.from(job().steps??[]).length} fallback={<div class="legacy-operation-progress"><Show when={job().planned||job().totalArtifacts>0} fallback={<span class={"badge operation-status status-"+status(job())}>{t(status(job()))}</span>}><p>{job().completedArtifacts} {t(" of ")}{job().totalArtifacts} {t(" artifacts · ")}{job().completedFiles} {t(" processed entries · ")}{job().skippedFiles} {t(" skipped entries (filters / optional metadata)")}</p><progress aria-label={t("Progress")} max={Math.max(1,job().totalArtifacts)} value={job().completedArtifacts}/></Show></div>}><OperationSteps job={job()} steps={Array.from(job().steps??[])} openTarget={props.openTarget}/></Show>
+ <Show when={Number(job().warningArtifacts)>0}><div class="operation-failure-summary" role="status"><span class="badge license-unknown">{t("{0} versions with warnings",job().warningArtifacts)}</span><button type="button" onClick={()=>showDetail("selection")}>{t("Selection")}</button></div></Show>
  <Show when={job().failure}><div class="operation-failure-summary"><strong>{t("Operation stopped")}</strong><button type="button" onClick={()=>showDetail("diagnostics")}>{t("Show failure details")}</button></div></Show>
  </div>
  <Show when={selectionOpened()[job().key]}><div class="operation-detail-body" role="tabpanel" aria-label={t("Selection")} hidden={detailTab()!=="selection"}><Show when={job().planned&&props.api.repositorySyncPlan}><SyncPlan api={props.api} job={job()} onFailure={props.onFailure} openTarget={props.openTarget}/></Show></div></Show>
  <Show when={word(job().kind)==="dependencyImport"&&job().analysisBytes}><div class="operation-detail-body operation-analysis" role="tabpanel" aria-label={t("Dependency analysis")} hidden={detailTab()!=="analysis"}><Show when={job().key} keyed>{key=><ArtifactResolver onSelectionBusy={setImportSelectionBusy} selectionEnabled={!!job().planOnly&&!!job().planned&&!active(job())} onImportSelectionUpdated={updated=>{generation++;setJobs(rows=>rows.map(row=>row.key===updated.key?updated:row));props.onOperationUpdated?.(updated);}} analysisOnly active={detailTab()==="analysis"} reviewRevision={String(job().importPlanRevision??"")+":"+status(job())} api={props.api} route={"#/maven/resolve?import="+encodeURIComponent(key)} onFailure={props.onFailure} openTarget={props.openTarget??(()=>{})}/>}</Show></div></Show>
  <Show when={diagnosticsOpened()[job().key]}> <div class="operation-detail-body" role="tabpanel" aria-label={t("Diagnostics")} hidden={detailTab()!=="diagnostics"}>
+ <TransferDiagnostics value={job().transferStatistics}/>
  <p class="muted"><strong>{t("Operation rule")}:</strong> {job().selectionName??t("All eligible artifacts")}</p>
  <Show when={["cancelled","completed"].includes(status(job()))}><p class="muted">{t("Recorded operation history; these counts do not describe the current repository contents.")}</p></Show>
  <Show when={word(job().kind)!=="deletion"}>

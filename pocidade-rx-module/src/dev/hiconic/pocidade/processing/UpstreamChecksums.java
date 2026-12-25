@@ -34,18 +34,18 @@ final class UpstreamChecksums {
   return selected;
  }
  static Verification verify(Repository repository,String path,Map<String,String> actual,Map<String,String> headers,Map<String,String> assertions,Sidecars sidecars)throws Exception{
-  var verified=assertions(repository,path,actual,assertions);return verified!=null?verified:verify(repository,path,actual,headers,sidecars);
+  var verified=assertions(repository,path,actual,assertions);if(verified!=null){OperationMetrics.count("checksum.inventory",1);return verified;}return verify(repository,path,actual,headers,sidecars);
  }
  static Verification verify(Repository repository,String path,Map<String,String> actual,Map<String,String> headers,Sidecars sidecars)throws Exception{
   if(sidecar(path))return null; // A checksum assertion must not recursively request its own checksum.
-  for(String algorithm:ALGORITHMS){String expected=headers.get(algorithm);if(expected!=null)return compare(repository,path,algorithm,expected.trim(),actual);}
+  for(String algorithm:ALGORITHMS){String expected=headers.get(algorithm);if(expected!=null){OperationMetrics.count("checksum.header",1);return compare(repository,path,algorithm,expected.trim(),actual);}}
   for(String algorithm:ALGORITHMS){byte[] bytes=sidecars.read(path+"."+algorithm);if(bytes==null)continue;
    if(bytes.length>4096)throw failure(UpstreamChecksumInvalid.T,repository,path,algorithm,null,null,"Upstream checksum file exceeds 4096 bytes");
    String text=new String(bytes,StandardCharsets.US_ASCII).trim();int length=digits(algorithm);var matches=new ArrayList<String>();
    // Accept the plain digest, mc's legacy 'filename digest', and standard 'digest filename'.
    for(String token:text.split("\\s+"))if(token.matches("[a-fA-F0-9]{"+length+"}"))matches.add(token);
    if(matches.size()!=1)throw failure(UpstreamChecksumInvalid.T,repository,path,algorithm,null,null,"Upstream checksum file has no unambiguous hexadecimal digest");
-   return compare(repository,path,algorithm,matches.get(0),actual);
+   OperationMetrics.count("checksum.sidecar",1);return compare(repository,path,algorithm,matches.get(0),actual);
   }
   throw failure(UpstreamChecksumUnavailable.T,repository,path,null,null,null,"No upstream checksum header or checksum part is available");
  }

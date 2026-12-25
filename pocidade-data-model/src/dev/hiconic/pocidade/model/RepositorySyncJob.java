@@ -53,6 +53,9 @@ public interface RepositorySyncJob extends GenericEntity {
  String getCurrentPath(); void setCurrentPath(String value);
  int getTotalArtifacts(); void setTotalArtifacts(int value);
  int getCompletedArtifacts(); void setCompletedArtifacts(int value);
+ /** Compact cumulative diagnostics; sampled checkpoints, never per-request log entries. */
+ String getTransferStatistics(); void setTransferStatistics(String value);
+ @com.braintribe.model.generic.annotation.Initializer("0") Integer getWarningArtifacts(); void setWarningArtifacts(Integer value);
  int getCompletedFiles(); void setCompletedFiles(int value);
  int getSkippedFiles(); void setSkippedFiles(int value);
  /** Complete modeled cause graph as a YAML document; separate from relational reason summaries. */

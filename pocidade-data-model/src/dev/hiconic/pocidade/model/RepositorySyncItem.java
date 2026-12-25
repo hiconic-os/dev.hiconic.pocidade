@@ -39,6 +39,8 @@ public interface RepositorySyncItem extends GenericEntity {
  /** Idempotent child operation on a remote Pocidade, shared by a bounded batch. */
  String getRemoteDeletionKey();void setRemoteDeletionKey(String value);
  /** Structured license observations, including declaring coordinates; not an approval verdict. */
+ /** Coordinate-level sync warning; completed means examined, not that payloads were copied. */
+ String getSyncWarning(); void setSyncWarning(String value);
  String getImportWarning();void setImportWarning(String value);
  String getLicenseInfo();void setLicenseInfo(String value);
  /** This coordinate is required only as a POM input, not as an enriched solution. */

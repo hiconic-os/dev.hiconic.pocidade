@@ -34,6 +34,31 @@ import dev.hiconic.pocidade.model.api.*;
 import dev.hiconic.pocidade.model.configuration.PocidadeConfiguration;
 
 public class RepositorySyncTest extends AbstractRxTest {
+ @Test public void emptyVersionIsADurableWarningAndOtherVersionsContinue()throws Exception{
+  try(var upstream=new Upstream()){
+   var repo=repo(upstream.url(),true);
+   var reflection=new UpstreamSyncReflection(null){@Override Inventory artifacts(Repository r,java.util.function.IntConsumer p){return new Inventory(List.of("test.sync:empty#1.0","test.sync:lib#1.0"),"empty-test",true);}@Override Files files(Repository r,String c){return new Files(c.contains(":empty#")?List.of():List.of("test/sync/lib/1.0/LICENSE.txt"),true);}};
+   try(var worker=new RepositorySyncService(this::session,lock,browser(),reflection)){
+    var done=await(worker,worker.start(repo.getName(),Set.of()).getKey(),RepositorySyncStatus.completed);
+    assertEquals(2,done.getCompletedArtifacts());assertEquals(Integer.valueOf(1),done.getWarningArtifacts());assertEquals(1,done.getCompletedFiles());assertFalse(done.getCompletePartReflection());
+    var request=GetRepositorySyncPlan.T.create();request.setKey(done.getKey());request.setLimit(10);var plan=worker.plan(request,Set.of());assertTrue(plan.getItems().stream().anyMatch(e->e.getWarning()!=null&&e.getArtifact().getArtifactId().equals("empty")));
+    assertNotNull(done.getTransferStatistics());assertTrue(done.getTransferStatistics().contains("upstream.part.headers.http.200"));
+    worker.maintainWorkData();assertTrue(worker.plan(request,Set.of()).getItems().stream().anyMatch(e->e.getWarning()!=null));
+   }
+  }
+ }
+ @Test public void takeoverRetainsWarningsAndResumeRetriesOnlyUnresolvedVersion()throws Exception{
+  try(var upstream=new Upstream()){
+   var repo=repo(upstream.url(),true);var empty=new AtomicBoolean(true);var hits=new ConcurrentHashMap<String,AtomicInteger>();
+   var reflection=new UpstreamSyncReflection(null){@Override Inventory artifacts(Repository r,java.util.function.IntConsumer p){return new Inventory(List.of("test.sync:empty#1.0","test.sync:lib#1.0"),"takeover-empty",true);}@Override Files files(Repository r,String c){hits.computeIfAbsent(c,k->new AtomicInteger()).incrementAndGet();return new Files(c.contains(":empty#")&&empty.get()?List.of():List.of(c.contains(":empty#")?"test/sync/empty/1.0/LICENSE.txt":"test/sync/lib/1.0/LICENSE.txt"),true);}};
+   try(var worker=new RepositorySyncService(this::session,lock,browser(),reflection)){
+
+    var failed=await(worker,worker.takeover(repo.getName(),Set.of(),true).getKey(),RepositorySyncStatus.failed);
+    assertEquals(Integer.valueOf(1),failed.getWarningArtifacts());assertNotNull(RepositoryNatures.proxy(session().query().entity(Repository.T,repo.getId()).require()));assertEquals(1,upstream.count("test/sync/lib/1.0/LICENSE.txt"));
+    empty.set(false);worker.resume(failed.getKey(),Set.of());await(worker,failed.getKey(),RepositorySyncStatus.completed);assertEquals(1,upstream.count("test/sync/lib/1.0/LICENSE.txt"));assertEquals(1,upstream.count("test/sync/empty/1.0/LICENSE.txt"));
+   }
+  }
+ }
  @Test public void futureUpstreamRequestsCannotFallThroughToLocalDeletion(){
   var browser=browser();try(var sync=browser.sync()){var request=PlanRepositoryDeletion.T.create();request.setUpstream(true);assertThrows(IllegalArgumentException.class,()->sync.planDeletion(request,Set.of()));request.setUpstream(false);request.setIdempotencyKey(UUID.randomUUID().toString());assertThrows(IllegalArgumentException.class,()->sync.planDeletion(request,Set.of()));}
  }

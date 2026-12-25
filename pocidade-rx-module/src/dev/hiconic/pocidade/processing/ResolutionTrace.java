@@ -42,15 +42,17 @@ public final class ResolutionTrace implements AutoCloseable {
         synchronized void release(Phase phase,long[] before){phase.sqlStatements=statistics.getPrepareStatementCount()-before[0];phase.entityLoads=statistics.getEntityLoadCount()-before[1];if(--active==0)statistics.setStatisticsEnabled(originallyEnabled);}
     }
     private final Phase event;private final SqlSource source;private final long[] sqlBefore;
+    private OperationMetrics metrics;private String metricPhase;private long started;
     private ResolutionTrace(Phase event,SqlSource source){this.event=event;this.source=source;this.sqlBefore=source==null?null:source.acquire();if(event!=null)event.begin();}
     public static ResolutionTrace phase(String phase,String repository,String path){
-        if(!probe.isEnabled())return disabled;
+        var metrics=OperationMetrics.current();
+        if(!probe.isEnabled()){if(metrics==null)return disabled;var trace=new ResolutionTrace(null,null);trace.metrics=metrics;trace.metricPhase=phase;trace.started=System.nanoTime();return trace;}
         var event=new Phase();event.phase=phase;event.repository=repository;event.path=path;
         SqlSource source=null;if(phase.equals("resolve"))synchronized(ResolutionTrace.class){source=sqlSource;}
-        return new ResolutionTrace(event,source);
+        var trace=new ResolutionTrace(event,source);trace.metrics=metrics;trace.metricPhase=phase;trace.started=System.nanoTime();return trace;
     }
-    @Override public void close(){if(event==null)return;event.end();if(source!=null)source.release(event,sqlBefore);event.commit();}
+    @Override public void close(){if(metrics!=null){metrics.add(metricPhase+".count",1);metrics.add(metricPhase+".nanos",System.nanoTime()-started);}if(event==null)return;event.end();if(source!=null)source.release(event,sqlBefore);event.commit();}
     static <T>HttpResponse<T> send(HttpClient client,HttpRequest request,HttpResponse.BodyHandler<T> handler,String phase,String repository,String path)throws IOException,InterruptedException{
-        try(var trace=phase(phase,repository,path)){var result=client.send(request,handler);if(trace.event!=null)trace.event.status=result.statusCode();return result;}
+        try(var trace=phase(phase,repository,path)){var result=client.send(request,handler);if(trace.event!=null)trace.event.status=result.statusCode();OperationMetrics.count(phase+".http."+result.statusCode(),1);if(result.headers().firstValue("Retry-After").isPresent())OperationMetrics.count("http.retryAfter",1);return result;}
     }
 }

@@ -18,6 +18,7 @@ import com.braintribe.model.generic.reflection.*;
 public interface RepositorySyncPlanEntry extends GenericEntity {
  EntityType<RepositorySyncPlanEntry> T=EntityTypes.T(RepositorySyncPlanEntry.class);
  ArtifactCoordinates getArtifact(); void setArtifact(ArtifactCoordinates value);
+ String getWarning(); void setWarning(String value);
  String getExplanation(); void setExplanation(String value);
  long getPartCount(); void setPartCount(long value);
  long getLogicalBytes(); void setLogicalBytes(long value);

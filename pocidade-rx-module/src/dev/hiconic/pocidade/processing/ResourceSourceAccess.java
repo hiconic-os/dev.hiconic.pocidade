@@ -75,7 +75,7 @@ public final class ResourceSourceAccess implements AutoCloseable {
         if(slash<0||slash==path.length()-1)throw new IllegalArgumentException("Canonical part file path required");
         Resource named=Resource.createTransient(data::openStream);named.setName(path.substring(slash+1));
         named.setFileSize(data.getFileSize());named.setMimeType(data.getMimeType());named.setMd5(data.getMd5());named.setCreated(data.getCreated());
-        return store(named,storageId,repository+"/"+path.substring(0,slash));
+        try(var timing=ResolutionTrace.phase("storage.payload",repository,partPath)){return store(named,storageId,repository+"/"+path.substring(0,slash));}
     }
 
     ResourceSource store(Resource data,String storageId) throws IOException {return store(data,storageId,null);}

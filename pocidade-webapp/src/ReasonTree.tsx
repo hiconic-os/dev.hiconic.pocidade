@@ -11,7 +11,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-import {For,Show,createSignal,createEffect} from 'solid-js';
+import {For,Show,createSignal,createEffect,createMemo} from 'solid-js';
 import {t} from './i18n';
 import {reasonMessage,reasonName,reasonType,reasonNodes} from './reasonPresentation';
 /** A user-facing message first; technical identities and the complete cause tree are opt-in. */
@@ -24,7 +24,8 @@ export function TracebackReferences(props:{reason:any;deep?:boolean}){
 }
 export function ReasonDisclosure(props:{reason:any}){
  const [open,setOpen]=createSignal(false);let details!:HTMLDetailsElement;
- createEffect(()=>{props.reason;setOpen(false);if(details)details.open=false;});
+ const identity=createMemo(()=>reasonNodes(props.reason).map(r=>[reasonType(r),r?.text,r?.tracebackId,r?.dependency].join("\u0000")).join("\u0001"));
+ createEffect(()=>{identity();setOpen(false);if(details)details.open=false;});
  return <details ref={details} class="reason-technical" onToggle={e=>setOpen(e.currentTarget.open)}><summary>{t('Technical details')}</summary><Show when={open()}><ReasonDetails reason={props.reason}/></Show></details>;
 }
 export function ReasonDetails(props:{reason:any;ancestors?:Set<any>}){

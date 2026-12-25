@@ -9826,5 +9826,176 @@
     "Ce compte ne peut pas gérer les dépôts. Connectez-vous avec repo-admin ou un rôle administratif de dépôt configuré.",
     "Tento účet nemôže spravovať repozitáre. Prihláste sa s repo-admin alebo nastavenou administrátorskou rolou repozitára.",
     "Esta cuenta no puede gestionar repositorios. Inicie sesión con repo-admin o un rol administrativo de repositorio configurado."
+  ],
+  "Transfer diagnostics": [
+    "Transferdiagnostik",
+    "Diagnóstico de transferência",
+    "Диагностика передачи",
+    "Diagnostica trasferimenti",
+    "Diagnostic des transferts",
+    "Diagnostika prenosu",
+    "Diagnóstico de transferencia"
+  ],
+  "{0} versions with warnings": [
+    "{0} Versionen mit Warnungen",
+    "{0} versões com avisos",
+    "{0} версий с предупреждениями",
+    "{0} versioni con avvisi",
+    "{0} versions avec avertissements",
+    "{0} verzií s upozorneniami",
+    "{0} versiones con advertencias"
+  ],
+  "Cumulative measurements since instrumentation. Parallel and nested times overlap; they are not total duration.": [
+    "Kumulierte Messwerte seit Beginn der Instrumentierung. Parallele und verschachtelte Zeiten überlappen; sie sind keine Gesamtdauer.",
+    "Medições acumuladas desde a instrumentação. Tempos paralelos e aninhados se sobrepõem; não são a duração total.",
+    "Накопленные измерения с начала инструментирования. Параллельные и вложенные интервалы перекрываются; это не общая длительность.",
+    "Misure cumulative dall’inizio della strumentazione. I tempi paralleli e annidati si sovrappongono; non rappresentano la durata totale.",
+    "Mesures cumulées depuis l’instrumentation. Les temps parallèles et imbriqués se chevauchent ; ce n’est pas la durée totale.",
+    "Kumulatívne merania od začiatku merania. Paralelné a vnorené časy sa prekrývajú; nejde o celkové trvanie.",
+    "Mediciones acumuladas desde la instrumentación. Los tiempos paralelos y anidados se solapan; no son la duración total."
+  ],
+  "Upstream response": [
+    "Upstream-Antwort",
+    "Resposta upstream",
+    "Ответ upstream",
+    "Risposta upstream",
+    "Réponse amont",
+    "Odpoveď upstream",
+    "Respuesta upstream"
+  ],
+  "Download payload": [
+    "Nutzdaten herunterladen",
+    "Baixar conteúdo",
+    "Загрузка данных",
+    "Scaricare contenuto",
+    "Télécharger le contenu",
+    "Stiahnutie obsahu",
+    "Descargar contenido"
+  ],
+  "Checksum requests": [
+    "Checksum-Abfragen",
+    "Consultas de checksum",
+    "Запросы контрольных сумм",
+    "Richieste checksum",
+    "Requêtes de sommes de contrôle",
+    "Požiadavky kontrolných súčtov",
+    "Consultas de sumas de verificación"
+  ],
+  "Checksum verification": [
+    "Checksum-Prüfung",
+    "Verificação de checksum",
+    "Проверка контрольных сумм",
+    "Verifica checksum",
+    "Vérification des sommes de contrôle",
+    "Overenie kontrolných súčtov",
+    "Verificación de sumas"
+  ],
+  "Store payload": [
+    "Nutzdaten speichern",
+    "Armazenar conteúdo",
+    "Сохранение данных",
+    "Salvare contenuto",
+    "Stocker le contenu",
+    "Uloženie obsahu",
+    "Almacenar contenido"
+  ],
+  "Storage transaction": [
+    "Speichertransaktion",
+    "Transação de armazenamento",
+    "Транзакция хранения",
+    "Transazione di archiviazione",
+    "Transaction de stockage",
+    "Transakcia úložiska",
+    "Transacción de almacenamiento"
+  ],
+  "Process file path": [
+    "Dateipfad bearbeiten",
+    "Processar caminho",
+    "Обработка пути файла",
+    "Elaborare percorso",
+    "Traiter le chemin",
+    "Spracovanie cesty",
+    "Procesar ruta"
+  ],
+  "Work time": [
+    "Arbeitszeit",
+    "Tempo de trabalho",
+    "Рабочее время",
+    "Tempo di lavoro",
+    "Temps de travail",
+    "Pracovný čas",
+    "Tiempo de trabajo"
+  ],
+  "Average": [
+    "Durchschnitt",
+    "Média",
+    "Среднее",
+    "Media",
+    "Moyenne",
+    "Priemer",
+    "Promedio"
+  ],
+  "Downloaded payload": [
+    "Heruntergeladene Nutzdaten",
+    "Conteúdo baixado",
+    "Загруженные данные",
+    "Contenuto scaricato",
+    "Contenu téléchargé",
+    "Stiahnutý obsah",
+    "Contenido descargado"
+  ],
+  "Storage lock wait": [
+    "Wartezeit auf Speichersperre",
+    "Espera pelo bloqueio de armazenamento",
+    "Ожидание блокировки хранилища",
+    "Attesa blocco archiviazione",
+    "Attente du verrou de stockage",
+    "Čakanie na zámok úložiska",
+    "Espera de bloqueo de almacenamiento"
+  ],
+  "HTTP and checksum counters": [
+    "HTTP- und Checksum-Zähler",
+    "Contadores HTTP e checksum",
+    "Счётчики HTTP и контрольных сумм",
+    "Contatori HTTP e checksum",
+    "Compteurs HTTP et sommes de contrôle",
+    "Počítadlá HTTP a kontrolných súčtov",
+    "Contadores HTTP y sumas de verificación"
+  ],
+  "Warning": [
+    "Warnung",
+    "Aviso",
+    "Предупреждение",
+    "Avviso",
+    "Avertissement",
+    "Upozornenie",
+    "Advertencia"
+  ],
+  "Phase": [
+    "Phase",
+    "Fase",
+    "Этап",
+    "Fase",
+    "Phase",
+    "Fáza",
+    "Fase"
+  ],
+  "Count": [
+    "Anzahl",
+    "Quantidade",
+    "Количество",
+    "Conteggio",
+    "Nombre",
+    "Počet",
+    "Cantidad"
+  ],
+  "Commit": [
+    "Commit",
+    "Commit",
+    "Фиксация",
+    "Commit",
+    "Commit",
+    "Potvrdenie",
+    "Confirmación"
   ]
 }

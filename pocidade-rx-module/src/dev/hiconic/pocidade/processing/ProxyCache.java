@@ -177,14 +177,15 @@ final class ProxyCache {
             phase="validating upstream response";long limit=config.getMaxProxyPartBytes()==null?268435456L:config.getMaxProxyPartBytes();if(limit<1)throw new IllegalArgumentException("Invalid proxy size limit");
             if(response.headers().firstValueAsLong("Content-Length").orElse(0)>limit){response.body().close();throw new IllegalArgumentException("Upstream part exceeds the configured size limit");}
             phase="creating temporary payload file";temp=Files.createTempFile("pocidade-proxy-",".part");var digests=new LinkedHashMap<String,MessageDigest>();for(String alg:List.of("MD5","SHA-1","SHA-256","SHA-512"))digests.put(alg,MessageDigest.getInstance(alg));long size=0;
-            phase="downloading upstream payload";try(var input=response.body();var output=new java.io.BufferedOutputStream(Files.newOutputStream(temp),65536)){byte[] bytes=new byte[65536];int read;while((read=input.read(bytes))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");size+=read;if(size>limit)throw new IllegalArgumentException("Upstream part exceeds the configured size limit");for(var digest:digests.values())digest.update(bytes,0,read);output.write(bytes,0,read);}}
+            phase="downloading upstream payload";try(var timing=ResolutionTrace.phase("upstream.payload.body",proxy.getName(),path);var input=response.body();var output=new java.io.BufferedOutputStream(Files.newOutputStream(temp),65536)){byte[] bytes=new byte[65536];int read;while((read=input.read(bytes))!=-1){if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");size+=read;if(size>limit)throw new IllegalArgumentException("Upstream part exceeds the configured size limit");for(var digest:digests.values())digest.update(bytes,0,read);output.write(bytes,0,read);}}
+            OperationMetrics.count("upstream.payload.bytes",size);
             Map<String,String> checksums=new HashMap<>();for(var entry:digests.entrySet()){String key=entry.getKey().toLowerCase(Locale.ROOT).replace("-","");String hash=HexFormat.of().formatHex(entry.getValue().digest());checksums.put(key,hash);}
             if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
-            phase="verifying upstream checksum";var verification=UpstreamChecksums.verify(proxy,path,checksums,advertised,scope.upstreamAssertions,p->checksumPart(proxy,p,checksumAuthorization));
+            phase="verifying upstream checksum";UpstreamChecksums.Verification verification;try(var timing=ResolutionTrace.phase("upstream.checksum.verify",proxy.getName(),path)){verification=UpstreamChecksums.verify(proxy,path,checksums,advertised,scope.upstreamAssertions,p->checksumPart(proxy,p,checksumAuthorization));}
             phase="validating Maven metadata";MavenPath parsed=guess.metadata(temp,path);
             if(!scope.allowed(parsed.candidate(proxy),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Metadata scope is not accessible").toMaybe());
-            mutation.lock();
-            try {
+            long lockStarted=System.nanoTime();mutation.lock();OperationMetrics.count("storage.lock.wait.nanos",System.nanoTime()-lockStarted);
+            try(var transaction=ResolutionTrace.phase("storage.transaction",proxy.getName(),path)) {
                 if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
                 phase="opening repository transaction";var s=sessions.get();currentProxy(s,proxy,path);var currentScope=new ArtifactBrowser.Scope(s,filter,scope.roles,scope.unrestricted,scope.definition,scope.viewResults,scope.graphs);var repository=currentScope.owners.get(proxy.getName());if(repository==null || !currentScope.allowed(parsed.candidate(repository),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Repository policy changed during fetch").toMaybe());
                 phase="locating stored part";Part target=StoredParts.find(s,repository,path,parsed);
@@ -205,7 +206,7 @@ final class ProxyCache {
                 if(target instanceof RepositoryMetadata metadata)metadata.setValidatedThroughSequence(observedSequence);
                 target.setOriginUrl(base.resolve(encode(path)).toString());target.setLastValidatedAt(new Date());target.setUpstreamEtag(response.headers().firstValue("ETag").orElse(null));
                 try{target.setUpstreamLastModified(response.headers().firstValue("Last-Modified").map(value->Date.from(java.time.ZonedDateTime.parse(value,java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant())).orElse(null));}catch(Exception ignored){target.setUpstreamLastModified(null);}
-                phase="committing repository transaction";s.commit();return true;
+                phase="committing repository transaction";try(var timing=ResolutionTrace.phase("storage.commit",proxy.getName(),path)){s.commit();}return true;
             }finally{mutation.unlock();}
         }catch(UnsatisfiedMaybeTunneling e){throw e;}
         catch(InterruptedException e){Thread.currentThread().interrupt();throw failure(proxy,path,null,"Upstream request interrupted");}

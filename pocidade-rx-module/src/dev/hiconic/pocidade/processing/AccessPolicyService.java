@@ -136,7 +136,7 @@ public final class AccessPolicyService {
  static List<NamedAccessPolicy> templates(){
   var result=new ArrayList<NamedAccessPolicy>();
   for(String kind:List.of("public-read","allow-all","deny-all","role-read","role-publish","blocked-role")){
-   var item=NamedAccessPolicy.T.create();item.setPolicyId("template:"+kind);item.setKey(kind);var rule=AccessRule.T.create();rule.setName(kind.equals("allow-all")?"Allow everything":kind);rule.setEffect(kind.equals("deny-all")||kind.equals("blocked-role")?RuleEffect.deny:RuleEffect.allow);rule.setEveryone(kind.equals("public-read")||kind.equals("allow-all")||kind.equals("deny-all"));rule.setTerminal(kind.equals("blocked-role"));
+   var item=NamedAccessPolicy.T.create();item.setPolicyId("template:"+kind);item.setKey(kind);var rule=AccessRule.T.create();rule.setName(kind.equals("allow-all")?"Allow everything":kind);rule.setEffect(kind.equals("deny-all")||kind.equals("blocked-role")?RuleEffect.deny:RuleEffect.allow);rule.setEveryone(kind.equals("public-read")||kind.equals("deny-all"));rule.setTerminal(kind.equals("blocked-role"));
    rule.setActions(kind.equals("allow-all")||kind.equals("deny-all")||kind.equals("blocked-role")?EnumSet.allOf(RepositoryAction.class):kind.equals("role-publish")?EnumSet.of(RepositoryAction.publish):EnumSet.of(RepositoryAction.browse,RepositoryAction.download));item.setName(rule.getName());item.setPolicy(rule);result.add(item);
   }return result;
  }

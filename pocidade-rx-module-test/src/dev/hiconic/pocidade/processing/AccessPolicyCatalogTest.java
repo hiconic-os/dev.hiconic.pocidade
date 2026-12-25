@@ -17,7 +17,7 @@ public class AccessPolicyCatalogTest extends AbstractRxTest {
  private NamedAccessPolicy named(String key,AccessPolicyNode root){var value=NamedAccessPolicy.T.create();value.setKey(key);value.setPolicy(root);return value;}
  @Test public void allowEverythingTemplateCoversEveryActionWithoutStoppingLaterRules(){
   var template=AccessPolicyService.templates().stream().filter(value->value.getKey().equals("allow-all")).findFirst().orElseThrow();
-  var rule=(AccessRule)template.getPolicy();assertTrue(rule.getEveryone());assertEquals(RuleEffect.allow,rule.getEffect());assertEquals(EnumSet.allOf(RepositoryAction.class),rule.getActions());assertFalse(rule.getTerminal());assertTrue(rule.getRoles().isEmpty());assertNull(rule.getConditionSource());
+  var rule=(AccessRule)template.getPolicy();assertFalse(rule.getEveryone());assertEquals(RuleEffect.allow,rule.getEffect());assertEquals(EnumSet.allOf(RepositoryAction.class),rule.getActions());assertFalse(rule.getTerminal());assertTrue(rule.getRoles().isEmpty());assertNull(rule.getConditionSource());
  }
  @Test public void sharedUpdatesPersistRejectConflictsAndRespectReferenceDeletion(){
   var mutation=new ReentrantLock();var browser=new ArtifactBrowser(this::session,()->true,mutation,()->platformContract.serviceProcessing().systemEvaluator());var service=browser.accessPolicies();var roles=Set.of("repo-admin");

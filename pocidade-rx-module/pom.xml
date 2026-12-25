@@ -29,7 +29,7 @@ limitations under the License.
         <dependency><groupId>com.braintribe.gm</groupId><artifactId>version-model</artifactId><version>${V.com.braintribe.gm}</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-api-model</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
         <dependency><groupId>dev.hiconic.pocidade</groupId><artifactId>pocidade-configuration-model</artifactId><version>${V.dev.hiconic.pocidade}</version></dependency>
-        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-module-api</artifactId><version>[1.0.68-rc,1.1)</version></dependency>
+        <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>reflex-module-api</artifactId><version>[1.0.69,1.1)</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-module-api</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>access-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>
         <dependency><groupId>hiconic.platform.reflex</groupId><artifactId>hibernate-access-rx-module</artifactId><version>${V.hiconic.platform.reflex}</version></dependency>

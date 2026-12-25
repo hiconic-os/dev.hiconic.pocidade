@@ -26,3 +26,5 @@ Die geöffnete Gruppe ist bereits der Seitenkontext und erscheint nicht zusätzl
 ### Verwandte Themen
 
 [Inhaltsfilter](filters.md) · [Repositories](repositories.md) · [Problemlösung](diagnostics.md)
+
+Rollen werden einzeln als entfernbare Badges gepflegt. „Rolle hinzufügen“ ergänzt einen Namen; Enter bestätigt, Escape verwirft die Eingabe. Doppelte Namen werden zusammengeführt. Dies ist keine Prüfung gegen einen verbindlichen Rollenkatalog: Ein Rollenname muss mit der Rolle des aufrufenden Benutzers übereinstimmen.

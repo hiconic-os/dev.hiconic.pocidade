@@ -26,3 +26,5 @@ Il gruppo aperto è già il contesto della pagina e non compare come nodo radice
 ### Argomenti correlati
 
 [Filtri dei contenuti](filters.md) · [Repository](repositories.md) · [Risoluzione dei problemi](diagnostics.md)
+
+I ruoli sono mostrati come etichette rimovibili. Aggiungi un nome alla volta; Invio conferma ed Esc annulla. I duplicati vengono uniti. Non viene verificato un catalogo ufficiale: il nome deve corrispondere a un ruolo del chiamante.

@@ -26,3 +26,5 @@ O grupo aberto já é o contexto da página e não aparece novamente como raiz. 
 ### Tópicos relacionados
 
 [Filtros de conteúdo](filters.md) · [Repositórios](repositories.md) · [Solução de problemas](diagnostics.md)
+
+Os papéis são geridos individualmente em etiquetas removíveis. Adicionar papel aceita um nome; Enter confirma e Escape descarta a entrada. Nomes duplicados são unidos. Não existe validação contra um catálogo oficial: o nome deve corresponder a um papel do utilizador.

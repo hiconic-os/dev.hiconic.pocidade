@@ -9610,5 +9610,59 @@
     "Aucune règle. Ajoutez une règle ou un groupe.",
     "Zatiaľ bez pravidiel. Pridajte pravidlo alebo skupinu.",
     "Todavía no hay reglas. Añada una regla o grupo."
+  ],
+  "Roles": [
+    "Rollen",
+    "Papéis",
+    "Роли",
+    "Ruoli",
+    "Rôles",
+    "Roly",
+    "Roles"
+  ],
+  "Add role": [
+    "Rolle hinzufügen",
+    "Adicionar papel",
+    "Добавить роль",
+    "Aggiungi ruolo",
+    "Ajouter un rôle",
+    "Pridať rolu",
+    "Añadir rol"
+  ],
+  "Role name": [
+    "Rollenname",
+    "Nome do papel",
+    "Название роли",
+    "Nome del ruolo",
+    "Nom du rôle",
+    "Názov roly",
+    "Nombre del rol"
+  ],
+  "Remove role {0}": [
+    "Rolle {0} entfernen",
+    "Remover papel {0}",
+    "Удалить роль {0}",
+    "Rimuovi ruolo {0}",
+    "Retirer le rôle {0}",
+    "Odstrániť rolu {0}",
+    "Quitar rol {0}"
+  ],
+  "Enter one role name without commas.": [
+    "Einen einzelnen Rollennamen ohne Kommas eingeben.",
+    "Introduza um único nome de papel sem vírgulas.",
+    "Введите одно название роли без запятых.",
+    "Inserisci un solo nome di ruolo senza virgole.",
+    "Saisissez un seul nom de rôle sans virgule.",
+    "Zadajte jeden názov roly bez čiarok.",
+    "Introduzca un solo nombre de rol sin comas."
+  ],
+  "Cancel role entry": [
+    "Rolleneingabe abbrechen",
+    "Cancelar entrada do papel",
+    "Отменить ввод роли",
+    "Annulla inserimento ruolo",
+    "Annuler la saisie du rôle",
+    "Zrušiť zadávanie roly",
+    "Cancelar entrada de rol"
   ]
 }

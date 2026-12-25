@@ -26,3 +26,5 @@ Otvorená skupina už tvorí kontext stránky a nezobrazuje sa znova ako koreň.
 ### Súvisiace témy
 
 [Filtre obsahu](filters.md) · [Repozitáre](repositories.md) · [Riešenie problémov](diagnostics.md)
+
+Roly sa spravujú jednotlivo ako odstrániteľné štítky. Pridajte jeden názov; Enter potvrdí a Escape zruší vstup. Duplicity sa zlúčia. Neoveruje sa záväzný katalóg rolí: názov sa musí zhodovať s rolou používateľa.

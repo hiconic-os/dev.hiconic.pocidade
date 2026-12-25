@@ -26,3 +26,5 @@ The open group is already the page context and is not shown again as a root node
 ### Related topics
 
 [Content filters](filters.md) · [Repositories](repositories.md) · [Troubleshooting](diagnostics.md)
+
+Manage roles individually as removable badges. Add role accepts one name; Enter confirms and Escape discards the input. Duplicate names are merged. This does not validate against an authoritative role catalog: each role name must match a role of the caller.

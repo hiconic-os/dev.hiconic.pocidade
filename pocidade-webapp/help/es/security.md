@@ -26,3 +26,5 @@ El grupo abierto ya es el contexto de la página y no aparece como una raíz adi
 ### Temas relacionados
 
 [Filtros de contenido](filters.md) · [Repositorios](repositories.md) · [Solución de problemas](diagnostics.md)
+
+Los roles se muestran como etiquetas eliminables. Añada un nombre cada vez; Intro confirma y Escape descarta la entrada. Los duplicados se unifican. No se valida un catálogo oficial: el nombre debe coincidir con un rol del usuario.

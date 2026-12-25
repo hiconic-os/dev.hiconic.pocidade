@@ -804,3 +804,12 @@ textarea:focus{outline:2px solid #a3bda0}
 .access-audience-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:8px 0}.access-audience-row>.access-roles-input{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:10px;flex:1 1 340px;min-width:0;margin:0;font-size:13px}.access-audience-row>.access-everyone{flex:none;margin:0}.access-audience-row>.access-roles-input>input{min-width:0}
 @media(max-width:650px){.access-audience-row>.access-roles-input{flex-basis:100%}}
 .access-group-name{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:10px;font-size:13px;margin:6px 4px 8px;flex:none}.access-group-name input{min-width:0}.access-rules-empty{margin:12px 6px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Individual audience roles: compact removable tokens and a distinct add action. */
+.access-audience-row>.role-badges-field{display:flex;align-items:center;gap:10px;flex:1 1 340px;min-width:0;font-size:13px}
+.role-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;min-height:34px}
+.role-token,.role-add,.role-entry{display:inline-flex;align-items:center;gap:5px;border:1px solid #bfd2c5;border-radius:14px;padding:3px 8px;background:#edf5ee;color:#295b42;font-size:12px;line-height:20px;max-width:100%}
+.role-token>span{overflow-wrap:anywhere;min-width:0}.role-token>button,.role-entry>button{display:inline-flex;align-items:center;justify-content:center;min-height:20px;padding:2px;border:0;background:transparent;color:inherit}
+.role-add{border-style:dashed;border-color:#c5ab64;background:#fbf6e5;color:#745b20;min-height:28px}
+.role-entry{padding:2px 6px;border-radius:8px}.role-entry>input{width:160px;min-width:60px;min-height:26px;padding:2px 5px;font-size:12px;background:white}
+.role-badges[aria-disabled=true]{opacity:.6}.role-token button:focus-visible,.role-add:focus-visible,.role-entry button:focus-visible{outline:2px solid #6f9576;outline-offset:1px}

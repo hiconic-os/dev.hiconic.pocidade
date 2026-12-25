@@ -24,3 +24,10 @@ administrator provisioning; being available globally in the library is not autom
 The open group (including repository access configuration) is implicit: the list starts with
 its children, not a synthetic root row. Adding always targets that open group. A subgroup is
 opened as its own step to add members inside it. The group name remains in the page controls.
+
+Audience roles are individually removable tokens with a contrasting add action. Enter commits,
+Escape cancels only the token entry, duplicates collapse, and commas are rejected per token.
+Everyone retains the selected tokens while disabling edits. No authoritative role-directory API is
+available here; token entry does not imply referential validation. Names remain compatible with
+roles supplied by platform authentication. Global policy semantics are unchanged: global first,
+repository second, last matching decision wins unless a terminal rule stops the whole cascade.

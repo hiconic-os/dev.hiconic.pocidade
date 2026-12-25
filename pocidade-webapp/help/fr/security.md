@@ -26,3 +26,5 @@ Le groupe ouvert est déjà le contexte de la page et n’apparaît pas comme ra
 ### Sujets associés
 
 [Filtres de contenu](filters.md) · [Dépôts](repositories.md) · [Dépannage](diagnostics.md)
+
+Les rôles sont affichés sous forme de badges supprimables. Ajoutez un nom à la fois ; Entrée confirme et Échap annule. Les doublons sont fusionnés. Aucun catalogue officiel n’est vérifié : le nom doit correspondre à un rôle de l’utilisateur.

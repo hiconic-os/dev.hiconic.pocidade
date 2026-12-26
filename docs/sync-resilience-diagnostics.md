@@ -28,3 +28,11 @@ headers, upstream URLs or payloads. Optional existing JFR events remain availabl
 
 Status polling keeps expanded technical details open when the reason's visible identity/cause tree
 has not changed. A materially different failure collapses the old details.
+
+The operation timeline is one chronological sequence, oldest first and current work last, including
+resumptions. Historical counters stay frozen; continuation never hides prior steps in another panel.
+
+Sync does not guess group-level `maven-metadata.xml` paths: these describe Maven plugin prefixes,
+not artifact versions. GitHub rejects such paths with HTTP 422. Artifact-level version catalogs and
+version-level snapshot metadata remain in the sync. Older persisted plans skip only their explicitly
+optional, generated group-metadata entry; advertised payloads are not suppressed.

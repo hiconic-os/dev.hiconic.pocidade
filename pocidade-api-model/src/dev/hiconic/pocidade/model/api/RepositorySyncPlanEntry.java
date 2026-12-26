@@ -19,6 +19,8 @@ public interface RepositorySyncPlanEntry extends GenericEntity {
  EntityType<RepositorySyncPlanEntry> T=EntityTypes.T(RepositorySyncPlanEntry.class);
  ArtifactCoordinates getArtifact(); void setArtifact(ArtifactCoordinates value);
  String getWarning(); void setWarning(String value);
+ List<String> getFailedPaths();void setFailedPaths(List<String> value);
+ List<com.braintribe.gm.model.reason.Reason> getTransferFailures();void setTransferFailures(List<com.braintribe.gm.model.reason.Reason> value);
  String getExplanation(); void setExplanation(String value);
  long getPartCount(); void setPartCount(long value);
  long getLogicalBytes(); void setLogicalBytes(long value);

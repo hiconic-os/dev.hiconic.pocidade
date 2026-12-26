@@ -9997,5 +9997,41 @@
     "Commit",
     "Potvrdenie",
     "Confirmación"
+  ],
+  "Warnings": [
+    "Warnungen",
+    "Avisos",
+    "Предупреждения",
+    "Avvisi",
+    "Avertissements",
+    "Upozornenia",
+    "Advertencias"
+  ],
+  "Part inventory": [
+    "Part-Ermittlung",
+    "Inventário de partes",
+    "Перечень частей",
+    "Inventario delle parti",
+    "Inventaire des parties",
+    "Inventár častí",
+    "Inventario de partes"
+  ],
+  "Warning details": [
+    "Warnungsdetails",
+    "Detalhes do aviso",
+    "Подробности предупреждения",
+    "Dettagli dell’avviso",
+    "Détails de l’avertissement",
+    "Podrobnosti upozornenia",
+    "Detalles de la advertencia"
+  ],
+  "Warning details for {0}": [
+    "Warnungsdetails für {0}",
+    "Detalhes do aviso para {0}",
+    "Подробности предупреждения для {0}",
+    "Dettagli dell’avviso per {0}",
+    "Détails de l’avertissement pour {0}",
+    "Podrobnosti upozornenia pre {0}",
+    "Detalles de la advertencia de {0}"
   ]
 }

@@ -45,6 +45,9 @@ record MavenPath(String group,String artifact,String version,String file,String 
         return new MavenPath(group,artifact,version,file,classifier,type,resolved,meta && file.equals("maven-metadata.xml"));
     }
     MavenPath metadata(Path data,String requested)throws Exception {
+        return metadata(data,requested,false);
+    }
+    MavenPath metadata(Path data,String requested,boolean githubFlattenedIdentity)throws Exception {
         if(!metadata)return this;
         var factory=DocumentBuilderFactory.newInstance();factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);factory.setFeature("http://xml.org/sax/features/external-general-entities",false);factory.setFeature("http://xml.org/sax/features/external-parameter-entities",false);factory.setXIncludeAware(false);factory.setExpandEntityReferences(false);
         var builder=factory.newDocumentBuilder();builder.setErrorHandler(new org.xml.sax.helpers.DefaultHandler());var root=builder.parse(data.toFile()).getDocumentElement();
@@ -63,7 +66,16 @@ record MavenPath(String group,String artifact,String version,String file,String 
         String g=field.apply("groupId"),a=field.apply("artifactId"),v=field.apply("version");
         if(g==null || g.isBlank()){g=requested.substring(0,requested.lastIndexOf('/')).replace('/','.');a=null;v=null;}
         var parsed=new MavenPath(g,a,v,file,null,null,null,true);
+        // GitHub derives Maven identities from a flattened dotted package name. For artifactIds
+        // containing dots it may put part of the artifactId in groupId. The requested GA remains
+        // the authority; only an identical flattened identity from an explicitly GitHub source qualifies.
+        if(githubFlattenedIdentity && !parsed.path().equals(requested) && githubCoordinatesMatch(group,artifact,version,g,a,v) && path().equals(requested))
+            return new MavenPath(group,artifact,null,file,null,null,null,true);
         if(!parsed.path().equals(requested))throw new IllegalArgumentException("Upstream metadata coordinates do not match its path");return parsed;
+    }
+    static boolean githubCoordinatesMatch(String group,String artifact,String version,String actualGroup,String actualArtifact,String actualVersion){
+        return version==null && actualVersion==null && group!=null && artifact!=null && artifact.contains(".") && actualGroup!=null && actualArtifact!=null
+            && (group+"."+artifact).equals(actualGroup+"."+actualArtifact);
     }
     String path(){return group.replace('.','/')+"/"+(artifact==null?"":artifact+"/")+(version==null?"":version+"/")+file;}
     Part candidate(Repository repository) {

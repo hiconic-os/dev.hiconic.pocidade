@@ -20,6 +20,9 @@ public interface GetRepositorySyncPlan extends RepositoryAdminRequest {
  EntityType<GetRepositorySyncPlan> T=EntityTypes.T(GetRepositorySyncPlan.class);
  String getKey(); void setKey(String value);
  String getQuery(); void setQuery(String value);
+ /** Load full typed transfer causes for this exact selected coordinate only. */
+ boolean getWarningsOnly();void setWarningsOnly(boolean value);
+ String getDetailsCoordinate();void setDetailsCoordinate(String value);
  int getOffset(); void setOffset(int value);
  @com.braintribe.model.generic.annotation.Initializer("50") int getLimit(); void setLimit(int value);
  @Override com.braintribe.model.generic.eval.EvalContext<RepositorySyncPlan> eval(com.braintribe.model.generic.eval.Evaluator<com.braintribe.model.service.api.ServiceRequest> evaluator);

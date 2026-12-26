@@ -22,12 +22,12 @@ final class MetadataFingerprint {
  private final StringBuilder text=new StringBuilder();
  private void add(Object value){String s=value==null?null:value.toString();text.append(s==null?-1:s.length()).append(':');if(s!=null)text.append(s);}
  static String of(String path,ArtifactBrowser.Scope scope,List<RepositoryMetadata> sources,List<Artifact> local) {
-  var f=new MetadataFingerprint();f.add("metadata-v2");f.add(path);f.add(scope.unrestricted);f.add(scope.virtual);
+  var f=new MetadataFingerprint();f.add("metadata-v3");f.add(path);f.add(scope.unrestricted);f.add(scope.virtual);
   f.add(scope.roles.size());for(String role:new TreeSet<>(scope.roles))f.add(role);f.add("roles-end");f.add(scope.policyLibraryRevision);
   f.add(scope.paths.values().stream().mapToInt(List::size).sum());scope.paths.values().stream().flatMap(List::stream).sorted(Comparator.comparingInt(ArtifactBrowser.Scope.Branch::order)).forEach(branch->{f.add(branch.order());f.add(branch.sealed());for(var edge:branch.edges())f.add(edge.getExclusive());f.add("edges-end");f.add(branch.repositories().size());
    for(var repo:branch.repositories()){f.add(repo.getName());f.add(repo.getRevision());f.add(RepositoryNatures.get(repo).entityType().getTypeSignature());f.rules(repo.getRules());}f.add("repositories-end");
    f.add(branch.filters().size());for(var filter:branch.filters())f.filter(filter);f.add("filters-end");});
-  f.add("branches-end");f.add(sources.size());for(var source:sources){f.add(source.getRepository().getName());f.add(source.getGroupId());f.add(source.getArtifactId());f.add(source.getVersion());f.add(ArtifactBrowser.revision(source));}f.add("sources-end");
+  f.add("branches-end");f.add(sources.size());for(var source:sources){f.add(source.getRepository().getName());f.add(source.getGroupId());f.add(source.getArtifactId());f.add(source.getVersion());f.add(ArtifactBrowser.revision(source));f.add(source.getOrigin());f.add(MetadataProjection.githubContribution(source));}f.add("sources-end");
   f.add(local.size());local.stream().sorted(Comparator.comparing((Artifact a)->a.getRepository().getName()).thenComparing(Artifact::getVersion)).forEach(a->{f.add(a.getRepository().getName());f.add(a.getGroupId());f.add(a.getArtifactId());f.add(a.getVersion());f.add(a.getState());});
   try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(f.text.toString().getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}
  }

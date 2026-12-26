@@ -182,7 +182,7 @@ final class ProxyCache {
             Map<String,String> checksums=new HashMap<>();for(var entry:digests.entrySet()){String key=entry.getKey().toLowerCase(Locale.ROOT).replace("-","");String hash=HexFormat.of().formatHex(entry.getValue().digest());checksums.put(key,hash);}
             if(Thread.currentThread().isInterrupted())throw new InterruptedException("Upstream payload transfer interrupted");
             phase="verifying upstream checksum";UpstreamChecksums.Verification verification;try(var timing=ResolutionTrace.phase("upstream.checksum.verify",proxy.getName(),path)){verification=UpstreamChecksums.verify(proxy,path,checksums,advertised,scope.upstreamAssertions,p->checksumPart(proxy,p,checksumAuthorization));}
-            phase="validating Maven metadata";MavenPath parsed=guess.metadata(temp,path);
+            phase="validating Maven metadata";MavenPath parsed=guess.metadata(temp,path,UpstreamSyncReflection.github(proxy));
             if(!scope.allowed(parsed.candidate(proxy),RepositoryAction.download))throw new UnsatisfiedMaybeTunneling(com.braintribe.gm.model.reason.Reasons.build(com.braintribe.gm.model.security.reason.Forbidden.T).text("Metadata scope is not accessible").toMaybe());
             long lockStarted=System.nanoTime();mutation.lock();OperationMetrics.count("storage.lock.wait.nanos",System.nanoTime()-lockStarted);
             try(var transaction=ResolutionTrace.phase("storage.transaction",proxy.getName(),path)) {

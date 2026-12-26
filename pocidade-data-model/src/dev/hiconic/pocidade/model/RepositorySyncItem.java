@@ -41,6 +41,8 @@ public interface RepositorySyncItem extends GenericEntity {
  /** Structured license observations, including declaring coordinates; not an approval verdict. */
  /** Coordinate-level sync warning; completed means examined, not that payloads were copied. */
  @MaxLength(4096) String getSyncWarning(); void setSyncWarning(String value);
+ /** Bounded path-to-Reason document; failed files remain outside completedPaths. */
+ @MaxLength(1048576) String getTransferFailures();void setTransferFailures(String value);
  String getImportWarning();void setImportWarning(String value);
  String getLicenseInfo();void setLicenseInfo(String value);
  /** This coordinate is required only as a POM input, not as an enriched solution. */

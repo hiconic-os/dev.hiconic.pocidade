@@ -123,7 +123,8 @@ final class MetadataProjection {
     byte[] bytes;try(var input=payload.openStream()){bytes=input.readNBytes(MAX_BYTES-total+1);}total+=bytes.length;if(total>MAX_BYTES)invalid("Metadata contributions exceed 16 MiB");
     var factory=DocumentBuilderFactory.newInstance();factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);factory.setFeature("http://xml.org/sax/features/external-general-entities",false);factory.setFeature("http://xml.org/sax/features/external-parameter-entities",false);factory.setXIncludeAware(false);factory.setExpandEntityReferences(false);
     var builder=factory.newDocumentBuilder();builder.setErrorHandler(new org.xml.sax.helpers.DefaultHandler());var root=builder.parse(new ByteArrayInputStream(bytes)).getDocumentElement();
-    if(!root.getTagName().equals("metadata") || field(root,"groupId")!=null && !Objects.equals(group,field(root,"groupId")) || !Objects.equals(artifact,field(root,"artifactId")) || !Objects.equals(version,field(root,"version")))invalid("Stored metadata coordinates do not match their repository path");
+    boolean githubBoundary=githubContribution(part) && MavenPath.githubCoordinatesMatch(group,artifact,version,field(root,"groupId"),field(root,"artifactId"),field(root,"version"));
+    if(!root.getTagName().equals("metadata") || !githubBoundary && (field(root,"groupId")!=null && !Objects.equals(group,field(root,"groupId")) || !Objects.equals(artifact,field(root,"artifactId")) || !Objects.equals(version,field(root,"version"))))invalid("Stored metadata coordinates do not match their repository path");
     contributions.add(new Contribution(part,root));
    }
    var xml=new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<metadata>\n");tag(xml,1,"groupId",group);tag(xml,1,"artifactId",artifact);tag(xml,1,"version",version);
@@ -177,6 +178,11 @@ final class MetadataProjection {
   tag(xml,2,"lastUpdated",updated);xml.append("  </versioning>\n");
  }
  private static void safe(String value){if(value==null || value.length()>512)invalid("Invalid metadata coordinate");ArtifactBrowser.validateFileName(value);}
+ /** Provenance survives takeover; local uploads cannot opt into the GitHub exception. */
+ static boolean githubContribution(RepositoryMetadata part){
+  if(part.getOrigin()!=ContentOrigin.upstream||part.getOriginUrl()==null)return false;
+  try{var origin=java.net.URI.create(part.getOriginUrl());return "https".equalsIgnoreCase(origin.getScheme())&&"maven.pkg.github.com".equalsIgnoreCase(origin.getHost())&&origin.getUserInfo()==null&&origin.getPath().endsWith("/"+path(part));}catch(IllegalArgumentException invalid){return false;}
+ }
  private static String path(RepositoryMetadata part){return part.getGroupId().replace('.','/')+"/"+(part.getArtifactId()==null?"":part.getArtifactId()+"/")+(part.getVersion()==null?"":part.getVersion()+"/")+part.getFileName();}
  private static Element child(Element parent,String name){if(parent==null)return null;for(var n=parent.getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element e && e.getTagName().equals(name))return e;return null;}
  private static List<Element> children(Element parent,String name){var result=new ArrayList<Element>();if(parent!=null)for(var n=parent.getFirstChild();n!=null;n=n.getNextSibling())if(n instanceof Element e && e.getTagName().equals(name))result.add(e);return result;}

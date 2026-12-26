@@ -95,7 +95,7 @@ export interface RepositoryClient {
   cleanupHistory?(policy?:string,offset?:number):Promise<Page<any>>;
   cleanupEntries?(key:string,offset:number,decision?:string,query?:string,order?:string,descending?:boolean):Promise<Page<any>>;
   startRepositorySync?(name:string,options?:{selectionRuleId?:string;selectionSource?:string;planOnly?:boolean}):Promise<any>;
-  repositorySyncPlan?(key:string,offset?:number,query?:string):Promise<any>;
+  repositorySyncPlan?(key:string,offset?:number,query?:string,detailsCoordinate?:string,warningsOnly?:boolean):Promise<any>;
   listRepositorySyncs?(name?:string,offset?:number):Promise<any[]>;
   startRepositoryTakeover?(name:string,upstreamWritesStopped:boolean):Promise<any>;
   deleteRepositorySync?(key:string,includeRetained?:boolean):Promise<boolean>;
@@ -256,7 +256,7 @@ export class PocidadeApi implements RepositoryClient {
   async releaseResolutionOperation(token:string){const r=ReleaseResolutionOperation.create();r.token=token;return this.evaluate<boolean>(r);}
   async cancelResolutionOperation(token:string){const r=CancelResolutionOperation.create();r.token=token;return this.operationStatus(await this.evaluate<any>(r));}
   async startRepositorySync(name:string,options?:{selectionRuleId?:string;selectionSource?:string;planOnly?:boolean}){const r=StartRepositorySync.create();r.repositoryName=name;r.selectionRuleId=options?.selectionRuleId??null;r.selectionSource=options?.selectionSource??null;r.planOnly=options?.planOnly??false;return this.evaluate<any>(r);}
-  async repositorySyncPlan(key:string,offset=0,query=""){const r=GetRepositorySyncPlan.create();r.key=key;r.offset=offset;r.limit=50;r.query=query;return this.evaluate<any>(r);}
+  async repositorySyncPlan(key:string,offset=0,query="",detailsCoordinate?:string,warningsOnly=false){const r=GetRepositorySyncPlan.create();r.key=key;r.offset=offset;r.limit=50;r.query=query;r.detailsCoordinate=detailsCoordinate??null;r.warningsOnly=warningsOnly;return this.evaluate<any>(r);}
   async listRepositorySyncs(name?:string,offset=0){const r=ListRepositorySyncs.create();r.repositoryName=name??null;r.offset=offset;r.limit=50;const page=await this.evaluate<any>(r);return Array.from(page.jobs??[]);}
   async startRepositoryTakeover(name:string,upstreamWritesStopped:boolean){const r=StartRepositoryTakeover.create();r.repositoryName=name;r.upstreamWritesStopped=upstreamWritesStopped;return this.evaluate<any>(r);}
   async deleteRepositorySync(key:string,includeRetained=false){const r=DeleteRepositorySync.create();r.key=key;r.includeRetained=includeRetained;return this.evaluate<boolean>(r);}
